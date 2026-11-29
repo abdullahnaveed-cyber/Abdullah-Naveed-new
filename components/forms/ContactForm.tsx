@@ -1,0 +1,60 @@
+"use client";
+import { useState, type FormEvent } from "react";
+import { send, type Status } from "./send";
+import { Honeypot } from "./Honeypot";
+
+const topics = ["Consulting", "Training", "Hiring", "Start a Project", "Other"];
+const field = "w-full rounded-card border border-line bg-white px-4 py-3 text-sm";
+
+export function ContactForm({ defaultTopic }: { defaultTopic: string }) {
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setStatus("sending"); setError("");
+    try {
+      await send({
+        source: "contact",
+        name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""),
+        topic: String(f.get("topic") ?? ""), message: String(f.get("message") ?? ""),
+        website: String(f.get("website") ?? ""),
+      });
+      setStatus("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong."); setStatus("error");
+    }
+  }
+
+  if (status === "done") {
+    return <p role="status" className="rounded-card bg-white p-6 text-sm">Thanks, your message is sent. I&rsquo;ll reply by email.</p>;
+  }
+  return (
+    <form onSubmit={onSubmit} className="relative space-y-4 rounded-panel bg-card p-6 md:p-8">
+      <Honeypot />
+      <div>
+        <label htmlFor="c-name" className="mb-1 block text-sm font-medium">Name</label>
+        <input id="c-name" name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
+      </div>
+      <div>
+        <label htmlFor="c-email" className="mb-1 block text-sm font-medium">Email</label>
+        <input id="c-email" name="email" type="email" required autoComplete="email" className={field} />
+      </div>
+      <div>
+        <label htmlFor="c-topic" className="mb-1 block text-sm font-medium">What is this about?</label>
+        <select id="c-topic" name="topic" defaultValue={defaultTopic} className={field}>
+          {topics.map((t) => <option key={t}>{t}</option>)}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="c-message" className="mb-1 block text-sm font-medium">Message</label>
+        <textarea id="c-message" name="message" required minLength={10} maxLength={2000} rows={5} className={field} />
+      </div>
+      <button type="submit" disabled={status === "sending"} data-cta="contact-submit" className="rounded-full bg-brand px-6 py-3 text-sm font-medium text-ink hover:bg-brand-dark hover:text-white disabled:opacity-60">
+        {status === "sending" ? "Sending…" : "Send message"}
+      </button>
+      <p aria-live="polite" className="min-h-5 text-sm text-red-700">{status === "error" ? error : ""}</p>
+    </form>
+  );
+}

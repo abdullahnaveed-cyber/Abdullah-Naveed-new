@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { Fragment, type ReactNode } from "react";
+import { Reveal } from "@/components/ui/Reveal";
+import { buildMetadata } from "@/lib/seo";
+import { Hero } from "@/components/sections/Hero";
+import { PathSelector } from "@/components/sections/PathSelector";
+import { About } from "@/components/sections/About";
+import { ProofStrip } from "@/components/sections/ProofStrip";
+import { Problems } from "@/components/sections/Problems";
+import { Method } from "@/components/sections/Method";
+import { WorkCourses } from "@/components/sections/WorkCourses";
+import Testimonials from "@/components/sections/Testimonials";
+import { GuideCta } from "@/components/sections/GuideCta";
+import { Faq } from "@/components/sections/Faq";
+import { JsonLd } from "@/components/JsonLd";
+import { faqLd, siteGraphFromSettings } from "@/lib/jsonld";
+import { getAudienceTestimonials, getCourses, getFaqs, getProblems, getServices, getWork } from "@/lib/content";
+import { getSettings } from "@/lib/settings";
+import { getHomeLayout, type SectionKey } from "@/lib/home-layout";
+import { buildProblemItems } from "@/lib/problems";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const cfg = await getSettings();
+  return buildMetadata({ path: "/", title: cfg.seoTitle || undefined, description: cfg.seoDescription || undefined });
+}
+
+export const revalidate = 60;
+
+export default async function Home() {
+  const [courses, work, testimonials, cfg, faqItems, layout, problemItems, services] = await Promise.all([
+    getCourses(), getWork(), getAudienceTestimonials(), getSettings(), getFaqs("home"), getHomeLayout(), getProblems(), getServices("workWithMe"),
+  ]);
+
+  const sections: Record<SectionKey, ReactNode> = {
+    hero: <Hero />,
+    path: <PathSelector />,
+    about: <About />,
+    proof: <ProofStrip />,
+    problems: (
+      <Problems
+        items={buildProblemItems(problemItems, cfg)}
+        labels={{
+          heading: cfg.problemsHeading,
+          tabBusiness: cfg.problemsTabBusiness,
+          tabStudents: cfg.problemsTabStudents,
+          ctaBusiness: cfg.problemsCtaBusiness,
+          ctaStudents: cfg.problemsCtaStudents,
+        }}
+      />
+    ),
+    method: <Method />,
+    work: <WorkCourses courses={courses} work={work} services={services}
+    labels={{ work: cfg.workHeading, courses: cfg.coursesHeading, cta: cfg.coursesCta }} 
+    />,
+    testimonials: <Testimonials items={[
+  ...testimonials.client.map((t, i) => ({ ...t, id: `client-${i}`, kind: "client" as const })),
+  ...testimonials.student.map((t, i) => ({ ...t, id: `student-${i}`, kind: "student" as const })),
+]} />,
+    guide: <GuideCta />,
+    faq: (
+      <Faq
+        items={faqItems}
+        labels={{ heading: cfg.faqHeading, subheading: cfg.faqSubheading, cta: cfg.faqCta }}
+        viewAllHref="/faq"
+        viewAllLabel="View all FAQs"
+      />
+    ),
+  };
+
+  return (
+    <>
+      <JsonLd data={siteGraphFromSettings(cfg)} />
+      <JsonLd data={faqLd(faqItems)} />
+      {layout.filter((s) => s.visible).map((s) => (
+        <Fragment key={s.key}>
+          {s.key === "hero" ? sections[s.key] : (
+            <Reveal>{sections[s.key]}</Reveal>
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+}
