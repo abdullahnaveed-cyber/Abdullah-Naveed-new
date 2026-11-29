@@ -61,6 +61,9 @@ export default async function AboutPage() {
   const intro = [site.aboutLead, site.aboutRest].filter(Boolean).join(" ") || FALLBACK_INTRO;
   const storyParagraphs = (site.storyText ?? "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
   const storyImage = photoSrc(site.storyImage);
+  console.log("storyImage raw:", String(site.storyImage ?? "").slice(0, 60));
+  console.log("storyImage src:", String(storyImage ?? "").slice(0, 60));
+  console.log("storyText length:", (site.storyText ?? "").length);
 
   return (
     <>
