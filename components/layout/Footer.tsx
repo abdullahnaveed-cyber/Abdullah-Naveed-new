@@ -22,6 +22,7 @@ const pages = [
 
 export async function Footer() {
   const cfg = (await getSettings()) as Record<string, string | undefined>;
+  const logo = cfg.logo || "";
 
   const bg = cfg.footerBgColor || DEFAULTS.bg;
   const text = cfg.footerTextColor || DEFAULTS.text;
