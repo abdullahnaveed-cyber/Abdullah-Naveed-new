@@ -19,3 +19,22 @@ export async function saveHomeLayout(order: string[], hidden: string[]) {
   }, { merge: true });
   revalidatePath("/", "layout");
 }
+export async function saveStrategyCards(formData: FormData) {
+  await requireAdmin();
+
+  const cards = [0, 1, 2].map((i) => {
+    const image = String(formData.get(`image${i}`) ?? "");
+    return {
+      title: String(formData.get(`title${i}`) ?? "").slice(0, 80),
+      description: String(formData.get(`description${i}`) ?? "").slice(0, 300),
+      // Only accept data URLs for images, so arbitrary text can't be stored here
+      image: image.startsWith("data:image/") ? image : "",
+    };
+  });
+
+  await adminDb().collection("settings").doc("site").set(
+    { strategyCards: cards, updatedAt: FieldValue.serverTimestamp() },
+    { merge: true },
+  );
+  revalidatePath("/", "layout");
+}
