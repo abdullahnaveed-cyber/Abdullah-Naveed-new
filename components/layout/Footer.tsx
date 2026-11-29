@@ -1,9 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube, FaFacebookF } from "react-icons/fa";
 import { getSettings } from "@/lib/settings";
-
 import { ArrowRight } from "lucide-react";
-
 
 const DEFAULTS = {
   bg: "#1a1a1a",
@@ -50,9 +49,32 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 pb-10 md:grid-cols-[1fr_1.6fr_1.2fr] md:px-8">
-        {/* Column 1: contact details */}
-        <div className="space-y-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 pb-10 sm:grid-cols-2 md:grid-cols-4 md:px-8">
+        {/* Column 1: Logo + Quick Links */}
+        <div className="space-y-8">
+          <Image
+            src="/images/logo.png"
+            alt="Abdullah Naveed"
+            width={160}
+            height={48}
+            className="h-12 w-auto object-contain"
+          />
+          <nav aria-label="Footer navigation">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60">Quick Links</p>
+            <ul className="flex flex-col gap-2 text-sm">
+              {pages.map((p) => (
+                <li key={p.href}>
+                  <Link href={p.href} className="opacity-80 transition hover:opacity-100">
+                    {p.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        {/* Column 2: Email + Phone */}
+        <div className="space-y-6">
           {cfg.email && (
             <div>
               <p className="text-xs uppercase tracking-wider opacity-60">Email</p>
@@ -67,45 +89,30 @@ export async function Footer() {
           )}
         </div>
 
-        {/* Column 2: quick links + social icons side by side */}
-        <div className="flex items-start gap-16">
-          <nav aria-label="Footer navigation" className="shrink-0">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60">Quick Links</p>
-            <ul className="flex flex-col gap-2 text-sm">
-              {pages.map((p) => (
-                <li key={p.href}>
-                  <Link href={p.href} className="opacity-80 transition hover:opacity-100">
-                    {p.label}
-                  </Link>
+        {/* Column 3: Social media */}
+        {socials.length > 0 && (
+          <div>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60">Follow Me</p>
+            <ul className="flex flex-wrap gap-2">
+              {socials.map(({ label, href, Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex h-8 w-8 items-center justify-center rounded-full transition hover:scale-110 hover:opacity-90"
+                    style={{ backgroundColor: glow, color: bg }}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </a>
                 </li>
               ))}
             </ul>
-          </nav>
+          </div>
+        )}
 
-          {socials.length > 0 && (
-            <div className="shrink-0">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60">Follow Me</p>
-              <ul className="flex flex-nowrap gap-2">
-                {socials.map(({ label, href, Icon }) => (
-                  <li key={label} className="shrink-0">
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={label}
-                      className="flex h-8 w-8 items-center justify-center rounded-full transition hover:scale-110 hover:opacity-90"
-                      style={{ backgroundColor: glow, color: bg }}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-
-        {/* Column 3: email form */}
+        {/* Column 4: Newsletter */}
         <form action="/api/contact" method="post">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60">
             Ready to Transform Your Mindset?
@@ -144,4 +151,4 @@ export async function Footer() {
       />
     </footer>
   );
-} 
+}
