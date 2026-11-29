@@ -1,5 +1,5 @@
 export function FooterMarquee() {
-  const items = ["Contact Me", "Contact Me"];
+  const items = ["Contact Me", "Contact Me", "Contact Me", "Contact Me"];
 
   return (
     <div className="overflow-hidden py-6">
