@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 
 
 const DEFAULTS = {
-  bg: "#353434",
+  bg: "#252424",
   text: "#ffffff",
   accent: "#cc991d",
   glow: "#ad831a",
