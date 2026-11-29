@@ -53,13 +53,13 @@ export async function Footer() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 pb-10 sm:grid-cols-2 md:grid-cols-4 md:px-8">
         {/* Column 1: Logo + Quick Links */}
         <div className="space-y-8">
-          <Image
-            src="/images/logo.png"
-            alt="Abdullah Naveed"
-            width={160}
-            height={48}
-            className="h-12 w-auto object-contain"
-          />
+          {logo ? (
+  // Firestore/settings se data URL ya URL aata hai, isliye plain img use karein
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={logo} alt="Abdullah Naveed" className="h-12 w-auto object-contain" />
+) : (
+  <span className="text-lg font-semibold">Abdullah Naveed</span>
+)}
           <nav aria-label="Footer navigation">
             <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60">Quick Links</p>
             <ul className="flex flex-col gap-2 text-sm">
