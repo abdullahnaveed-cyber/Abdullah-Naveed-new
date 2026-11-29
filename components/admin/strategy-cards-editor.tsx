@@ -1,4 +1,4 @@
-import { ImageInput } from "@/components/admin/imageinput";
+import { ImageInput } from "@/components/admin/ImageInput";
 import { saveStrategyCards } from "@/app/admin/(protected)/home/actions";
 import type { StrategyCard } from "@/lib/strategy-cards";
 
