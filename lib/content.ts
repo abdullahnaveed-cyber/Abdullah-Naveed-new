@@ -1,0 +1,83 @@
+// Public content readers. Firestore wins when it has items; otherwise the files in /data are used.
+import type { DocumentData } from "firebase-admin/firestore";
+import { adminDb, firebaseConfigured } from "./firebase-admin";
+import { slugify } from "./slug";
+import { courses as staticCourses, type Course } from "@/data/courses";
+import { testimonials as staticTestimonials, type Testimonial } from "@/data/testimonials";
+import { batches as staticBatches, type Batch } from "@/data/batches";
+import { work as staticWork, type WorkItem } from "@/data/work";
+import { faqs as staticFaqs, type Faq } from "@/data/faqs";
+import { services as staticServices, type Service } from "@/data/services";
+import { problems as staticHomeProblems } from "@/data/home";
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+async function read<T>(name: string, map: (d: DocumentData, id: string) => T): Promise<T[] | null> {
+  if (!firebaseConfigured) return null;
+  try {
+    const snap = await adminDb().collection(name).get();
+    if (snap.empty) return null;
+    return snap.docs
+      .map((doc) => ({ o: typeof doc.data().order === "number" ? doc.data().order : 0, v: map(doc.data(), doc.id) }))
+      .sort((a, b) => a.o - b.o)
+      .map((x) => x.v);
+  } catch (err) {
+    console.error(`read ${name} failed`, err);
+    return null;
+  }
+}
+
+export async function getCourses(): Promise<Course[]> {
+  return (await read<Course>("courses", (d, id) => ({
+    slug: str(d.slug) || slugify(str(d.title)) || id,
+    title: str(d.title),
+    summary: str(d.summary),
+    duration: str(d.duration),
+    topics: str(d.topics).split("\n").map((t) => t.trim()).filter(Boolean),
+    image: str(d.image) || undefined,
+  }))) ?? staticCourses;
+}
+export async function getTestimonials(): Promise<Testimonial[]> {
+  return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? staticTestimonials;
+}
+export async function getBatches(): Promise<Batch[]> {
+  return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? staticBatches;
+}
+export async function getWork(): Promise<WorkItem[]> {
+  return (await read<WorkItem>("work", (d) => ({ title: str(d.title), client: str(d.client), summary: str(d.summary), href: str(d.href) || undefined, image: str(d.image) || undefined }))) ?? staticWork;
+}
+
+export async function getFaqs(page: "home" | "consulting" | "training"): Promise<Faq[]> {
+  const all = (await read<Faq>("faqs", (d) => ({
+    q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,
+  }))) ?? staticFaqs;
+  return all.filter((f) => f[page]);
+}
+export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {
+  const all = (await read<Service>("services", (d) => ({
+    title: str(d.title), text: str(d.text), consulting: d.showConsulting === true, workWithMe: d.showWorkWithMe === true,
+  }))) ?? staticServices;
+  return all.filter((s) => s[page]);
+}
+
+export type ProblemCard = { title: string; text: string; icon: string };
+export async function getProblems(): Promise<{ business: ProblemCard[]; students: ProblemCard[] }> {
+  const all = await read<ProblemCard & { business: boolean; students: boolean }>("problems", (d) => ({
+    title: str(d.title), text: str(d.text), icon: str(d.icon) || "target", business: d.forBusiness === true, students: d.forStudents === true,
+  }));
+  if (!all) return staticHomeProblems;
+  return { business: all.filter((p) => p.business), students: all.filter((p) => p.students) };
+}
+
+export async function getAllFaqs(): Promise<Faq[]> {
+  const all = await read<Faq>("faqs", (d) => ({
+    q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,
+  }));
+  return all ?? staticFaqs;
+}
+export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]; student: Testimonial[] }> {
+  const all = (await read<Testimonial>("testimonials", (d) => ({
+    quote: str(d.quote), name: str(d.name), role: str(d.role), audience: d.audience === "student" ? "student" : "client",
+  }))) ?? [];
+  return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };
+}

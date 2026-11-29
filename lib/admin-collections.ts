@@ -1,0 +1,207 @@
+export type Field = {
+  name: string;
+  label: string;
+  type: "text" | "textarea" | "longtext" | "number" | "date" | "checkbox" | "image" | "select";
+  required?: boolean;
+  max?: number;
+  pattern?: RegExp;
+  patternMessage?: string;
+  readonlyOnEdit?: boolean;
+  help?: string;
+  options?: string[];
+};
+export type CollectionConfig = {
+  label: string;
+  singular: string;
+  idField?: string;
+  fields: Field[];
+  listLabel: (d: Record<string, unknown>) => string;
+  listMeta?: (d: Record<string, unknown>) => string;
+};
+
+const order: Field = { name: "order", label: "Order (lower shows first)", type: "number" };
+const s = (v: unknown) => (typeof v === "string" ? v : "");
+
+export const collections: Record<string, CollectionConfig> = {
+  posts: {
+    label: "Blog posts", singular: "post", idField: "slug",
+    listLabel: (d) => s(d.title),
+    listMeta: (d) => `${s(d.date)} · /blog/${s(d.slug)}`,
+    fields: [
+      { name: "slug", label: "Slug (web address)", type: "text", required: true, max: 80, pattern: /^[a-z0-9-]+$/, patternMessage: "Slug can only use lowercase letters, numbers and hyphens.", readonlyOnEdit: true, help: "Example: ai-marketing-basics. Can't be changed later." },
+      { name: "title", label: "Title", type: "text", required: true, max: 140 },
+      { name: "description", label: "Short description", type: "textarea", required: true, max: 300, help: "Shown in the blog list and in Google." },
+      { name: "category", label: "Category", type: "text", required: true, max: 40 },
+      { name: "date", label: "Date", type: "date", required: true },
+      { name: "content", label: "Article", type: "longtext", required: true, max: 50000, help: "Write in Markdown. Use ## for headings, - for bullet points." },
+      { name: "published", label: "Published (untick to keep as a draft)", type: "checkbox" },
+    ],
+  },
+  courses: {
+    label: "Courses", singular: "course",
+    listLabel: (d) => s(d.title), listMeta: (d) => [s(d.duration), s(d.summary)].filter(Boolean).join(" · "),
+    fields: [
+      { name: "title", label: "Course name", type: "text", required: true, max: 100 },
+      { name: "summary", label: "Summary", type: "textarea", required: true, max: 1000 },
+      { name: "duration", label: "Duration (optional)", type: "text", max: 40, help: "For example: 4 months" },
+      { name: "topics", label: "Topics (one per line, optional)", type: "textarea", max: 2000, help: "Each line becomes one bullet point on the Training page." },
+      { name: "image", label: "Course image (optional)", type: "image", help: "JPG, PNG or WebP. Large pictures are shrunk automatically." },
+    ],
+  },
+  testimonials: {
+    label: "Testimonials", singular: "testimonial",
+    listLabel: (d) => s(d.name), listMeta: (d) => s(d.quote).slice(0, 120),
+    fields: [
+      { name: "quote", label: "What they said", type: "textarea", required: true, max: 800, help: "Real testimonials only, with permission." },
+      { name: "name", label: "Name", type: "text", required: true, max: 80 },
+      { name: "role", label: "Role or course", type: "text", max: 80 },
+      { name: "audience", label: "Who wrote it", type: "select", options: ["client", "student"], help: "Shown under the matching tab on the home page." },
+      order,
+    ],
+  },
+  work: {
+    label: "Selected work", singular: "project",
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.client),
+    fields: [
+      { name: "title", label: "Project title", type: "text", required: true, max: 120 },
+      { name: "client", label: "Client", type: "text", required: true, max: 120 },
+      { name: "summary", label: "Summary", type: "textarea", required: true, max: 400 },
+      { name: "image", label: "Project image (optional)", type: "image", help: "JPG, PNG or WebP. Large pictures are shrunk automatically." },
+      { name: "href", label: "Link (optional)", type: "text", max: 300, pattern: /^(https?:\/\/|\/)/, patternMessage: "Link must start with https:// or /" },
+      order,
+    ],
+  },
+  faqs: {
+    label: "FAQs", singular: "question",
+    listLabel: (d) => s(d.q),
+    listMeta: (d) => `Shows on: ${[d.showHome && "Home", d.showConsulting && "Consulting", d.showTraining && "Training"].filter(Boolean).join(", ") || "nowhere"}`,
+    fields: [
+      { name: "q", label: "Question", type: "text", required: true, max: 200 },
+      { name: "a", label: "Answer", type: "textarea", required: true, max: 800 },
+      { name: "showHome", label: "Show on the home page", type: "checkbox" },
+      { name: "showConsulting", label: "Show on the Consulting page", type: "checkbox" },
+      { name: "showTraining", label: "Show on the Training page", type: "checkbox" },
+      order,
+    ],
+  },
+  services: {
+    label: "Services", singular: "service",
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.text).slice(0, 120),
+    fields: [
+      { name: "title", label: "Service name", type: "text", required: true, max: 120 },
+      { name: "text", label: "Description", type: "textarea", required: true, max: 400 },
+      { name: "showConsulting", label: "Show on the Consulting page", type: "checkbox" },
+      { name: "showWorkWithMe", label: "Show on the Work With Me page", type: "checkbox" },
+      order,
+    ],
+  },
+  batches: {
+    label: "Batches", singular: "batch",
+    listLabel: (d) => s(d.course), listMeta: (d) => [s(d.start), s(d.notes)].filter(Boolean).join(" · "),
+    fields: [
+      { name: "course", label: "Course", type: "text", required: true, max: 100 },
+      { name: "start", label: "Start date", type: "text", required: true, max: 60, help: "For example: 5 January 2027" },
+      { name: "notes", label: "Notes (optional)", type: "textarea", max: 300 },
+      order,
+    ],
+  },
+  problems: {
+  label: "Problem cards", singular: "problem card",
+  listLabel: (d) => s(d.title),
+  listMeta: (d) => `Shows for: ${[d.forBusiness && "Businesses", d.forStudents && "Students"].filter(Boolean).join(", ") || "nobody"}${s(d.iconUrl) ? " · custom icon" : ""}`,
+  fields: [
+    { name: "title", label: "Title", type: "text", required: true, max: 120 },
+    { name: "text", label: "Description", type: "textarea", required: true, max: 300 },
+    { name: "iconUrl", label: "Custom icon (optional)", type: "image", help: "Upload your own icon. Square PNG or WebP with a transparent background works best, at least 128×128 px." },
+    { name: "forBusiness", label: "Show in the 'For businesses' tab", type: "checkbox" },
+    { name: "forStudents", label: "Show in the 'For students' tab", type: "checkbox" },
+    order,
+  ],
+},
+  roles: {
+    label: "Experience (cards)", singular: "experience",
+    listLabel: (d) => s(d.org),
+    listMeta: (d) => `${s(d.group) === "past" ? "Past" : "Current"} · ${[s(d.start), s(d.end)].filter(Boolean).join(" – ")}`,
+    fields: [
+      { name: "org", label: "Organisation", type: "text", required: true, max: 120 },
+      { name: "role", label: "Role", type: "text", max: 120 },
+      { name: "group", label: "Where it shows (type: current or past)", type: "text", required: true, max: 10, help: "Type current (What I do now) or past (Past experience)." },
+      { name: "start", label: "Start date", type: "text", max: 30, help: "For example: Jan 2023" },
+      { name: "end", label: "End date", type: "text", max: 30, help: "Leave empty if still working there (shows 'Present')." },
+      { name: "note", label: "Short note (optional)", type: "textarea", max: 300 },
+      { name: "details", label: "Bullet points (one per line)", type: "textarea", max: 3000, help: "Each line becomes one bullet point. Example: Course Delivery: Delivered training..." },
+      order,
+    ],
+  },
+  education: {
+    label: "Education", singular: "education",
+    listLabel: (d) => s(d.institution), listMeta: (d) => [s(d.degree), s(d.years)].filter(Boolean).join(" · "),
+    fields: [
+      { name: "institution", label: "Institution", type: "text", required: true, max: 150 },
+      { name: "degree", label: "Degree or program", type: "text", max: 150 },
+      { name: "years", label: "Years", type: "text", max: 40, help: "For example: 2018 – 2022" },
+      { name: "note", label: "Short note (optional)", type: "textarea", max: 300 },
+      order,
+    ],
+  },
+  certifications: {
+    label: "Certifications", singular: "certification",
+    listLabel: (d) => s(d.title),
+    listMeta: (d) => [s(d.issuer), s(d.year)].filter(Boolean).join(" · "),
+    fields: [
+      { name: "title", label: "Certification name", type: "text", required: true, max: 150 },
+      { name: "issuer", label: "Issued by", type: "text", max: 150 },
+      { name: "year", label: "Year", type: "text", max: 20 },
+      { name: "details", label: "Courses (one per line, optional)", type: "textarea", max: 2000, help: "Each line becomes one course under this certification." },
+      { name: "link", label: "Certificate link (optional)", type: "text", max: 300, pattern: /^https:\/\//, patternMessage: "Link must start with https://" },
+      order,
+    ],
+  },
+  achievements: {
+    label: "Achievements", singular: "achievement",
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.year),
+    fields: [
+      { name: "title", label: "Achievement", type: "text", required: true, max: 150 },
+      { name: "year", label: "Year", type: "text", max: 40 },
+      { name: "text", label: "Details (optional)", type: "textarea", max: 600 },
+      order,
+    ],
+  },
+  expertise: {
+    label: "Areas of expertise", singular: "area",
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.text).slice(0, 120),
+    fields: [
+      { name: "title", label: "Area", type: "text", required: true, max: 120 },
+      { name: "text", label: "Description (optional)", type: "textarea", max: 300 },
+      order,
+    ],
+  },
+  skills: {
+    label: "Technical skills", singular: "skill group",
+    listLabel: (d) => s(d.title),
+    listMeta: (d) => s(d.items).slice(0, 120),
+    fields: [
+      { name: "title", label: "Group name", type: "text", required: true, max: 120, help: "For example: Graphic design & UI/UX" },
+      { name: "items", label: "Tools or skills (one per line)", type: "textarea", required: true, max: 2000, help: "Each line becomes one skill tag." },
+      order,
+    ],
+  },
+  cv: {
+    label: "CV download", singular: "CV link",
+    listLabel: () => "Current CV",
+    listMeta: (d) => s(d.url),
+    fields: [
+      { name: "url", label: "CV download link", type: "text", required: true, max: 400, pattern: /^https:\/\//, patternMessage: "Link must start with https://", help: "Paste the Google Drive link here. Keep only one entry." },
+    ],
+  },
+  pages: {
+    label: "Page visibility", singular: "page", idField: "slug",
+    listLabel: (d) => s(d.title) || s(d.slug),
+    listMeta: (d) => (d.visible === false ? "Hidden" : "Visible"),
+    fields: [
+      { name: "slug", label: "Page", type: "text", required: true, max: 40, pattern: /^[a-z-]+$/, patternMessage: "Use lowercase letters and hyphens only.", readonlyOnEdit: true, help: "consulting, training, work-with-me, contact, blog or about" },
+      { name: "title", label: "Name (for your reference)", type: "text", max: 80 },
+      { name: "visible", label: "Visible on the website", type: "checkbox", help: "Untick to hide the page. Visitors will see a 404 page." },
+    ],
+  },
+};

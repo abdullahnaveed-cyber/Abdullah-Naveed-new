@@ -1,0 +1,178 @@
+=== 75f7f20 2026-11-21 17:00:02 +0500 Add files via upload
+
+ app/admin/(protected)/home/page.tsx | 22 +++++-----------------
+ 1 file changed, 5 insertions(+), 17 deletions(-)
+=== c4d5cab 2026-11-21 16:54:39 +0500 Add files via upload
+
+ components/admin/home.ts | 37 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+=== 1f7b534 2026-11-21 16:52:18 +0500 Add files via upload
+
+ home.ts | 37 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+=== 9b41113 2026-11-21 16:49:55 +0500 Delete components/admin/HomeLayoutEditor.tsx
+
+ components/admin/HomeLayoutEditor.tsx | 69 -------------------------------------------------------
+ 1 file changed, 69 deletions(-)
+=== 34e7c50 2026-11-21 16:44:29 +0500 Add files via upload
+
+ app/about/page.tsx                                  |  20 +--
+ app/admin/(protected)/content/[collection]/page.tsx | 128 +++++++++++-----
+ app/admin/(protected)/content/actions.ts            |  48 +++---
+ app/admin/(protected)/layout.tsx                    |  30 +++-
+ app/admin/(protected)/leads/page.tsx                | 115 +++++---------
+ app/admin/(protected)/page.tsx                      | 111 ++------------
+ app/admin/(protected)/settings/actions.ts           | 103 ++++++++++---
+ app/admin/(protected)/settings/page.tsx             | 323 ++++++++++++++++------------------------
+ app/api/admin/session/route.ts                      |   2 -
+ app/api/og/route.tsx                                |   2 +-
+ app/blog/[slug]/page.tsx                            |  18 +--
+ app/consulting/page.tsx                             |  26 ++--
+ app/contact/page.tsx                                |   8 +-
+ app/globals.css                                     |  34 +++--
+ app/layout.tsx                                      |  57 ++-----
+ app/llms.txt/route.ts                               |  14 +-
+ app/page.tsx                                        |  56 ++-----
+ app/privacy/page.tsx                                |  26 ++--
+ app/robots.ts                                       |   2 +-
+ app/terms/page.tsx                                  |  24 +--
+ app/training/page.tsx                               |  13 +-
+ app/work-with-me/page.tsx                           |  19 ++-
+ components/admin/ImageInput.tsx                     |  52 +++----
+ components/admin/LoginForm.tsx                      |   2 +-
+ components/blog/BlogList.tsx                        |   6 +-
+ components/forms/ContactForm.tsx                    |   2 +-
+ components/forms/LeadForm.tsx                       |   2 +-
+ components/layout/CookieNotice.tsx                  |  14 +-
+ components/layout/Footer.tsx                        |  48 +++---
+ components/layout/Nav.tsx                           |  12 +-
+ components/layout/PageParts.tsx                     |  10 +-
+ components/sections/About.tsx                       |  42 +++---
+ components/sections/Faq.tsx                         |  11 +-
+ components/sections/GuideCta.tsx                    |  13 +-
+ components/sections/Hero.tsx                        |  75 +++++-----
+ components/sections/HeroRoles.tsx                   |  18 ++-
+ components/sections/Method.tsx                      |  20 +--
+ components/sections/PathSelector.tsx                |  23 +--
+ components/sections/Problems.tsx                    |  24 ++-
+ components/sections/ProofStrip.tsx                  |  17 ++-
+ components/sections/Testimonials.tsx                |  76 ++++------
+ components/sections/WorkCourses.tsx                 |  12 +-
+ components/ui/button.tsx                            |   2 +-
+ data/faqs.ts                                        |  17 +--
+ data/site.ts                                        |  10 +-
+ data/testimonials.ts                                |   4 +-
+ lib/admin-collections.ts                            |  80 ++++------
+ lib/blog.ts                                         |   6 +-
+ lib/content.ts                                      |  44 ++----
+ lib/jsonld.ts                                       |  26 ++--
+ lib/settings.ts                                     | 302 +++++++++++++++++--------------------
+ package-lock.json                                   |  62 +-------
+ package.json                                        |   7 +-
+ tsconfig.tsbuildinfo                                |   2 +-
+ 54 files changed, 968 insertions(+), 1252 deletions(-)
+=== 6358ed4 2026-11-21 16:23:53 +0500 Add files via upload
+
+ lib/blog.ts           |  6 ++++--
+ lib/jsonld.ts         |  5 +++++
+ lib/legal.ts          | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+ lib/media.ts          | 27 +++++++++++++++++++++++++++
+ lib/settings-check.ts | 15 +++++++++++----
+ lib/settings.ts       |  7 ++++---
+ 6 files changed, 98 insertions(+), 9 deletions(-)
+=== cad514b 2026-11-21 16:20:40 +0500 Add files via upload
+
+ app/about/page.tsx                        |  6 ++--
+ app/admin/(protected)/layout.tsx          |  4 ++-
+ app/admin/(protected)/settings/actions.ts | 87 +++++++--------------------------------------------
+ app/admin/(protected)/settings/page.tsx   | 11 ++-----
+ app/api/admin/session/route.ts            |  2 ++
+ app/api/chat/route.ts                     |  1 +
+ app/api/og/route.tsx                      |  2 +-
+ app/blog/[slug]/page.tsx                  | 10 ++++--
+ app/consulting/page.tsx                   | 14 +++++----
+ app/globals.css                           |  8 ++---
+ app/layout.tsx                            | 13 ++++----
+ app/media/[key]/route.ts                  | 21 +++++++++++++
+ app/page.tsx                              |  7 ++---
+ app/robots.ts                             |  2 +-
+ app/site-edit/actions.ts                  |  7 +++++
+ components/admin/AdminShell.tsx           |  3 +-
+ components/admin/ImageInput.tsx           | 24 ++++++++++----
+ components/admin/ItemForm.tsx             |  1 +
+ components/admin/LoginForm.tsx            |  2 +-
+ components/blog/PlainMarkdown.tsx         | 77 +++++++++++++++++++++++++++++++++++++++++++++
+ components/chat/ChatWidget.tsx            |  6 ++--
+ components/edit/EditPanel.tsx             |  3 +-
+ components/forms/ContactForm.tsx          |  2 +-
+ components/forms/LeadForm.tsx             |  2 +-
+ components/layout/CookieNotice.tsx        | 11 ++-----
+ components/sections/Hero.tsx              |  2 +-
+ components/sections/Method.tsx            |  4 +--
+ components/sections/PathSelector.tsx      |  4 +--
+ components/sections/Problems.tsx          |  6 ++--
+ components/sections/Testimonials.tsx      |  4 +--
+ components/sections/WorkCourses.tsx       |  4 +--
+ components/ui/button.tsx                  |  2 +-
+ data/site.ts                              | 10 ++++--
+ lib/admin-collections.ts                  | 10 ++++++
+ 34 files changed, 219 insertions(+), 153 deletions(-)
+=== 431a0d2 2026-11-21 16:07:18 +0500 Add files via upload
+
+ lib/settings.ts | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+=== 30debd0 2026-11-21 15:53:32 +0500 Add files via upload
+
+ app/admin/(protected)/settings/actions.ts | 11 +++++++++++
+ app/admin/(protected)/settings/page.tsx   | 21 +++++++++++++++++++++
+ app/layout.tsx                            |  6 +++---
+ app/page.tsx                              | 11 ++++++++++-
+ app/privacy/page.tsx                      | 24 +++++++++---------------
+ app/terms/page.tsx                        | 22 ++++++++--------------
+ components/edit/EditPanel.tsx             |  2 +-
+ components/layout/CookieNotice.tsx        |  5 +++--
+ components/layout/Footer.tsx              |  4 ++--
+ components/legal/LegalText.tsx            | 16 ++++++++++++++++
+ components/sections/Hero.tsx              |  6 +++---
+ components/sections/HeroRoles.tsx         |  8 ++++----
+ components/sections/PathSelector.tsx      |  8 ++++----
+ components/sections/Problems.tsx          |  6 +++---
+ components/tracking/ConsentTracking.tsx   | 20 ++++++++++++++++++++
+ lib/edit-sections.ts                      |  1 +
+ 16 files changed, 119 insertions(+), 52 deletions(-)
+=== 4a4d346 2026-11-21 15:32:36 +0500 Update settings-check.ts
+=== a66044f 2026-11-21 15:30:30 +0500 Add files via upload
+
+ lib/edit-sections.ts  | 18 ++++++++++++++++++
+ lib/settings-check.ts | 60 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ lib/settings.ts       |  3 +++
+ lib/theme.ts          | 10 +++++++++-
+ 4 files changed, 90 insertions(+), 1 deletion(-)
+=== 516acba 2026-11-21 15:28:58 +0500 Create edit-sections.ts
+
+ lib/lib/edit-sections.ts | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+=== 59384ba 2026-11-21 15:23:46 +0500 Add files via upload
+
+ app/admin/(protected)/settings/actions.ts | 5 +++++
+ app/admin/(protected)/settings/page.tsx   | 8 +++++++-
+ app/layout.tsx                            | 2 +-
+ components/edit/EditPanel.tsx             | 2 +-
+ components/layout/Nav.tsx                 | 4 ++--
+ 5 files changed, 16 insertions(+), 5 deletions(-)
+=== 106d636 2026-11-21 15:17:02 +0500 Add files via upload
+
+ app/about/page.tsx                   |   2 +-
+ app/api/admin/me/route.ts            |  24 ++++++++++
+ app/layout.tsx                       |   2 +
+ app/site-edit/actions.ts             |  23 ++++++++++
+ components/admin/SaveForm.tsx        |   4 +-
+ components/edit/EditPanel.tsx        | 137 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ components/sections/Hero.tsx         |   2 +-
+ components/sections/Method.tsx       |   2 +-
+ components/sections/PathSelector.tsx |   2 +-
+ components/sections/Problems.tsx     |   2 +-
+ components/sections/Testimonials.tsx |   2 +-
+ components/sections/WorkCourses.tsx  |   4 +-
+ 12 files changed, 196 insertions(+), 10 deletions(-)
+=== 9a1a179 2026-11-21 14:06:01 +0500 Update content.ts

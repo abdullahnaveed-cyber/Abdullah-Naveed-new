@@ -1,0 +1,105 @@
+// Blog data layer. Pages only call getPosts/getPost, so the MDX source below
+// can later be swapped for a database by changing `source`.
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import matter from "gray-matter";
+import { slugify } from "./slug";
+import { adminDb, firebaseConfigured } from "./firebase-admin";
+
+export type PostMeta = { slug: string; title: string; description: string; date: string; category: string; readingMinutes: number };
+export type Heading = { id: string; text: string; level: 2 | 3 };
+// "mdx" = the sample files in /content/blog. "md" = posts typed in admin or written by the blog agent.
+export type Post = PostMeta & { content: string; headings: Heading[]; format: "mdx" | "md" };
+export interface BlogSource {
+  getPosts(): Promise<PostMeta[]>;
+  getPost(slug: string): Promise<Post | null>;
+}
+
+const DIR = join(process.cwd(), "content", "blog");
+
+async function readPost(file: string): Promise<Post> {
+  const raw = await readFile(join(DIR, file), "utf8");
+  const { data, content } = matter(raw);
+  const words = content.trim().split(/\s+/).length;
+  const headings: Heading[] = [...content.matchAll(/^(#{2,3})\s+(.+)$/gm)].map((m) => ({
+    level: m[1].length as 2 | 3,
+    text: m[2].trim(),
+    id: slugify(m[2].trim()),
+  }));
+  return {
+    slug: file.replace(/\.mdx$/, ""),
+    title: String(data.title ?? ""),
+    description: String(data.description ?? ""),
+    date: String(data.date ?? ""),
+    category: String(data.category ?? "General"),
+    readingMinutes: Math.max(1, Math.ceil(words / 200)),
+    content,
+    headings,
+    format: "mdx",
+  };
+}
+
+const mdxSource: BlogSource = {
+  async getPosts() {
+    const files = (await readdir(DIR)).filter((f) => f.endsWith(".mdx"));
+    const posts = await Promise.all(files.map(readPost));
+    return posts
+      .map(({ content, headings, ...meta }) => meta)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  },
+  async getPost(slug) {
+    if (!/^[a-z0-9-]+$/.test(slug)) return null;
+    try { return await readPost(`${slug}.mdx`); } catch { return null; }
+  },
+};
+
+// Posts written in the admin (Firestore). Only published posts are public.
+const firestoreSource: BlogSource = {
+  async getPosts() {
+    const snap = await adminDb().collection("posts").get();
+    return snap.docs
+      .filter((d) => d.data().published === true)
+      .map((d) => toPost(d.id, d.data()))
+      .map(({ content, headings, ...meta }) => meta)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  },
+  async getPost(slug) {
+    if (!/^[a-z0-9-]+$/.test(slug)) return null;
+    const doc = await adminDb().collection("posts").doc(slug).get();
+    return doc.exists && doc.data()?.published === true ? toPost(doc.id, doc.data()!) : null;
+  },
+};
+
+function toPost(slug: string, d: Record<string, unknown>): Post {
+  const content = String(d.content ?? "");
+  const headings: Heading[] = [...content.matchAll(/^(#{2,3})\s+(.+)$/gm)].map((m) => ({
+    level: m[1].length as 2 | 3, text: m[2].trim(), id: slugify(m[2].trim()),
+  }));
+  return {
+    slug, title: String(d.title ?? ""), description: String(d.description ?? ""), date: String(d.date ?? ""),
+    category: String(d.category ?? "General"), readingMinutes: Math.max(1, Math.ceil(content.trim().split(/\s+/).length / 200)),
+    content, headings, format: "md",
+  };
+}
+
+// Firestore wins as soon as it has a published post; until then the sample MDX files are used.
+const source: BlogSource = {
+  async getPosts() {
+    if (firebaseConfigured) {
+      try { const p = await firestoreSource.getPosts(); if (p.length) return p; } catch (err) { console.error("posts read failed", err); }
+    }
+    return mdxSource.getPosts();
+  },
+  async getPost(slug) {
+    if (firebaseConfigured) {
+      try {
+        const p = await firestoreSource.getPost(slug);
+        if (p) return p;
+        if ((await firestoreSource.getPosts()).length) return null;
+      } catch (err) { console.error("post read failed", err); }
+    }
+    return mdxSource.getPost(slug);
+  },
+};
+export const getPosts = () => source.getPosts();
+export const getPost = (slug: string) => source.getPost(slug);
