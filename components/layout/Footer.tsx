@@ -6,10 +6,10 @@ import { ArrowRight } from "lucide-react";
 
 
 const DEFAULTS = {
-  bg: "#0a0f1f",
+  bg: "#353434",
   text: "#ffffff",
   accent: "#cc991d",
-  glow: "#e0a526",
+  glow: "#ad831a",
 };
 
 const pages = [
