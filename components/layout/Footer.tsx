@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube, FaFacebookF } from "react-icons/fa";
 import { getSettings } from "@/lib/settings";
 import { ArrowRight } from "lucide-react";
@@ -22,7 +21,9 @@ const pages = [
 
 export async function Footer() {
   const cfg = (await getSettings()) as Record<string, string | undefined>;
-  const logo = cfg.logo || "";
+
+  // Logo settings field se aata hai. Field ka naam settings mein jo bhi ho, wahi yahan likhein.
+  const logo = cfg.logoUrl || cfg.logo || "";
 
   const bg = cfg.footerBgColor || DEFAULTS.bg;
   const text = cfg.footerTextColor || DEFAULTS.text;
@@ -54,12 +55,13 @@ export async function Footer() {
         {/* Column 1: Logo + Quick Links */}
         <div className="space-y-8">
           {logo ? (
-  // Firestore/settings se data URL ya URL aata hai, isliye plain img use karein
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={logo} alt="Abdullah Naveed" className="h-12 w-auto object-contain" />
-) : (
-  <span className="text-lg font-semibold">Abdullah Naveed</span>
-)}
+            // Data URL ya https link ke liye plain img use hota hai
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt="Abdullah Naveed" className="h-12 w-auto object-contain" />
+          ) : (
+            <span className="text-lg font-semibold">Abdullah Naveed</span>
+          )}
+
           <nav aria-label="Footer navigation">
             <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60">Quick Links</p>
             <ul className="flex flex-col gap-2 text-sm">
