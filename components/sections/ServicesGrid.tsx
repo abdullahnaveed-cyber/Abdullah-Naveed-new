@@ -49,31 +49,16 @@ type Props = {
 
 export function ServicesGrid({ items, cols = 3 }: Props) {
   return (
-    <ul
-      className={`grid gap-4 sm:grid-cols-2 ${
-        cols === 3 ? "lg:grid-cols-3" : ""
-      }`}
-    >
+    <ul className={`grid gap-4 sm:grid-cols-2 ${cols === 3 ? "lg:grid-cols-3" : ""}`}>
       {items.map((service) => {
         const Icon = iconMap[service.title] ?? Sparkles;
         return (
-          <li
-            key={service.title}
-            className="group rounded-panel bg-card p-6 transition-colors duration-300 hover:bg-brand"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-card bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-white group-hover:text-brand">
+          <li key={service.title} className="rounded-panel bg-card p-6">
+            <div className="flex h-12 w-12 items-center justify-center rounded-card bg-brand/10 text-brand">
               <Icon className="h-6 w-6" aria-hidden="true" />
             </div>
-
-            <h3 className="mt-5 text-lg font-semibold tracking-tight transition-colors duration-300 group-hover:text-white">
-              {service.title}
-            </h3>
-
-            {service.text && (
-              <p className="mt-2 text-sm leading-relaxed text-muted transition-colors duration-300 group-hover:text-white/90">
-                {service.text}
-              </p>
-            )}
+            <h3 className="mt-5 text-lg font-semibold tracking-tight">{service.title}</h3>
+            {service.text && <p className="mt-2 text-sm leading-relaxed text-muted">{service.text}</p>}
           </li>
         );
       })}
