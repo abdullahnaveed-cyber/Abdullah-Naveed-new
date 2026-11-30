@@ -33,7 +33,7 @@ export default async function ConsultingPage() {
         editId="consulting"
       />
       <PageSection id="problems" title="Problems I help with"><CardGrid cols={2} items={problemItems.business} /></PageSection>
-      <PageSection id="services" title="Services"><ServicesGrid items={services} /></PageSection>
+      <PageSection id="services" title="Services"><CardGrid items={services} /></PageSection>
       <PageSection id="process" title="How it works">
         <ol className="grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
