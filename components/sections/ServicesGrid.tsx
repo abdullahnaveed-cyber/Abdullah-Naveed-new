@@ -2,11 +2,11 @@ import {
   Bot, Briefcase, Calculator, CalendarDays, BookOpen, ClipboardCheck,
   Eye, Globe, GraduationCap, HeartHandshake, Handshake, LineChart,
   ListChecks, Megaphone, MessageCircleQuestion, MousePointerClick, Package,
-  Receipt, Route, Search, ShoppingBag, Sparkles, Target, Telescope,
+  Palette, Receipt, Route, Search, ShoppingBag, Sparkles, Target, Telescope,
   TrendingUp, Users, Workflow, type LucideIcon,
 } from "lucide-react";
 
-// Service ka title exact same hona chahiye jo CMS/data mein hai
+// Service ka title exact same hona chahiye jo admin panel / CMS mein hai
 const iconMap: Record<string, LucideIcon> = {
   "Generative AI": Sparkles,
   "Agentic AI & AI Agents": Bot,
@@ -35,6 +35,7 @@ const iconMap: Record<string, LucideIcon> = {
   "Answer Engine Optimization (AEO)": MessageCircleQuestion,
   "AI Optimization (AIO)": Eye,
   "Search Experience Optimization (SXO)": Route,
+  "AI-Powered Ad Creatives": Palette,
 };
 
 type Service = {
