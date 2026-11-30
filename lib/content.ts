@@ -53,9 +53,14 @@ export async function getFaqs(page: "home" | "consulting" | "training"): Promise
   }))) ?? staticFaqs;
   return all.filter((f) => f[page]);
 }
+
 export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {
   const all = (await read<Service>("services", (d) => ({
-    title: str(d.title), text: str(d.text), consulting: d.showConsulting === true, workWithMe: d.showWorkWithMe === true,
+    title: str(d.title),
+    text: str(d.description || d.text),
+    icon: str(d.icon) || null,
+    consulting: d.showConsulting === true,
+    workWithMe: d.showWorkWithMe === true,
   }))) ?? staticServices;
   return all.filter((s) => s[page]);
 }
