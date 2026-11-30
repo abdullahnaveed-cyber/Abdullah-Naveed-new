@@ -6,7 +6,7 @@ import {
   TrendingUp, Users, Workflow, type LucideIcon,
 } from "lucide-react";
 
-// Fallback icons: agar service ka uploaded icon nahi hai to yahan se title match hoga
+// Fallback icons: used when a service has no uploaded icon
 const iconMap: Record<string, LucideIcon> = {
   "Generative AI": Sparkles,
   "Agentic AI & AI Agents": Bot,
@@ -41,7 +41,7 @@ const iconMap: Record<string, LucideIcon> = {
 type Service = {
   title: string;
   text?: string;
-  icon?: string | null; // admin se upload hua icon (data URL ya URL)
+  icon?: string | null; // uploaded icon (data URL from the admin)
 };
 
 type Props = {
