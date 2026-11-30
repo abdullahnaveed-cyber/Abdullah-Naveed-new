@@ -6,7 +6,7 @@ import {
   TrendingUp, Users, Workflow, type LucideIcon,
 } from "lucide-react";
 
-// Service ka title exact same hona chahiye jo admin panel mein hai
+// Fallback icons: agar service ka uploaded icon nahi hai to yahan se title match hoga
 const iconMap: Record<string, LucideIcon> = {
   "Generative AI": Sparkles,
   "Agentic AI & AI Agents": Bot,
@@ -41,6 +41,7 @@ const iconMap: Record<string, LucideIcon> = {
 type Service = {
   title: string;
   text?: string;
+  icon?: string | null; // admin se upload hua icon (data URL ya URL)
 };
 
 type Props = {
@@ -52,18 +53,46 @@ export function ServicesGrid({ items, cols = 3 }: Props) {
   return (
     <ul className={`grid gap-4 sm:grid-cols-2 ${cols === 3 ? "lg:grid-cols-3" : ""}`}>
       {items.map((service) => {
-        const Icon = iconMap[service.title] ?? Sparkles;
+        const Fallback = iconMap[service.title] ?? Sparkles;
+        const iconUrl = service.icon ? `url("${service.icon}")` : null;
+
         return (
-          <li key={service.title} className="group rounded-panel bg-card p-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-card bg-brand/10">
-              <Icon
-                className="h-6 w-6 text-brand transition-colors duration-300 group-hover:text-slate-900"
-                aria-hidden="true"
-              />
+          <li
+            key={service.title}
+            className="group rounded-panel bg-card p-6 transition-colors duration-300 hover:bg-brand"
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-card bg-brand/10 transition-colors duration-300 group-hover:bg-white/20">
+              {iconUrl ? (
+                <span
+                  aria-hidden="true"
+                  className="block h-6 w-6 bg-brand transition-colors duration-300 group-hover:bg-white"
+                  style={{
+                    WebkitMaskImage: iconUrl,
+                    maskImage: iconUrl,
+                    WebkitMaskSize: "contain",
+                    maskSize: "contain",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskPosition: "center",
+                    maskPosition: "center",
+                  }}
+                />
+              ) : (
+                <Fallback
+                  className="h-6 w-6 text-brand transition-colors duration-300 group-hover:text-white"
+                  aria-hidden="true"
+                />
+              )}
             </div>
-            <h3 className="mt-5 text-lg font-semibold tracking-tight">{service.title}</h3>
+
+            <h3 className="mt-5 text-lg font-semibold tracking-tight transition-colors duration-300 group-hover:text-white">
+              {service.title}
+            </h3>
+
             {service.text && (
-              <p className="mt-2 text-sm leading-relaxed text-muted">{service.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted transition-colors duration-300 group-hover:text-white/90">
+                {service.text}
+              </p>
             )}
           </li>
         );
