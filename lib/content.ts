@@ -35,8 +35,14 @@ export async function getCourses(): Promise<Course[]> {
     duration: str(d.duration),
     topics: str(d.topics).split("\n").map((t) => t.trim()).filter(Boolean),
     image: str(d.image) || undefined,
-    admissionOpen: d.admissionOpen === true,
+    overview: str(d.overview) || undefined,
+    audience: str(d.audience) || undefined,
+    outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean),
+    delivery: str(d.delivery) || undefined,
   }))) ?? staticCourses;
+}
+export async function getCourse(slug: string): Promise<Course | undefined> {
+  return (await getCourses()).find((course) => course.slug === slug);
 }
 export async function getTestimonials(): Promise<Testimonial[]> {
   return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? staticTestimonials;

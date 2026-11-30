@@ -5,6 +5,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { collections } from "@/lib/admin-collections";
+import { slugify } from "@/lib/slug";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 // Images are stored inside the Firestore document (1 MiB limit), so keep them small.
@@ -43,6 +44,20 @@ export async function saveItem(formData: FormData): Promise<Result> {
   }
 
   const col = adminDb().collection(key);
+  if (key === "courses") {
+    const previous = editId ? (await col.doc(editId).get()).data() : undefined;
+    const previousSlug = typeof previous?.slug === "string" && previous.slug ? previous.slug : slugify(String(previous?.title ?? ""));
+    const slug = String(data.slug || previousSlug || slugify(String(data.title ?? "")));
+    if (!/^[a-z0-9-]{1,120}$/.test(slug)) return { error: "Course web address must use lowercase letters, numbers and hyphens." };
+    const existing = await col.get();
+    const duplicate = existing.docs.some((doc) => {
+      const item = doc.data();
+      const itemSlug = (typeof item.slug === "string" && item.slug) || slugify(String(item.title ?? "")) || doc.id;
+      return doc.id !== editId && itemSlug === slug;
+    });
+    if (duplicate) return { error: "This course web address is already in use. Choose a different one." };
+    data.slug = slug;
+  }
   let dest: string;
   if (editId) {
     await col.doc(editId).set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });

@@ -39,20 +39,23 @@ export const collections: Record<string, CollectionConfig> = {
   },
   courses: {
     label: "Courses", singular: "course",
-    listLabel: (d) => s(d.title),
-    listMeta: (d) => [s(d.duration), s(d.summary)].filter(Boolean).join(" · "),
+    listLabel: (d) => s(d.title), listMeta: (d) => [s(d.duration), s(d.summary)].filter(Boolean).join(" · "),
     fields: [
       { name: "title", label: "Course name", type: "text", required: true, max: 100 },
-      { name: "summary", label: "Summary", type: "textarea", required: true, max: 1000 },
+      { name: "slug", label: "Course web address", type: "text", max: 120, pattern: /^[a-z0-9-]+$/, patternMessage: "Use lowercase letters, numbers and hyphens only.", help: "Leave empty to generate from the course name. Changing it later changes the course link." },
+      { name: "summary", label: "Short description", type: "textarea", required: true, max: 1000, help: "Keep this to one or two lines for the course card." },
       { name: "duration", label: "Duration (optional)", type: "text", max: 40, help: "For example: 4 months" },
-      { name: "topics", label: "Topics (one per line, optional)", type: "textarea", max: 2000, help: "Each line becomes one bullet point on the Training page." },
+      { name: "overview", label: "Course overview (optional)", type: "textarea", max: 2500, help: "A short description for the course details page." },
+      { name: "audience", label: "Who this course is for (optional)", type: "textarea", max: 500 },
+      { name: "outcomes", label: "Learning outcomes (one per line, optional)", type: "textarea", max: 2000, help: "Describe broad outcomes rather than a detailed syllabus." },
+      { name: "delivery", label: "Class format (optional)", type: "text", max: 120, help: "For example: Online, on campus, or both." },
+      { name: "topics", label: "Topics (optional, kept private)", type: "textarea", max: 2000, help: "Kept in your admin data; not displayed on the course pages." },
       { name: "image", label: "Course image (optional)", type: "image", help: "JPG, PNG or WebP. Large pictures are shrunk automatically." },
     ],
   },
   testimonials: {
     label: "Testimonials", singular: "testimonial",
-    listLabel: (d) => s(d.name),
-    listMeta: (d) => s(d.quote).slice(0, 120),
+    listLabel: (d) => s(d.name), listMeta: (d) => s(d.quote).slice(0, 120),
     fields: [
       { name: "quote", label: "What they said", type: "textarea", required: true, max: 800, help: "Real testimonials only, with permission." },
       { name: "name", label: "Name", type: "text", required: true, max: 80 },
@@ -63,8 +66,7 @@ export const collections: Record<string, CollectionConfig> = {
   },
   work: {
     label: "Selected work", singular: "project",
-    listLabel: (d) => s(d.title),
-    listMeta: (d) => s(d.client),
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.client),
     fields: [
       { name: "title", label: "Project title", type: "text", required: true, max: 120 },
       { name: "client", label: "Client", type: "text", required: true, max: 120 },
@@ -89,12 +91,10 @@ export const collections: Record<string, CollectionConfig> = {
   },
   services: {
     label: "Services", singular: "service",
-    listLabel: (d) => s(d.title),
-    listMeta: (d) => s(d.text).slice(0, 120),
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.text).slice(0, 120),
     fields: [
       { name: "title", label: "Service name", type: "text", required: true, max: 120 },
       { name: "text", label: "Description", type: "textarea", required: true, max: 400 },
-      { name: "icon", label: "Icon (optional)", type: "image", help: "PNG or WebP with a transparent background, at least 128×128 px. The icon shows in gold on the site." },
       { name: "showConsulting", label: "Show on the Consulting page", type: "checkbox" },
       { name: "showWorkWithMe", label: "Show on the Work With Me page", type: "checkbox" },
       order,
@@ -102,8 +102,7 @@ export const collections: Record<string, CollectionConfig> = {
   },
   batches: {
     label: "Batches", singular: "batch",
-    listLabel: (d) => s(d.course),
-    listMeta: (d) => [s(d.start), s(d.notes)].filter(Boolean).join(" · "),
+    listLabel: (d) => s(d.course), listMeta: (d) => [s(d.start), s(d.notes)].filter(Boolean).join(" · "),
     fields: [
       { name: "course", label: "Course", type: "text", required: true, max: 100 },
       { name: "start", label: "Start date", type: "text", required: true, max: 60, help: "For example: 5 January 2027" },
@@ -112,18 +111,18 @@ export const collections: Record<string, CollectionConfig> = {
     ],
   },
   problems: {
-    label: "Problem cards", singular: "problem card",
-    listLabel: (d) => s(d.title),
-    listMeta: (d) => `Shows for: ${[d.forBusiness && "Businesses", d.forStudents && "Students"].filter(Boolean).join(", ") || "nobody"}${s(d.iconUrl) ? " · custom icon" : ""}`,
-    fields: [
-      { name: "title", label: "Title", type: "text", required: true, max: 120 },
-      { name: "text", label: "Description", type: "textarea", required: true, max: 300 },
-      { name: "iconUrl", label: "Custom icon (optional)", type: "image", help: "Upload your own icon. Square PNG or WebP with a transparent background works best, at least 128×128 px." },
-      { name: "forBusiness", label: "Show in the 'For businesses' tab", type: "checkbox" },
-      { name: "forStudents", label: "Show in the 'For students' tab", type: "checkbox" },
-      order,
-    ],
-  },
+  label: "Problem cards", singular: "problem card",
+  listLabel: (d) => s(d.title),
+  listMeta: (d) => `Shows for: ${[d.forBusiness && "Businesses", d.forStudents && "Students"].filter(Boolean).join(", ") || "nobody"}${s(d.iconUrl) ? " · custom icon" : ""}`,
+  fields: [
+    { name: "title", label: "Title", type: "text", required: true, max: 120 },
+    { name: "text", label: "Description", type: "textarea", required: true, max: 300 },
+    { name: "iconUrl", label: "Custom icon (optional)", type: "image", help: "Upload your own icon. Square PNG or WebP with a transparent background works best, at least 128×128 px." },
+    { name: "forBusiness", label: "Show in the 'For businesses' tab", type: "checkbox" },
+    { name: "forStudents", label: "Show in the 'For students' tab", type: "checkbox" },
+    order,
+  ],
+},
   roles: {
     label: "Experience (cards)", singular: "experience",
     listLabel: (d) => s(d.org),
@@ -141,8 +140,7 @@ export const collections: Record<string, CollectionConfig> = {
   },
   education: {
     label: "Education", singular: "education",
-    listLabel: (d) => s(d.institution),
-    listMeta: (d) => [s(d.degree), s(d.years)].filter(Boolean).join(" · "),
+    listLabel: (d) => s(d.institution), listMeta: (d) => [s(d.degree), s(d.years)].filter(Boolean).join(" · "),
     fields: [
       { name: "institution", label: "Institution", type: "text", required: true, max: 150 },
       { name: "degree", label: "Degree or program", type: "text", max: 150 },
@@ -166,8 +164,7 @@ export const collections: Record<string, CollectionConfig> = {
   },
   achievements: {
     label: "Achievements", singular: "achievement",
-    listLabel: (d) => s(d.title),
-    listMeta: (d) => s(d.year),
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.year),
     fields: [
       { name: "title", label: "Achievement", type: "text", required: true, max: 150 },
       { name: "year", label: "Year", type: "text", max: 40 },
@@ -177,8 +174,7 @@ export const collections: Record<string, CollectionConfig> = {
   },
   expertise: {
     label: "Areas of expertise", singular: "area",
-    listLabel: (d) => s(d.title),
-    listMeta: (d) => s(d.text).slice(0, 120),
+    listLabel: (d) => s(d.title), listMeta: (d) => s(d.text).slice(0, 120),
     fields: [
       { name: "title", label: "Area", type: "text", required: true, max: 120 },
       { name: "text", label: "Description (optional)", type: "textarea", max: 300 },

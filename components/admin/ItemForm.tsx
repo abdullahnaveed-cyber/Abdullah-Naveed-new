@@ -4,6 +4,7 @@ import { ImageInput } from "./ImageInput";
 import { SaveForm } from "./SaveForm";
 import { ConfirmButton } from "./ConfirmButton";
 import { Card, CardHeader, Notice, PageHeader, btnDanger, btnDark, btnLight, input } from "./ui";
+import { slugify } from "@/lib/slug";
 
 const label = "mb-1.5 block text-sm font-medium text-[#1a1d21]";
 
@@ -91,7 +92,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
           <Card>
             <div className="space-y-5 p-5">
               {mainFields.map((f) => (
-                <FieldInput key={f.name} f={f} id={id ?? "new"} value={values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
+                <FieldInput key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
               ))}
             </div>
           </Card>

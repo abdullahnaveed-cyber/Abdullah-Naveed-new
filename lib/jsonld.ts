@@ -51,7 +51,7 @@ export const faqLd = (items: Faq[]) => ({
 export const coursesLd = (courses: Course[]) => ({
   "@context": "https://schema.org",
   "@graph": courses.map((c) => ({
-    "@type": "Course", name: c.title, description: c.summary, url: `${SITE_URL}/training`,
+    "@type": "Course", name: c.title, description: c.summary, url: `${SITE_URL}/training/${encodeURIComponent(c.slug)}`,
     provider: { "@id": personId },
   })),
 });

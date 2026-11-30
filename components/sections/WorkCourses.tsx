@@ -4,6 +4,7 @@ import type { Course } from "@/data/courses";
 import type { Service } from "@/data/services";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/button";
+import { CourseCard } from "@/components/training/CourseCard";
 
 const cardHover =
   "transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0";
@@ -71,16 +72,7 @@ export function WorkCourses({
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {courses.map((c) => (
                   <li key={c.slug}>
-                    <a href="/training" data-cta={`course-${c.slug}`} className={`flex h-full flex-col rounded-panel bg-card p-6 ${cardHover}`}>
-                      {c.image && <img src={c.image} alt={c.title} className="mb-4 aspect-[4/3] w-full rounded-card object-cover" />}
-                      <h3 className="text-lg font-semibold leading-snug tracking-tight">{c.title}</h3>
-                      <p className="mt-2 text-sm text-muted">{c.summary}</p>
-                      {c.duration && (
-                        <p className="mt-auto pt-4 text-xs font-medium uppercase tracking-wide text-muted">
-                          {c.duration}
-                        </p>
-                      )}
-                    </a>
+                    <CourseCard course={c} />
                   </li>
                 ))}
               </ul>

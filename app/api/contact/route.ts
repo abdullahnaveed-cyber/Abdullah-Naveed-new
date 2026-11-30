@@ -1,23 +1,34 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, type DocumentReference } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "@/lib/firebase-admin";
+import { getCourse } from "@/lib/content";
+import { sendWhatsAppLeadAlert } from "@/lib/whatsapp-lead-alert";
 
 export const runtime = "nodejs";
 
 const schema = z
   .object({
-    source: z.enum(["contact", "guide", "footer"]),
+    source: z.enum(["contact", "guide", "footer", "course"]),
     name: z.string().trim().max(80).optional().default(""),
-    email: z.string().trim().email().max(120),
+    email: z.union([z.string().trim().email().max(120), z.literal("")]).optional().default(""),
     topic: z.string().trim().max(40).optional().default(""),
     message: z.string().trim().max(2000).optional().default(""),
+    phone: z.string().trim().max(32).optional().default(""),
+    courseSlug: z.string().trim().max(120).optional().default(""),
     website: z.string().max(200).optional().default(""), // honeypot
   })
   .superRefine((v, ctx) => {
-    if (v.source !== "contact") return;
-    if (v.name.length < 2) ctx.addIssue({ code: "custom", path: ["name"], message: "Please enter your name." });
-    if (v.message.length < 10) ctx.addIssue({ code: "custom", path: ["message"], message: "Please write a few words about what you need." });
+    if (v.source !== "course" && !v.email) ctx.addIssue({ code: "custom", path: ["email"], message: "Please enter your email." });
+    if (v.source === "contact" || v.source === "course") {
+      if (v.name.length < 2) ctx.addIssue({ code: "custom", path: ["name"], message: "Please enter your name." });
+    }
+    if (v.source === "contact" && v.message.length < 10) ctx.addIssue({ code: "custom", path: ["message"], message: "Please write a few words about what you need." });
+    if (v.source === "course") {
+      const digits = v.phone.replace(/\D/g, "");
+      if (!/^[+\d\s()-]+$/.test(v.phone) || digits.length < 7 || digits.length > 15) ctx.addIssue({ code: "custom", path: ["phone"], message: "Please enter a valid WhatsApp number." });
+      if (!/^[a-z0-9-]{1,120}$/.test(v.courseSlug)) ctx.addIssue({ code: "custom", path: ["courseSlug"], message: "Please choose a valid course." });
+    }
   });
 
 // Basic in-memory limiter: 5 requests per 10 minutes per IP.
@@ -44,12 +55,20 @@ export async function POST(req: Request) {
   const d = parsed.data;
   if (d.website) return NextResponse.json({ ok: true }); // bot: pretend success
 
+  // Resolve the title on the server instead of trusting a submitted course name.
+  const course = d.source === "course" ? await getCourse(d.courseSlug) : undefined;
+  if (d.source === "course" && !course) return NextResponse.json({ error: "That course is no longer available." }, { status: 400 });
+  const topic = d.source === "course" ? "Training" : d.topic;
+
   // 1) Save the lead (best effort), 2) email me (best effort). Succeed if either worked.
   let saved = false;
+  let leadRef: DocumentReference | undefined;
   if (firebaseConfigured) {
     try {
-      await adminDb().collection("leads").add({
-        source: d.source, name: d.name, email: d.email, topic: d.topic, message: d.message,
+      leadRef = await adminDb().collection("leads").add({
+        source: d.source, name: d.name, email: d.email, topic, message: d.message,
+        phone: d.phone, courseSlug: course?.slug ?? "", courseTitle: course?.title ?? "",
+        ...(course ? { whatsappAlertStatus: "pending" } : {}),
         status: "new", createdAt: FieldValue.serverTimestamp(),
       });
       saved = true;
@@ -58,6 +77,12 @@ export async function POST(req: Request) {
     }
   }
 
+  // A course enquiry is only acknowledged after it is safely in the admin inbox.
+  if (d.source === "course" && !saved) {
+    return NextResponse.json({ error: firebaseConfigured ? "Couldn't save your enquiry. Please try again." : "Course enquiries are not available yet. Please try again later." }, { status: firebaseConfigured ? 502 : 503 });
+  }
+
+  const whatsappAlert = course ? sendWhatsAppLeadAlert({ name: d.name, phone: d.phone, courseTitle: course.title }) : null;
   let emailed = false;
   const key = process.env.RESEND_API_KEY, to = process.env.CONTACT_TO_EMAIL, from = process.env.CONTACT_FROM_EMAIL;
   if (key && to && from) {
@@ -66,15 +91,26 @@ export async function POST(req: Request) {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
-          from, to, reply_to: d.email,
+          from, to, ...(d.email ? { reply_to: d.email } : {}),
           subject: clean(`New ${d.source} message${d.name ? ` from ${d.name}` : ""}`),
-          text: `Source: ${d.source}\nName: ${d.name || "-"}\nEmail: ${d.email}\nTopic: ${d.topic || "-"}\n\n${d.message || "(no message)"}`,
+          text: `Source: ${d.source}\nName: ${d.name || "-"}\nEmail: ${d.email || "-"}\nWhatsApp: ${d.phone || "-"}\nTopic: ${topic || "-"}\nCourse: ${course?.title || "-"}\nCourse link: ${course ? `/training/${course.slug}` : "-"}\n\n${d.message || "(no message)"}`,
         }),
       });
       emailed = res.ok;
+      if (!res.ok) console.error("email alert failed", res.status);
     } catch (err) {
       console.error("email failed", err);
+    }
+  }
+
+  if (whatsappAlert && leadRef) {
+    const whatsappAlertStatus = await whatsappAlert;
+    try {
+      await leadRef.update({ whatsappAlertStatus });
+    } catch {
+      console.error("Could not save WhatsApp alert status");
     }
   }
 
