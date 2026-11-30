@@ -3,6 +3,7 @@ import { buildMetadata } from "@/lib/seo";
 import { breadcrumb, faqLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero, PageSection, CtaBand, CardGrid } from "@/components/layout/PageParts";
+import { ServicesGrid } from "@/components/sections/ServicesGrid";
 import { FaqList } from "@/components/sections/FaqList";
 import { getFaqs, getProblems, getServices } from "@/lib/content";
 import { getSettings, type SettingsKey } from "@/lib/settings";
@@ -33,7 +34,7 @@ export default async function ConsultingPage() {
         editId="consulting"
       />
       <PageSection id="problems" title="Problems I help with"><CardGrid cols={2} items={problemItems.business} /></PageSection>
-      <PageSection id="services" title="Services"><CardGrid items={services} /></PageSection>
+      <PageSection id="services" title="Services"><ServicesGrid items={services} /></PageSection>
       <PageSection id="process" title="How it works">
         <ol className="grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
