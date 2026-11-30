@@ -5,7 +5,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { getServices, getWork } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
-import { PageHero, PageSection, CtaBand, CardGrid } from "@/components/layout/PageParts";
+import { PageHero, PageSection, CtaBand } from "@/components/layout/PageParts";
+import { ServicesGrid } from "@/components/sections/ServicesGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata = buildMetadata({ title: "Work With Me", description: "Hire Abdullah Naveed for brand, marketing and e-commerce projects, with the team at ASWA Digital.", path: "/work-with-me" });
@@ -27,7 +28,7 @@ export default async function WorkWithMePage() {
         cta={{ label: "Start a project", href: "/contact?topic=hiring", id: "work-hero" }}
         editId="work"
       />
-      <PageSection id="services" title="What I can help with"><CardGrid items={services} /></PageSection>
+      <PageSection id="services" title="What I can help with"><ServicesGrid items={services} /></PageSection>
       <PageSection id="work" title="Selected work">
         {work.length === 0 ? <EmptyState>Selected projects are coming soon.</EmptyState> : (
           <ul className="grid gap-4 md:grid-cols-3">
