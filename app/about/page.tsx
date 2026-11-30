@@ -61,6 +61,9 @@ export default async function AboutPage() {
   const intro = [site.aboutLead, site.aboutRest].filter(Boolean).join(" ") || FALLBACK_INTRO;
   const storyParagraphs = (site.storyText ?? "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
   const storyImage = photoSrc(site.storyImage);
+  console.log("storyImage raw:", String(site.storyImage ?? "").slice(0, 60));
+  console.log("storyImage src:", String(storyImage ?? "").slice(0, 60));
+  console.log("storyText length:", (site.storyText ?? "").length);
 
   return (
     <>
@@ -102,3 +105,68 @@ export default async function AboutPage() {
       )}
 
       {roles.past.length > 0 && (
+        <PageSection id="past" title="Past experience">
+          <ul className="grid gap-4 md:grid-cols-2">{roles.past.map((r, i) => <RoleCard key={i} r={r} />)}</ul>
+        </PageSection>
+      )}
+
+      {profile.expertise.length > 0 && (
+        <PageSection id="expertise" title="Areas of expertise">
+          <Chips items={profile.expertise.map((x) => x.title)} />
+        </PageSection>
+      )}
+
+      {profile.education.length > 0 && (
+        <PageSection id="education" title="Education">
+          <ul className="grid gap-4 md:grid-cols-2">
+            {profile.education.map((e, i) => (
+              <Card key={i} title={e.degree || e.institution} sub={e.institution} meta={e.years} text={e.note} />
+            ))}
+          </ul>
+        </PageSection>
+      )}
+
+      {profile.certifications.length > 0 && (
+        <PageSection id="certifications" title="Certifications">
+          <ul className="grid gap-4 md:grid-cols-2">
+            {profile.certifications.map((c, i) => (
+              <Card key={i} title={c.title} sub={c.issuer} meta={c.year} bullets={c.details} />
+            ))}
+          </ul>
+        </PageSection>
+      )}
+
+      {profile.achievements.length > 0 && (
+        <PageSection id="achievements" title="Achievements">
+          <ul className="grid gap-4 md:grid-cols-2">
+            {profile.achievements.map((a, i) => <Card key={i} title={a.title} meta={a.year} text={a.text} />)}
+          </ul>
+        </PageSection>
+      )}
+
+      {profile.skills.length > 0 && (
+        <PageSection id="skills" title="Technical skills">
+          <div className="space-y-6">
+            {profile.skills.map((g, i) => (
+              <div key={i}>
+                <p className="mb-2 font-semibold">{g.title}</p>
+                <Chips items={g.items} />
+              </div>
+            ))}
+          </div>
+        </PageSection>
+      )}
+
+      <PageSection id="cv" title="Curriculum vitae">
+        <p className="mb-4 max-w-xl text-muted">View my full CV, or save it as a PDF.</p>
+        <Button href="/cv" data-cta="about-cv">View and download CV</Button>
+      </PageSection>
+
+      <CtaBand
+        title={site.workTitle || "Want to work together?"}
+        text={site.workIntro || "Tell me what you're working on and I'll suggest a next step."}
+        cta={{ label: "Book Free Call", href: "/contact", id: "about-band" }}
+      />
+    </>
+  );
+}
