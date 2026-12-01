@@ -76,6 +76,7 @@ export const collections: Record<string, CollectionConfig> = {
       { name: "name", label: "Name", type: "text", required: true, max: 80 },
       { name: "role", label: "Role or course", type: "text", max: 80 },
       { name: "audience", label: "Who wrote it", type: "select", options: ["client", "student"], help: "Shown under the matching tab on the home page." },
+      { name: "rating", label: "Rating (optional)", type: "select", options: ["Not rated", "1", "2", "3", "4", "5"], help: "Only select the rating actually provided by the reviewer. Not rated hides the stars." },
       { name: "image", label: "Portrait (optional)", type: "image", maxImageChars: 200000, help: "Use a photograph with permission." },
       { name: "videoUrl", label: "Video testimonial link (optional)", type: "text", max: 500, pattern: /^https:\/\// },
       { name: "hidden", label: "Hide from homepage", type: "checkbox" },

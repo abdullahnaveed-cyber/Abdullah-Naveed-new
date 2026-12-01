@@ -121,6 +121,7 @@ export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]
   const all = ((await read<Testimonial & { hidden?: boolean }>("testimonials", (d) => ({
     quote: str(d.quote), name: str(d.name), role: str(d.role), audience: d.audience === "student" ? "student" : "client",
     image: safeCardImage(d.image), videoUrl: safeLink(d.videoUrl), order: typeof d.order === "number" ? d.order : 0, hidden: d.hidden === true,
+    rating: (typeof d.rating === "number" || typeof d.rating === "string") && [1, 2, 3, 4, 5].includes(Number(d.rating)) ? Number(d.rating) : undefined,
   }))) ?? []).filter(t => testimonialStatus(t) === "visible");
   return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };
 }
