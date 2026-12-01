@@ -51,6 +51,7 @@ export const collections: Record<string, CollectionConfig> = {
       { name: "delivery", label: "Class format (optional)", type: "text", max: 120, help: "For example: Online, on campus, or both." },
       { name: "topics", label: "Topics (optional, kept private)", type: "textarea", max: 2000, help: "Kept in your admin data; not displayed on the course pages." },
       { name: "image", label: "Course image (optional)", type: "image", help: "JPG, PNG or WebP. Large pictures are shrunk automatically." },
+      { name: "admissionOpen", label: "Admission open", type: "checkbox", help: "Shows an Admission Open badge on the course card." },
     ],
   },
   testimonials: {
