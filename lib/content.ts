@@ -39,6 +39,7 @@ export async function getCourses(): Promise<Course[]> {
     audience: str(d.audience) || undefined,
     outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean),
     delivery: str(d.delivery) || undefined,
+    admissionOpen: d.admissionOpen === true,
   }))) ?? staticCourses;
 }
 export async function getCourse(slug: string): Promise<Course | undefined> {
