@@ -12,7 +12,7 @@ export default async function CvManager({searchParams}: {searchParams: Promise<{
   const [cfg, profile, query] = await Promise.all([getCvConfig(), adminDb().collection("profile").doc("main").get(), searchParams]);
   const m = profile.data() ?? {};
   return <>
-    <PageHeader title="CV Manager" actions={<><a className={btnLight} href="/api/cv?preview=1&inline=1" target="_blank" rel="noreferrer">Preview PDF</a><a className={btnDark} href="/api/cv?preview=1">Download PDF</a></>}/>
+    <PageHeader title="CV Manager" actions={<><Link className={btnLight} href="/admin/cv/import">Import CV data</Link><a className={btnLight} href="/api/cv?preview=1&inline=1" target="_blank" rel="noreferrer">Preview PDF</a><a className={btnDark} href="/api/cv?preview=1">Download PDF</a></>}/>
     {query.saved && <Notice kind="success">CV settings saved. The next download uses the latest website data.</Notice>}
     <p className="mb-5 text-sm">The black and gold A4 CV uses your existing website records. Save changes before previewing. Public download uses the same selection below.</p>
     <SaveForm id="cv-settings" action={saveCv}>
