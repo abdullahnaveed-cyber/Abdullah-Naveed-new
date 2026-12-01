@@ -94,3 +94,49 @@ export async function Footer() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={label}
+                      className="flex h-8 w-8 items-center justify-center rounded-full transition hover:scale-110 hover:opacity-90"
+                      style={{ backgroundColor: glow, color: bg }}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {cfg.phone && (
+            <div>
+              <p className="mb-1 text-xs uppercase tracking-wider opacity-60">Phone</p>
+              <a href={`tel:${cfg.phone}`} className="block break-words text-sm hover:opacity-80">{cfg.phone}</a>
+            </div>
+          )}
+        </div>
+
+        {/* Column 4: Email signup */}
+        <div className="min-w-0">
+          <LeadForm
+            source="footer"
+            variant="footer"
+            label="Ready to Transform Your Mindset?"
+            cta="Subscribe"
+            success="Thanks for signing up!"
+          />
+        </div>
+      </div>
+
+      <div
+        className="flex items-center justify-center px-5 pb-24 pt-4 text-xs opacity-80 md:px-8"
+        style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+      >
+        <p>© {new Date().getFullYear()} Abdullah Naveed. All rights reserved.</p>
+      </div>
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 opacity-40"
+        style={{ background: `radial-gradient(ellipse at bottom, ${glow}, transparent 70%)` }}
+      />
+    </footer>
+  );
+}
