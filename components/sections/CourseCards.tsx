@@ -6,9 +6,9 @@ export function CourseCards({ courses }: { courses: CourseCardData[] }) {
 
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {courses.map(({ slug, title, summary, duration, image, admissionOpen }) => (
-        <li key={slug} className="min-w-0">
-          <CourseCard course={{ slug, title, summary, duration, image, admissionOpen }} />
+      {courses.map((course) => (
+        <li key={course.slug} className="min-w-0">
+          <CourseCard course={course} />
         </li>
       ))}
     </ul>

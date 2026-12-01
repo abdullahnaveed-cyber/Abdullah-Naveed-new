@@ -1,3 +1,4 @@
+import { readIconFields, type SmartIconFields } from "./smart-icons";
 // Public content readers. Firestore wins when it has items; otherwise the files in /data are used.
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
@@ -33,6 +34,7 @@ async function read<T>(name: string, map: (d: DocumentData, id: string) => T): P
 
 export async function getCourses(): Promise<Course[]> {
   return (await read<Course>("courses", (d, id) => ({
+    ...readIconFields(d),
     slug: str(d.slug) || slugify(str(d.title)) || id,
     title: str(d.title),
     summary: str(d.summary),
@@ -86,6 +88,7 @@ export async function getServices(page: "consulting" | "workWithMe"): Promise<Se
   const all = (await read<Service>("services", (d) => ({
     title: str(d.title),
     text: str(d.description || d.text),
+    ...readIconFields(d),
     icon: str(d.icon) || null,
     consulting: d.showConsulting === true,
     workWithMe: d.showWorkWithMe === true,
@@ -93,13 +96,13 @@ export async function getServices(page: "consulting" | "workWithMe"): Promise<Se
   return all.filter((s) => s[page]);
 }
 
-export type ProblemCard = { title: string; text: string; icon: string; iconUrl?: string };
+export type ProblemCard = SmartIconFields & { title: string; text: string; icon: string; iconUrl?: string };
 export async function getProblems(): Promise<ProblemItems> {
   const all = await read<ProblemCard & { business: boolean; students: boolean }>("problems", (d) => ({
     title: str(d.title),
     text: str(d.text),
     icon: str(d.icon) || "target",
-    iconUrl: str(d.iconUrl) || undefined,
+    ...readIconFields(d),
     business: d.forBusiness === true,
     students: d.forStudents === true,
   }));

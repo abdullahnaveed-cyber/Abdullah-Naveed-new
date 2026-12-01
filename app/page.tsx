@@ -51,7 +51,7 @@ export default async function Home() {
       />
     ),
     method: <Method />,
-    work: <WorkCourses courses={courses.map(({ slug, title, summary, duration, image, admissionOpen }) => ({ slug, title, summary, duration, image, admissionOpen }))} work={work} services={services}
+    work: <WorkCourses courses={courses.map(({ slug, title, summary, duration, image, admissionOpen, iconMode, iconName, iconUrl }) => ({ slug, title, summary, duration, image, admissionOpen, iconMode, iconName, iconUrl }))} work={work} services={services}
     labels={{ work: cfg.workHeading, courses: cfg.coursesHeading, cta: cfg.coursesCta }} 
     />,
     activities: <ActivitiesPreview />,

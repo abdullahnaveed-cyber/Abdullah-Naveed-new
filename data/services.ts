@@ -1,4 +1,5 @@
-export type Service = { title: string; text: string; icon?: string | null; consulting?: boolean; workWithMe?: boolean };
+import type { SmartIconFields } from "@/lib/smart-icons";
+export type Service = SmartIconFields & { title: string; text: string; icon?: string | null; consulting?: boolean; workWithMe?: boolean };
 // Static fallback, used only while the Firestore "services" collection is empty.
 export const services: Service[] = [
   { title: "Brand strategy", text: "Define who you serve, what you offer and how you stand apart, so your message is consistent everywhere.", consulting: true },

@@ -1,3 +1,4 @@
+import { SmartIcon } from "@/components/icons/SmartIcon";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb } from "@/lib/jsonld";
@@ -64,7 +65,7 @@ export default async function ContactPage({
           <aside className="min-w-0 space-y-8">
             <section aria-labelledby="book" className="space-y-3">
               <h2 id="book" className="text-xl font-semibold tracking-tight">
-                Book a free call
+                <SmartIcon title="Phone call" context="contact" className="mr-2 align-middle text-brand" size={21}/>Book a free call
               </h2>
               {cal ? (
                 <iframe
@@ -82,7 +83,7 @@ export default async function ContactPage({
 
             <section aria-labelledby="location" className="space-y-3">
               <h2 id="location" className="text-xl font-semibold tracking-tight">
-                Find us
+                <SmartIcon title="Location" context="contact" className="mr-2 align-middle text-brand" size={21}/>Find us
               </h2>
               {mapEmbed ? (
                 <div className="aspect-[4/3] w-full overflow-hidden rounded-panel border border-line sm:aspect-video">

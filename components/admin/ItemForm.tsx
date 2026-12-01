@@ -1,3 +1,5 @@
+import { SmartIconPicker } from "./SmartIconPicker";
+import { iconCollections } from "@/lib/smart-icons";
 import type { CollectionConfig, Field } from "@/lib/admin-collections";
 import { saveItem, deleteItem } from "@/app/admin/(protected)/content/actions";
 import { ImageInput } from "./ImageInput";
@@ -74,7 +76,8 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   error?: string;
 }) {
   const formId = "item-form";
-  const mainFields = cfg.fields.filter((f) => f.type !== "checkbox");
+  const iconContext = iconCollections[collectionKey];
+  const mainFields = cfg.fields.filter((f) => f.type !== "checkbox" && (!iconContext || !["iconMode", "iconName", "iconUrl"].includes(f.name)));
   const sideFields = cfg.fields.filter((f) => f.type === "checkbox");
   const info = where[collectionKey];
   const liveHref = collectionKey === "work" && id ? `/work-with-me/${id}` : info ? info.href(values) : null;
@@ -100,6 +103,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
               {mainFields.map((f) => (
                 <FieldInput key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
               ))}
+              {iconContext && <SmartIconPicker context={iconContext} initialTitle={String(values.title || values.degree || values.institution || "")} initialSecondary={String(values.category || values.summary || values.text || "")} initialMode={typeof values.iconMode === "string" ? values.iconMode : undefined} initialName={typeof values.iconName === "string" ? values.iconName : undefined} initialUrl={typeof values.iconUrl === "string" ? values.iconUrl : undefined} legacyUrl={collectionKey === "services" && typeof values.icon === "string" ? values.icon : undefined} />}
             </div>
           </Card>
           <div className="space-y-6">

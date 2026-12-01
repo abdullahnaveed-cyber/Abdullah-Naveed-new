@@ -1,3 +1,4 @@
+import { iconCollections, iconNames } from "./smart-icons";
 export type Field = {
   name: string;
   label: string;
@@ -289,3 +290,10 @@ for (const key of ["roles", "education", "certifications", "expertise", "achieve
   collections[key].fields.push({ name: "excludeFromCv", label: "Exclude from CV only", type: "checkbox" });
 }
 collections.activities.fields.push({ name: "includeInCv", label: "Include this published activity in CV", type: "checkbox" });
+
+// Same persisted icon controls for every supported content collection.
+for (const key of Object.keys(iconCollections)) {
+  const fields = collections[key].fields;
+  if (!fields.some(f => f.name === "iconUrl")) fields.push({name:"iconUrl",label:"Custom icon",type:"image",maxImageChars:120000});
+  fields.push({name:"iconMode",label:"Icon mode",type:"select",options:["auto","manual","custom"]}, {name:"iconName",label:"Library icon",type:"select",options:Object.keys(iconNames)});
+}

@@ -1,6 +1,7 @@
+import { SmartIcon } from "@/components/icons/SmartIcon";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness, GraduationCap, Trophy } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb, siteGraphFromSettings } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
@@ -133,12 +134,12 @@ export default async function AboutPage() {
     {roles.past.length > 0 && <Section id="past" title="Past experience" label="Professional journey"><Timeline roles={roles.past} current={false} /></Section>}
 
     {profile.expertise.length > 0 && <Section id="expertise" title="Areas of expertise">
-      <ul className={styles.expertise}>{profile.expertise.map((x, i) => <li key={i}><span aria-hidden="true" className={styles.smallDot}/><div><h3>{x.title}</h3>{x.text && <p>{x.text}</p>}</div></li>)}</ul>
+      <ul className={styles.expertise}>{profile.expertise.map((x, i) => <li key={i}><SmartIcon title={x.title} context="expertise" secondary={x.text} fields={x} size={21} className="text-brand"/><div><h3>{x.title}</h3>{x.text && <p>{x.text}</p>}</div></li>)}</ul>
     </Section>}
 
     {profile.education.length > 0 && <Section id="education" title="Education">
       <ul className={styles.recordGrid}>{profile.education.map((e, i) => <li className={styles.record} key={i}>
-        <span className={styles.recordIcon}><GraduationCap size={20} aria-hidden="true" /></span>
+        <span className={styles.recordIcon}><SmartIcon title={e.degree || e.institution} context="education" fields={e} size={20}/></span>
         <div><h3>{e.degree || e.institution}</h3>{e.degree && <p className={styles.organization}>{e.institution}</p>}{e.years && <p className={styles.recordDate}>{e.years}</p>}{e.note && <p className={styles.bodyText}>{e.note}</p>}</div>
       </li>)}</ul>
     </Section>}
@@ -149,13 +150,13 @@ export default async function AboutPage() {
 
     {profile.achievements.length > 0 && <Section id="achievements" title="Achievements & Recognition">
       <ul className={styles.recordGrid}>{profile.achievements.map((a, i) => <li className={styles.record} key={i}>
-        <span className={styles.recordIcon}><Trophy size={20} aria-hidden="true" /></span>
+        <span className={styles.recordIcon}><SmartIcon title={a.title} secondary={a.text} context="achievement" fields={a} size={20}/></span>
         <div>{a.year && <p className={styles.recordDate}>{a.year}</p>}<h3>{a.title}</h3>{a.text && <p className={styles.bodyText}>{a.text}</p>}</div>
       </li>)}</ul>
     </Section>}
 
     {profile.skills.length > 0 && <Section id="skills" title="Technical skills">
-      <div className={styles.skillsGrid}>{profile.skills.map((g, i) => <article className={styles.skillGroup} key={i}><h3>{g.title}</h3><Chips items={g.items} /></article>)}</div>
+      <div className={styles.skillsGrid}>{profile.skills.map((g, i) => <article className={styles.skillGroup} key={i}><h3 className="flex items-center gap-2"><SmartIcon title={g.title} context="skills" fields={g} size={20} className="text-brand"/>{g.title}</h3><Chips items={g.items} /></article>)}</div>
     </Section>}
 
     {cvConfig?.publicEnabled && <Section id="cv" title="Curriculum vitae">

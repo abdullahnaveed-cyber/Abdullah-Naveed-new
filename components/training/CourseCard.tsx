@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { SmartIcon } from "@/components/icons/SmartIcon";
+import type { SmartIconFields } from "@/lib/smart-icons";
 import { X } from "lucide-react";
 import type { Course } from "@/data/courses";
 import { CourseEnquiryForm } from "./CourseEnquiryForm";
 
-export type CourseCardData = Pick<Course, "slug" | "title" | "summary" | "duration" | "image" | "admissionOpen">;
+export type CourseCardData = SmartIconFields & Pick<Course, "slug" | "title" | "summary" | "duration" | "image" | "admissionOpen">;
 
 export function CourseCard({ course }: { course: CourseCardData }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -23,9 +25,9 @@ export function CourseCard({ course }: { course: CourseCardData }) {
       <div className="relative">
         <Link href={detailHref} aria-label={"View " + course.title + " course details"} className="block">
           <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-card bg-page">
-            {course.image && <img src={course.image} alt="" loading="lazy" className="h-full w-full object-cover" />}
+            {course.image ? <img src={course.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-brand/10 text-brand"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={52}/></div>}
           </div>
-          <h3 className="text-lg font-semibold leading-snug tracking-tight">{course.title}</h3>
+          <h3 className="flex items-start gap-2 text-lg font-semibold leading-snug tracking-tight"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={21} className="mt-0.5 text-brand"/><span className="min-w-0">{course.title}</span></h3>
         </Link>
         {course.admissionOpen && (
           <span className="absolute right-2 top-2 flex overflow-hidden rounded-full text-[10px] font-bold uppercase tracking-wide">

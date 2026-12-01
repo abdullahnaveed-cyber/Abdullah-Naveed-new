@@ -1,3 +1,4 @@
+import { readIconFields, type SmartIconFields } from "./smart-icons";
 import { adminDb } from "@/lib/firebase-admin";
 
 type Row = Record<string, unknown> & { id: string };
@@ -26,11 +27,11 @@ async function main(): Promise<Record<string, unknown>> {
   }
 }
 
-export type Education = { institution: string; degree: string; years: string; note: string };
-export type Certification = { title: string; issuer: string; year: string; details: string[]; link: string; image: string; issuerLogo: string; issueDate: string; credentialId: string };
-export type Achievement = { title: string; year: string; text: string };
-export type Expertise = { title: string; text: string };
-export type SkillGroup = { title: string; items: string[] };
+export type Education = SmartIconFields & { institution: string; degree: string; years: string; note: string };
+export type Certification = SmartIconFields & { title: string; issuer: string; year: string; details: string[]; link: string; image: string; issuerLogo: string; issueDate: string; credentialId: string };
+export type Achievement = SmartIconFields & { title: string; year: string; text: string };
+export type Expertise = SmartIconFields & { title: string; text: string };
+export type SkillGroup = SmartIconFields & { title: string; items: string[] };
 
 export type Profile = {
   title: string;
@@ -59,18 +60,18 @@ export async function getProfile(): Promise<Profile> {
     address: str(m.address),
     education: edu
       .filter((d) => str(d.institution))
-      .map((d) => ({ institution: str(d.institution), degree: str(d.degree), years: str(d.years), note: str(d.note) })),
+      .map((d) => ({ ...readIconFields(d), institution: str(d.institution), degree: str(d.degree), years: str(d.years), note: str(d.note) })),
     certifications: certs
       .filter((d) => str(d.title) && d.hidden !== true)
-      .map((d) => ({ title: str(d.title), issuer: str(d.issuer), year: str(d.year), details: lines(d.details), link: str(d.link), image: str(d.image), issuerLogo: str(d.issuerLogo), issueDate: str(d.issueDate), credentialId: str(d.credentialId) })),
+      .map((d) => ({ ...readIconFields(d), title: str(d.title), issuer: str(d.issuer), year: str(d.year), details: lines(d.details), link: str(d.link), image: str(d.image), issuerLogo: str(d.issuerLogo), issueDate: str(d.issueDate), credentialId: str(d.credentialId) })),
     achievements: ach
       .filter((d) => str(d.title))
-      .map((d) => ({ title: str(d.title), year: str(d.year), text: str(d.text) })),
+      .map((d) => ({ ...readIconFields(d), title: str(d.title), year: str(d.year), text: str(d.text) })),
     expertise: exp
       .filter((d) => str(d.title))
-      .map((d) => ({ title: str(d.title), text: str(d.text) })),
+      .map((d) => ({ ...readIconFields(d), title: str(d.title), text: str(d.text) })),
     skills: skills
       .filter((d) => str(d.title))
-      .map((d) => ({ title: str(d.title), items: lines(d.items) })),
+      .map((d) => ({ ...readIconFields(d), title: str(d.title), items: lines(d.items) })),
   };
 }

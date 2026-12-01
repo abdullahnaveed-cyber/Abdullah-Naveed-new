@@ -24,12 +24,14 @@ export async function saveItem(formData: FormData): Promise<Result> {
   if (editId && !ID.test(editId)) return;
 
   const data: Record<string, string | number | boolean> = {};
+  const existingIcon = editId && cfg.fields.some(f => f.name === "iconUrl") ? (await adminDb().collection(key).doc(editId).get()).data()?.iconUrl : undefined;
   for (const f of cfg.fields) {
     if (editId && f.readonlyOnEdit) continue;
     const raw = formData.get(f.name);
     if (f.type === "checkbox") { data[f.name] = raw === "on"; continue; }
     if (f.type === "image") {
       const img = typeof raw === "string" ? raw : "";
+      if (f.name === "iconUrl" && img && img === existingIcon) continue;
       if (img && !/^data:image\/(jpeg|png|webp);base64,/.test(img)) return { error: `${f.label} must be a JPG, PNG or WebP image.` };
       if (f.required && !img) return { error: `${f.label} is required.` };
       if (img.length > (f.maxImageChars ?? MAX_IMAGE_CHARS)) return { error: `${f.label} is too large. Please use a smaller picture.` };
@@ -57,8 +59,8 @@ export async function saveItem(formData: FormData): Promise<Result> {
   if (key === "activityPhotos" && !(await adminDb().collection("activities").doc(String(data.activitySlug)).get()).exists) {
     return { error: "Save the activity before adding gallery photos. Check its URL slug." };
   }
-  if (key === "certifications" || key === "activities" || key === "activityPhotos") {
-    if (Buffer.byteLength(JSON.stringify(data), "utf8") > 900_000) return { error: "This record is too large. Please reduce image sizes." };
+  if (cfg.fields.some(f => f.name === "iconUrl") || key === "activityPhotos") {
+    if (Buffer.byteLength(JSON.stringify({...data, ...(typeof existingIcon === "string" && !("iconUrl" in data) ? {iconUrl:existingIcon} : {})}), "utf8") > 900_000) return { error: "This record is too large. Please reduce image sizes." };
   }
   if (key === "courses") {
     const previous = editId ? (await col.doc(editId).get()).data() : undefined;

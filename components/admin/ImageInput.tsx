@@ -42,7 +42,7 @@ export function compress(file: File, maxSide: number, maxChars: number, keepAlph
   });
 }
 
-export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, maxChars = 700_000, keepAlpha = false }: {
+export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, maxChars = 700_000, keepAlpha = false, onValueChange }: {
   name: string;
   label: string;
   defaultValue: string;
@@ -50,6 +50,7 @@ export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, ma
   maxSide?: number;
   maxChars?: number;
   keepAlpha?: boolean;
+  onValueChange?: (value: string) => void;
 }) {
   const [value, setValue] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
@@ -61,7 +62,8 @@ export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, ma
     if (!file.type.startsWith("image/")) { setError("Please choose an image file."); return; }
     setBusy(true); setError("");
     try {
-      setValue(await compress(file, maxSide, maxChars, keepAlpha));
+      const next = await compress(file, maxSide, maxChars, keepAlpha);
+      setValue(next); onValueChange?.(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not process this image.");
     } finally {
@@ -76,7 +78,7 @@ export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, ma
       <input type="file" accept="image/*" onChange={onFile} className="block w-full text-sm" />
       <input type="hidden" name={name} value={value} />
       {value && (
-        <button type="button" onClick={() => setValue("")} className="mt-2 text-sm text-[#d72c0d] underline">Remove</button>
+        <button type="button" onClick={() => { setValue(""); onValueChange?.(""); }} className="mt-2 text-sm text-[#d72c0d] underline">Remove</button>
       )}
       {busy && <p className="mt-1 text-xs text-[#616161]">Processing image…</p>}
       {error && <p role="alert" className="mt-1 text-xs text-[#d72c0d]">{error}</p>}

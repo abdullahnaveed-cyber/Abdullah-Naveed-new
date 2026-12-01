@@ -1,3 +1,4 @@
+import { SmartIcon } from "@/components/icons/SmartIcon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
@@ -31,7 +32,7 @@ export default async function CoursePage({ params }: Props) {
         <Link href="/training" className="text-sm font-medium text-muted underline underline-offset-4 hover:text-ink">All courses</Link>
         <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-14">
           <article className="min-w-0">
-            <p className="text-sm font-medium uppercase tracking-wide text-muted">Training &amp; courses</p>
+            <p className="text-sm font-medium uppercase tracking-wide text-muted"><SmartIcon title={course.title} context="course" secondary={course.summary} fields={course} size={20} className="mr-2 align-middle text-brand"/>Training &amp; courses</p>
             <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">{course.title}</h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{course.summary}</p>
             <div className="mt-6 flex flex-wrap gap-3 text-sm">

@@ -1,6 +1,7 @@
+import { readIconFields, type SmartIconFields } from "./smart-icons";
 import { adminDb, firebaseConfigured } from "@/lib/firebase-admin";
 
-export type Activity = {
+export type Activity = SmartIconFields & {
   slug: string; title: string; category: string; organization: string; role: string;
   date: string; location: string; summary: string; description: string; image: string;
   videoUrl: string; seoTitle: string; seoDescription: string; featured: boolean;
@@ -19,7 +20,7 @@ export function activityDate(v: string): string {
 }
 function fromDoc(id: string, d: Record<string, unknown>): Activity | undefined {
   if (d.published !== true || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || !str(d.title)) return undefined;
-  return { slug: id, title: str(d.title), category: str(d.category), organization: str(d.organization), role: str(d.role), date: str(d.date), location: str(d.location), summary: str(d.summary), description: str(d.description), image: str(d.image), videoUrl: str(d.videoUrl), seoTitle: str(d.seoTitle), seoDescription: str(d.seoDescription), featured: d.featured === true };
+  return { ...readIconFields(d), slug: id, title: str(d.title), category: str(d.category), organization: str(d.organization), role: str(d.role), date: str(d.date), location: str(d.location), summary: str(d.summary), description: str(d.description), image: str(d.image), videoUrl: str(d.videoUrl), seoTitle: str(d.seoTitle), seoDescription: str(d.seoDescription), featured: d.featured === true };
 }
 export async function getActivities(): Promise<Activity[]> {
   if (!firebaseConfigured) return [];

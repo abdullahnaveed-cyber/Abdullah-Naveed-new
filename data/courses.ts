@@ -1,4 +1,5 @@
-export type Course = {
+import type { SmartIconFields } from "@/lib/smart-icons";
+export type Course = SmartIconFields & {
   slug: string;
   title: string;
   summary: string;

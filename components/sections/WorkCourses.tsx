@@ -1,3 +1,4 @@
+import { SmartIcon } from "@/components/icons/SmartIcon";
 import type { WorkItem } from "@/data/work";
 import type { CourseCardData } from "@/components/training/CourseCard";
 import { CourseCards } from "@/components/sections/CourseCards";
@@ -39,8 +40,8 @@ export function WorkCourses({
             <>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {services.map((s) => (
-                  <li key={s.title} className={`rounded-panel bg-card p-6 ${cardHover}`}>
-                    <h3 className="text-lg font-semibold leading-snug tracking-tight">{s.title}</h3>
+                  <li key={s.title} className={`group rounded-panel bg-card p-6 ${cardHover}`}>
+                    <span className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white"><SmartIcon title={s.title} secondary={s.text} fields={s} legacyUrl={s.icon}/></span><h3 className="text-lg font-semibold leading-snug tracking-tight">{s.title}</h3>
                     <p className="mt-2 text-sm text-muted">{s.text}</p>
                   </li>
                 ))}

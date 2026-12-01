@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { SmartIcon } from "@/components/icons/SmartIcon";
 import { getSettings, type SettingsKey } from "@/lib/settings";
 
 const hrefs = [
@@ -28,8 +28,8 @@ export async function PathSelector() {
               data-cta={p.cta}
               className="group flex h-full min-h-[220px] flex-col gap-10 rounded-panel bg-card p-6 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 hover:shadow-[0_18px_40px_-20px_rgba(15,17,21,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8"
             >
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-brand text-ink transition-colors group-hover:bg-white group-hover:text-ink">
-                <ArrowUpRight size={20} aria-hidden="true" />
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                <SmartIcon title={p.title} secondary={p.hint} context="path" size={22}/>
               </span>
               <span>
                 <span className="block text-xl font-semibold leading-tight tracking-tight md:min-h-[4rem] md:text-2xl">{p.title}</span>

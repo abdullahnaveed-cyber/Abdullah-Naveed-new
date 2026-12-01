@@ -1,4 +1,5 @@
-import { Award, ArrowUpRight } from "lucide-react";
+import { SmartIcon } from "@/components/icons/SmartIcon";
+import { ArrowUpRight } from "lucide-react";
 import type { Certification } from "@/lib/profile-data";
 import { activityDate, publicHttps, publicImage } from "@/lib/activities";
 
@@ -14,7 +15,7 @@ export function CertificationCard({ item }: { item: Certification }) {
           View full certificate
         </summary>
         <img src={image} alt={`${item.title} full certificate`} loading="lazy" className="mt-3 w-full object-contain" />
-      </details> : <span className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand"><Award size={22} aria-hidden="true" /></span>}
+      </details> : <span className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand/10 text-brand"><SmartIcon title={item.title} context="certification" fields={item} size={22}/></span>}
       <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
       {(logo || item.issuer) && <div className="mt-2 flex items-center gap-2 text-sm text-muted">{logo && <img src={logo} alt="" loading="lazy" className="h-8 w-8 object-contain" />}{item.issuer}</div>}
       {(item.issueDate || item.year) && <p className="mt-2 text-sm text-muted">Issued: {item.issueDate ? activityDate(item.issueDate) : item.year}</p>}
