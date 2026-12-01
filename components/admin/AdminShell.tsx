@@ -16,7 +16,8 @@ const groups = [
     { label: "Achievements", href: "/admin/content/achievements", icon: Trophy },
     { label: "Areas of expertise", href: "/admin/content/expertise", icon: Target },
     { label: "Technical skills", href: "/admin/content/skills", icon: Code2 },
-    { label: "CV download", href: "/admin/content/cv", icon: Download },
+    { label: "CV Manager", href: "/admin/cv", icon: Download },
+    { label: "Legacy CV link", href: "/admin/content/cv", icon: Download },
   ] },
   { title: "Content", items: [
     { label: "Blog posts", href: "/admin/content/posts", icon: FileText },

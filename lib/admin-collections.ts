@@ -260,3 +260,9 @@ export const collections: Record<string, CollectionConfig> = {
     ],
   },
 };
+
+// CV visibility is independent of public website visibility.
+for (const key of ["roles", "education", "certifications", "expertise", "achievements", "work", "skills"]) {
+  collections[key].fields.push({ name: "excludeFromCv", label: "Exclude from CV only", type: "checkbox" });
+}
+collections.activities.fields.push({ name: "includeInCv", label: "Include this published activity in CV", type: "checkbox" });

@@ -13,6 +13,7 @@ import { getRoles, type RoleItem } from "@/lib/roles";
 import { getProfile } from "@/lib/profile-data";
 import { CertificationCard } from "@/components/credentials/CertificationCard";
 import { photoSrc } from "@/lib/photo";
+import { getCvConfig } from "@/lib/cv-data";
 
 export const metadata = buildMetadata({
   title: "About",
@@ -54,8 +55,8 @@ function Chips({ items }: { items: string[] }) {
 }
 
 export default async function AboutPage() {
-  const [cfg, site, page, roles, profile] = await Promise.all([
-    getSettings(), getSiteContent(), getPage("about"), getRoles(), getProfile(),
+  const [cfg, site, page, roles, profile, cvConfig] = await Promise.all([
+    getSettings(), getSiteContent(), getPage("about"), getRoles(), getProfile(), getCvConfig().catch(() => null),
   ]);
   if (page?.visible === false) notFound();
 
@@ -158,10 +159,10 @@ export default async function AboutPage() {
         </PageSection>
       )}
 
-      <PageSection id="cv" title="Curriculum vitae">
-        <p className="mb-4 max-w-xl text-muted">View my full CV, or save it as a PDF.</p>
+      {cvConfig?.publicEnabled && <PageSection id="cv" title="Curriculum vitae">
+        <p className="mb-4 max-w-xl text-muted">View my full CV or download the latest PDF.</p>
         <Button href="/cv" data-cta="about-cv">View and download CV</Button>
-      </PageSection>
+      </PageSection>}
 
       <CtaBand
         title={site.workTitle || "Want to work together?"}
