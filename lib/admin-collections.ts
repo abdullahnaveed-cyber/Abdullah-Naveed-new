@@ -7,6 +7,7 @@ export type Field = {
   pattern?: RegExp;
   patternMessage?: string;
   readonlyOnEdit?: boolean;
+  maxImageChars?: number;
   help?: string;
   options?: string[];
 };
@@ -169,7 +170,45 @@ export const collections: Record<string, CollectionConfig> = {
       { name: "issuer", label: "Issued by", type: "text", max: 150 },
       { name: "year", label: "Year", type: "text", max: 20 },
       { name: "details", label: "Courses (one per line, optional)", type: "textarea", max: 2000, help: "Each line becomes one course under this certification." },
-      { name: "link", label: "Certificate link (optional)", type: "text", max: 300, pattern: /^https:\/\//, patternMessage: "Link must start with https://" },
+      { name: "link", label: "Credential verification link (optional)", type: "text", max: 500, pattern: /^https:\/\//, patternMessage: "Link must start with https://" },
+      { name: "issueDate", label: "Issue date (optional)", type: "date" },
+      { name: "credentialId", label: "Credential ID (optional; public)", type: "text", max: 150 },
+      { name: "image", label: "Certificate image", type: "image", maxImageChars: 650000, help: "Upload a certificate without private personal information. Original aspect ratio is preserved on the website." },
+      { name: "issuerLogo", label: "Issuing organization logo (optional)", type: "image", maxImageChars: 150000 },
+      { name: "hidden", label: "Hide from public About and CV pages", type: "checkbox" },
+      order,
+    ],
+  },
+  activities: {
+    label: "Events & Activities", singular: "activity", idField: "slug",
+    listLabel: (d) => s(d.title),
+    listMeta: (d) => [s(d.category), s(d.date), s(d.organization)].filter(Boolean).join(" · "),
+    fields: [
+      { name: "slug", label: "URL slug", type: "text", required: true, max: 80, pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, readonlyOnEdit: true, help: "Example: ai-marketing-workshop. Cannot be changed after creation." },
+      { name: "title", label: "Activity title", type: "text", required: true, max: 150 },
+      { name: "category", label: "Category", type: "select", required: true, options: ["Workshops", "Guest Sessions", "Alumni Meetups", "Academic Activities", "Seminars & Conferences", "Corporate Training", "Community Engagement", "Achievements"] },
+      { name: "organization", label: "Institute / organization", type: "text", max: 150 },
+      { name: "role", label: "Your role", type: "text", max: 100 },
+      { name: "date", label: "Activity date", type: "date", required: true },
+      { name: "location", label: "Location", type: "text", max: 150 },
+      { name: "summary", label: "Short description", type: "textarea", required: true, max: 350 },
+      { name: "description", label: "Full description", type: "longtext", required: true, max: 20000, help: "Use separate paragraphs for readability." },
+      { name: "image", label: "Featured image", type: "image", help: "Use a photo you have permission to publish. Add gallery photos after saving." },
+      { name: "videoUrl", label: "YouTube or video link (optional)", type: "text", max: 500, pattern: /^https:\/\// },
+      { name: "seoTitle", label: "SEO title (optional)", type: "text", max: 100 },
+      { name: "seoDescription", label: "SEO description (optional)", type: "textarea", max: 300 },
+      { name: "featured", label: "Show on homepage (latest 3 selected activities)", type: "checkbox" },
+      { name: "published", label: "Published (untick for draft)", type: "checkbox" },
+    ],
+  },
+  activityPhotos: {
+    label: "Activity gallery photos", singular: "gallery photo",
+    listLabel: (d) => s(d.caption) || s(d.activitySlug),
+    listMeta: (d) => s(d.activitySlug),
+    fields: [
+      { name: "activitySlug", label: "Activity URL slug", type: "text", required: true, max: 80, pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, help: "Enter the slug of a saved activity." },
+      { name: "image", label: "Photo", type: "image", required: true },
+      { name: "caption", label: "Caption / image description", type: "text", max: 200 },
       order,
     ],
   },

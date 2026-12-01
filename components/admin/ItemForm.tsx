@@ -5,11 +5,15 @@ import { SaveForm } from "./SaveForm";
 import { ConfirmButton } from "./ConfirmButton";
 import { Card, CardHeader, Notice, PageHeader, btnDanger, btnDark, btnLight, input } from "./ui";
 import { slugify } from "@/lib/slug";
+import { ActivityGalleryUpload } from "./ActivityGalleryUpload";
 
 const label = "mb-1.5 block text-sm font-medium text-[#1a1d21]";
 
 // Where each collection shows on the public site. Used for the "Where it appears" card.
 const where: Record<string, { text: string; href: (v: Record<string, unknown>) => string | null }> = {
+  activities: { text: "Published activities appear on /activities. Featured published activities also appear on the homepage.", href: (v) => v.published ? `/activities/${String(v.slug)}` : null },
+  certifications: { text: "Shown on About and CV unless hidden.", href: (v) => v.hidden ? null : "/about#certifications" },
+  activityPhotos: { text: "Only visible on the associated published activity page.", href: () => null },
   posts: { text: "Shown on the blog only after you tick Published. Drafts stay hidden.", href: (v) => (v.published ? `/blog/${String(v.slug ?? "")}` : null) },
   batches: { text: "Listed under Batch information on the Training page.", href: () => "/training" },
   courses: { text: "Listed on the Training page.", href: () => "/training" },
@@ -24,7 +28,7 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
 function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unknown; locked: boolean }) {
   const fid = `${id}-${f.name}`;
   if (f.type === "image") {
-    return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} />;
+    return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} keepAlpha={f.name === "issuerLogo"} />;
   }
   if (f.type === "select") {
     const current = value === undefined || value === "" ? f.options?.[0] ?? "" : String(value);
@@ -120,6 +124,8 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
           </div>
         </div>
       </SaveForm>
+
+      {collectionKey === "activities" && id && <ActivityGalleryUpload slug={id} />}
 
       {id && (
         <Card className="mt-6">

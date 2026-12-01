@@ -26,6 +26,8 @@ const groups = [
     { label: "Testimonials", href: "/admin/content/testimonials", icon: Quote },
     { label: "FAQs", href: "/admin/content/faqs", icon: HelpCircle },
     { label: "Services", href: "/admin/content/services", icon: Wrench },
+    { label: "Activities", href: "/admin/content/activities", icon: CalendarDays },
+    { label: "Activity gallery", href: "/admin/content/activityPhotos", icon: Briefcase },
     { label: "Batches", href: "/admin/content/batches", icon: CalendarDays },
   ] },
   { title: "Website", items: [

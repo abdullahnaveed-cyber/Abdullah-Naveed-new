@@ -11,6 +11,7 @@ import { getSiteContent } from "@/lib/site-content";
 import { getPage } from "@/lib/pages";
 import { getRoles, type RoleItem } from "@/lib/roles";
 import { getProfile } from "@/lib/profile-data";
+import { CertificationCard } from "@/components/credentials/CertificationCard";
 import { photoSrc } from "@/lib/photo";
 
 export const metadata = buildMetadata({
@@ -127,10 +128,10 @@ export default async function AboutPage() {
       )}
 
       {profile.certifications.length > 0 && (
-        <PageSection id="certifications" title="Certifications">
-          <ul className="grid gap-4 md:grid-cols-2">
+        <PageSection id="certifications" title="Certifications & Credentials">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {profile.certifications.map((c, i) => (
-              <Card key={i} title={c.title} sub={c.issuer} meta={c.year} bullets={c.details} />
+              <CertificationCard key={i} item={c} />
             ))}
           </ul>
         </PageSection>

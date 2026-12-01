@@ -3,7 +3,7 @@ import { useState, type ChangeEvent } from "react";
 
 // Shrinks the picture so it fits inside a Firestore document. Photos become JPEG; with keepAlpha (logo, icon)
 // the picture stays PNG/WebP so transparent backgrounds survive.
-function compress(file: File, maxSide: number, maxChars: number, keepAlpha: boolean): Promise<string> {
+export function compress(file: File, maxSide: number, maxChars: number, keepAlpha: boolean): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

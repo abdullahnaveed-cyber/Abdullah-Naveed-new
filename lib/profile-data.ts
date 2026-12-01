@@ -27,7 +27,7 @@ async function main(): Promise<Record<string, unknown>> {
 }
 
 export type Education = { institution: string; degree: string; years: string; note: string };
-export type Certification = { title: string; issuer: string; year: string; details: string[]; link: string };
+export type Certification = { title: string; issuer: string; year: string; details: string[]; link: string; image: string; issuerLogo: string; issueDate: string; credentialId: string };
 export type Achievement = { title: string; year: string; text: string };
 export type Expertise = { title: string; text: string };
 export type SkillGroup = { title: string; items: string[] };
@@ -61,8 +61,8 @@ export async function getProfile(): Promise<Profile> {
       .filter((d) => str(d.institution))
       .map((d) => ({ institution: str(d.institution), degree: str(d.degree), years: str(d.years), note: str(d.note) })),
     certifications: certs
-      .filter((d) => str(d.title))
-      .map((d) => ({ title: str(d.title), issuer: str(d.issuer), year: str(d.year), details: lines(d.details), link: str(d.link) })),
+      .filter((d) => str(d.title) && d.hidden !== true)
+      .map((d) => ({ title: str(d.title), issuer: str(d.issuer), year: str(d.year), details: lines(d.details), link: str(d.link), image: str(d.image), issuerLogo: str(d.issuerLogo), issueDate: str(d.issueDate), credentialId: str(d.credentialId) })),
     achievements: ach
       .filter((d) => str(d.title))
       .map((d) => ({ title: str(d.title), year: str(d.year), text: str(d.text) })),

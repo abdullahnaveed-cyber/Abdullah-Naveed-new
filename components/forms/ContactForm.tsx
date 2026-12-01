@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { send, type Status } from "./send";
 import { Honeypot } from "./Honeypot";
 
-const topics = ["Consulting", "Training", "Hiring", "Start a Project", "Other"];
+const topics = ["Consulting", "Training", "Hiring", "Start a Project", "Event Invitation", "Other"];
 const field = "w-full rounded-card border border-line bg-white px-4 py-3 text-sm";
 
 export function ContactForm({ defaultTopic }: { defaultTopic: string }) {

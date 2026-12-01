@@ -77,7 +77,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
           </Link>
 
           {/* Desktop: rounded glass pill with the links */}
-          <ul className={cn("hidden items-center gap-1 p-1 md:flex", glass)}>
+          <ul className={cn("hidden items-center gap-1 p-1 xl:flex", glass)}>
             {navLinks.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={item(l.href)}>
@@ -99,7 +99,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((v) => !v)}
-              className={cn("flex h-10 w-10 items-center justify-center text-ink md:hidden", glass)}
+              className={cn("flex h-10 w-10 items-center justify-center text-ink xl:hidden", glass)}
             >
               {open ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -118,7 +118,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
         {open && (
           <ul
             id="mobile-menu"
-            className="mb-2 flex flex-col gap-1 rounded-3xl border border-white/50 bg-white/90 p-2 shadow-[0_8px_30px_-18px_rgba(15,17,21,0.3)] backdrop-blur-xl md:hidden"
+            className="mb-2 flex flex-col gap-1 rounded-3xl border border-white/50 bg-white/90 p-2 shadow-[0_8px_30px_-18px_rgba(15,17,21,0.3)] backdrop-blur-xl xl:hidden"
           >
             {navLinks.map((l) => (
               <li key={l.href}>

@@ -95,7 +95,7 @@ export default async function CvPage() {
               <div className="space-y-4">
                 {profile.certifications.map((c, i) => (
                   <div key={i}>
-                    <p className="font-bold">{c.title}{c.issuer && <span className="font-normal text-muted"> · {c.issuer}</span>}{c.year && <span className="font-normal text-muted"> ({c.year})</span>}</p>
+                    <p className="font-bold">{c.title}{c.issuer && <span className="font-normal text-muted"> · {c.issuer}</span>}{(c.issueDate || c.year) && <span className="font-normal text-muted"> ({c.issueDate || c.year})</span>}</p>
                     {c.details.length > 0 && (
                       <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">
                         {c.details.map((d, j) => <li key={j}>{d}</li>)}

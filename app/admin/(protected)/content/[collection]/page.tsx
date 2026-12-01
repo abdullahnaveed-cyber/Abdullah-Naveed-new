@@ -34,18 +34,20 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
       <Card>
         {items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-[#616161]">{collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
+          <p className="p-8 text-center text-sm text-[#616161]">{collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
         ) : (
           <ul className="divide-y divide-[#ebebeb]">
             {items.map(({ id, data }) => (
               <li key={id}>
                 <Link href={`/admin/content/${collection}/${id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-[#f6f6f7]">
-                  <div className="min-w-0">
+                  {collection === "activityPhotos" && typeof data.image === "string" && data.image.startsWith("data:image/") && <img src={data.image} alt="" className="h-12 w-16 shrink-0 rounded object-cover" />}
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{cfg.listLabel(data) || "(untitled)"}</p>
                     {cfg.listMeta && <p className="truncate text-xs text-[#616161]">{cfg.listMeta(data)}</p>}
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    {collection === "posts" && <Badge tone={data.published ? "success" : "neutral"}>{data.published ? "Published" : "Draft"}</Badge>}
+                    {(collection === "posts" || collection === "activities") && <Badge tone={data.published ? "success" : "neutral"}>{data.published ? "Published" : "Draft"}</Badge>}
+                    {collection === "certifications" && <Badge tone={data.hidden ? "neutral" : "success"}>{data.hidden ? "Hidden" : "Visible"}</Badge>}
                     {data.source === "ai-agent" && <Badge tone="info">AI draft</Badge>}
                   </div>
                 </Link>

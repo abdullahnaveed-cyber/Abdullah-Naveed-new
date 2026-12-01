@@ -9,6 +9,7 @@ export const HOME_SECTIONS = [
   { key: "problems", label: "Problems I solve" },
   { key: "method", label: "Method (3 steps)" },
   { key: "work", label: "Courses and selected work" },
+  { key: "activities", label: "Events & Activities" },
   { key: "testimonials", label: "Testimonials" },
   { key: "guide", label: "Free guide call to action" },
   { key: "faq", label: "FAQ" },

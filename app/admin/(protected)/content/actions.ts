@@ -5,6 +5,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { collections } from "@/lib/admin-collections";
+import { publicHttps } from "@/lib/activities";
 import { slugify } from "@/lib/slug";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
@@ -29,7 +30,8 @@ export async function saveItem(formData: FormData): Promise<Result> {
     if (f.type === "image") {
       const img = typeof raw === "string" ? raw : "";
       if (img && !/^data:image\/(jpeg|png|webp);base64,/.test(img)) return { error: `${f.label} must be a JPG, PNG or WebP image.` };
-      if (img.length > MAX_IMAGE_CHARS) return { error: `${f.label} is too large. Please use a smaller picture.` };
+      if (f.required && !img) return { error: `${f.label} is required.` };
+      if (img.length > (f.maxImageChars ?? MAX_IMAGE_CHARS)) return { error: `${f.label} is too large. Please use a smaller picture.` };
       data[f.name] = img;
       continue;
     }
@@ -40,10 +42,21 @@ export async function saveItem(formData: FormData): Promise<Result> {
     if (f.max && v.length > f.max) return { error: `${f.label} is too long (max ${f.max} characters).` };
     if (f.type === "date" && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { error: `${f.label} must be a valid date.` };
     if (f.pattern && v && !f.pattern.test(v)) return { error: f.patternMessage ?? `${f.label} is not valid.` };
+    if ((key === "activities" || key === "certifications") && v && (f.name === "link" || f.name === "videoUrl") && !publicHttps(v)) return { error: `${f.label} must be a valid HTTPS URL.` };
+    if ((key === "activities" || key === "certifications") && f.type === "date" && v) {
+      const date = new Date(`${v}T00:00:00Z`);
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== v) return { error: `${f.label} must be a real calendar date.` };
+    }
     data[f.name] = v;
   }
 
   const col = adminDb().collection(key);
+  if (key === "activityPhotos" && !(await adminDb().collection("activities").doc(String(data.activitySlug)).get()).exists) {
+    return { error: "Save the activity before adding gallery photos. Check its URL slug." };
+  }
+  if (key === "certifications" || key === "activities" || key === "activityPhotos") {
+    if (Buffer.byteLength(JSON.stringify(data), "utf8") > 900_000) return { error: "This record is too large. Please reduce image sizes." };
+  }
   if (key === "courses") {
     const previous = editId ? (await col.doc(editId).get()).data() : undefined;
     const previousSlug = typeof previous?.slug === "string" && previous.slug ? previous.slug : slugify(String(previous?.title ?? ""));
@@ -67,7 +80,12 @@ export async function saveItem(formData: FormData): Promise<Result> {
     if (!ID.test(id)) return { error: "Invalid slug. Use lowercase letters, numbers and hyphens." };
     const ref = col.doc(id);
     if ((await ref.get()).exists) return { error: `A ${cfg.singular} with "${id}" already exists. Change the slug.` };
-    await ref.set({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    try {
+      await ref.create({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    } catch (err) {
+      if ((err as { code?: number }).code === 6) return { error: `A ${cfg.singular} with "${id}" already exists. Change the slug.` };
+      throw err;
+    }
     dest = `/admin/content/${key}/${id}`;
   } else {
     const ref = await col.add({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
@@ -82,6 +100,10 @@ export async function deleteItem(formData: FormData) {
   const key = String(formData.get("collection") ?? "");
   const id = String(formData.get("id") ?? "");
   if (!collections[key] || !ID.test(id)) return;
+  if (key === "activities") {
+    const photos = await adminDb().collection("activityPhotos").where("activitySlug", "==", id).limit(1).get();
+    if (!photos.empty) redirect(`/admin/content/activities/${id}?error=${encodeURIComponent("Remove this activity's gallery photos in Activity gallery before deleting it.")}`);
+  }
   await adminDb().collection(key).doc(id).delete();
   revalidatePath("/", "layout");
   redirect(`/admin/content/${key}?saved=${encodeURIComponent("Deleted.")}`);

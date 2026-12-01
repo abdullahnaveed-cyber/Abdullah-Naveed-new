@@ -24,6 +24,7 @@ const topicMap: Record<string, string> = {
   syllabus: "Training",
   training: "Training",
   hiring: "Hiring",
+  "event-invitation": "Event Invitation",
   "start-a-project": "Start a Project",
 };
 

@@ -17,6 +17,7 @@ import { faqLd, siteGraphFromSettings } from "@/lib/jsonld";
 import { getAudienceTestimonials, getCourses, getFaqs, getProblems, getServices, getWork } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 import { getHomeLayout, type SectionKey } from "@/lib/home-layout";
+import { ActivitiesPreview } from "@/components/activities/ActivitiesPreview";
 import { buildProblemItems } from "@/lib/problems";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,6 +53,7 @@ export default async function Home() {
     work: <WorkCourses courses={courses.map(({ slug, title, summary, duration, image, admissionOpen }) => ({ slug, title, summary, duration, image, admissionOpen }))} work={work} services={services}
     labels={{ work: cfg.workHeading, courses: cfg.coursesHeading, cta: cfg.coursesCta }} 
     />,
+    activities: <ActivitiesPreview />,
     testimonials: <Testimonials items={[
   ...testimonials.client.map((t, i) => ({ ...t, id: `client-${i}`, kind: "client" as const })),
   ...testimonials.student.map((t, i) => ({ ...t, id: `student-${i}`, kind: "student" as const })),

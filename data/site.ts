@@ -25,6 +25,7 @@ export const navLinks = [
   { label: "About", href: "/about" },
   { label: "Consulting", href: "/consulting" },
   { label: "Training", href: "/training" },
+  { label: "Activities", href: "/activities" },
   { label: "Work with me", href: "/work-with-me" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
