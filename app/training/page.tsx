@@ -32,9 +32,15 @@ export default async function TrainingPage() {
         editId="training"
       />
       <PageSection id="courses" title="Courses">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c) => <li key={c.slug}><CourseCard course={{ slug: c.slug, title: c.title, summary: c.summary, duration: c.duration, image: c.image }} /></li>)}
-        </ul>
+        <CardGrid cols={2} items={courses.map((c) => ({
+          title: c.title,
+          text: c.summary,
+          image: c.image,
+          badge: c.admissionOpen,
+          list: c.topics,
+          meta: c.duration ? `Duration: ${c.duration}` : undefined,
+          cta: { label: "Learn more", href: "/contact?topic=enroll", id: `course-learn-${c.slug}` },
+        }))} />
       </PageSection>
       <PageSection id="syllabus" title="Syllabus">
         <p className="mb-4 max-w-xl text-muted">Want to see what each course covers? Ask and I&rsquo;ll send the syllabus.</p>
