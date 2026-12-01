@@ -90,6 +90,16 @@ export const collections: Record<string, CollectionConfig> = {
       order,
     ],
   },
+  seoFaqs: {
+    label: "SEO FAQs", singular: "SEO question",
+    listLabel: (d) => s(d.q),
+    listMeta: () => "FAQ page only · /faq",
+    fields: [
+      { name: "q", label: "Question", type: "text", required: true, max: 200 },
+      { name: "a", label: "Answer", type: "textarea", required: true, max: 800 },
+      order,
+    ],
+  },
   services: {
     label: "Services", singular: "service",
     listLabel: (d) => s(d.title), listMeta: (d) => s(d.text).slice(0, 120),

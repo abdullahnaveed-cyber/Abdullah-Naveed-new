@@ -2,6 +2,7 @@
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 import { slugify } from "./slug";
+import { faqQuestionKey } from "./faq-import";
 import { courses as staticCourses, type Course } from "@/data/courses";
 import { testimonials as staticTestimonials, type Testimonial } from "@/data/testimonials";
 import { batches as staticBatches, type Batch } from "@/data/batches";
@@ -93,4 +94,16 @@ export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]
     quote: str(d.quote), name: str(d.name), role: str(d.role), audience: d.audience === "student" ? "student" : "client",
   }))) ?? [];
   return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };
+}
+
+// SEO-only FAQs never enter the homepage/training/consulting or chatbot readers.
+export async function getSeoFaqs(): Promise<Faq[]> {
+  const [regular, imported] = await Promise.all([getAllFaqs(), read<Faq>("seoFaqs", (d) => ({ q: str(d.q), a: str(d.a) }))]);
+  const seen = new Set<string>();
+  return [...regular, ...(imported ?? [])].filter((f) => {
+    const key = faqQuestionKey(f.q);
+    if (!key || !f.a.trim() || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

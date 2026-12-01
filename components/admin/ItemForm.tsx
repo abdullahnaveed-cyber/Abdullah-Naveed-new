@@ -15,6 +15,7 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
   courses: { text: "Listed on the Training page.", href: () => "/training" },
   work: { text: "Shown as cards on the Home page and the Work With Me page.", href: () => "/work-with-me" },
   testimonials: { text: "Shown in the testimonials slider on the Home page.", href: () => "/" },
+  seoFaqs: { text: "Appears only on the public FAQ page, not in homepage or training FAQs.", href: () => "/faq" },
   faqs: { text: "Each question appears only on the pages you tick under Visibility.", href: () => "/" },
   services: { text: "Shown on the Consulting and Work With Me pages, based on the ticks under Visibility.", href: () => "/consulting" },
   problems: { text: "Shown in the Problems section on the Home page, in the tab you tick.", href: () => "/" },

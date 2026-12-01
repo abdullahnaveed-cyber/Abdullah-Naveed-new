@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { adminDb } from "@/lib/firebase-admin";
 import { requireAdmin } from "@/lib/admin-auth";
 import { collections } from "@/lib/admin-collections";
+import { FaqBulkUpload } from "@/components/admin/FaqBulkUpload";
 import { Badge, Card, Notice, PageHeader, btnDark } from "@/components/admin/ui";
 
 export default async function ContentPage({ params, searchParams }: { params: Promise<{ collection: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
@@ -29,9 +30,11 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {error && <Notice kind="error">{error}</Notice>}
       {saved && <Notice kind="success">{saved === "1" ? "Saved. The site updates within a minute." : saved}</Notice>}
 
+      {collection === "faqs" && <FaqBulkUpload />}
+      {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
       <Card>
         {items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-[#616161]">Nothing added here yet, so the site shows its built-in content. Add your first {cfg.singular} to replace it.</p>
+          <p className="p-8 text-center text-sm text-[#616161]">{collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
         ) : (
           <ul className="divide-y divide-[#ebebeb]">
             {items.map(({ id, data }) => (

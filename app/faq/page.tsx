@@ -3,24 +3,25 @@ import { Faq } from "@/components/sections/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { faqLd } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
-import { getFaqs } from "@/lib/content";
+import { getSeoFaqs } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata({ path: "/faq", title: "FAQ" });
+  return buildMetadata({ path: "/faq", title: "Frequently Asked Questions", description: "Answers about brand strategy, AI marketing, e-commerce, consulting and training." });
 }
 
 export default async function FaqPage() {
-  const [cfg, faqItems] = await Promise.all([getSettings(), getFaqs("home")]);
+  const [cfg, faqItems] = await Promise.all([getSettings(), getSeoFaqs()]);
   return (
-    <main className="pt-24">
+    <div className="pt-24">
       <JsonLd data={faqLd(faqItems)} />
       <Faq
         items={faqItems}
+        headingLevel={1}
         labels={{ heading: cfg.faqHeading, subheading: cfg.faqSubheading, cta: cfg.faqCta }}
       />
-    </main>
+    </div>
   );
 }
