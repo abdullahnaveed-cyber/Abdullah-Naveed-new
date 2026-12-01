@@ -9,6 +9,7 @@ export type Course = {
   audience?: string;
   outcomes?: string[];
   delivery?: string;
+  admissionOpen?: boolean;
 };
 export const courses: Course[] = [
   { slug: "graphic-designing-with-ai", title: "Graphic Designing with AI", summary: "Learn design fundamentals and use AI tools to speed up your workflow." },
