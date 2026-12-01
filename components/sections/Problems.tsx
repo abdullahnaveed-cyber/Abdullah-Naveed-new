@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Target, Layers, TrendingUp, Clock, Palette, Rocket, Search, BookOpen } from "lucide-react";
 import type { ProblemIcon } from "@/data/home";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,34 @@ const icons: Record<ProblemIcon, typeof Target> = {
   target: Target, layers: Layers, trending: TrendingUp, clock: Clock,
   palette: Palette, rocket: Rocket, search: Search, book: BookOpen,
 };
+
+// Recolour monochrome PNGs, including legacy uploads with a white background.
+// Preserve source transparency and use inverse luminance to remove white pixels.
+function ThemedProblemIcon({ src }: { src: string }) {
+  const filterId = `problem-icon-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <>
+      <svg aria-hidden="true" width="0" height="0" className="pointer-events-none absolute" focusable="false">
+        <defs>
+          <filter id={filterId} colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 0 1"
+              result="inkMask"
+            />
+            <feComposite in="inkMask" in2="SourceAlpha" operator="in" result="iconMask" />
+            <feFlood floodColor="currentColor" result="themeColor" />
+            <feComposite in="themeColor" in2="iconMask" operator="in" />
+          </filter>
+        </defs>
+      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="h-5 w-5 object-contain" style={{ filter: `url("#${filterId}")` }} />
+    </>
+  );
+}
+
 
 export function Problems({
   items,
@@ -67,10 +95,9 @@ export function Problems({
             const Icon = icons[p.icon as ProblemIcon] ?? Target;
             return (
               <li key={i} className="group rounded-card bg-page p-5 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0">
-                <span className="isolate grid h-10 w-10 place-items-center rounded-full bg-brand text-ink transition-colors group-hover:bg-white group-hover:text-ink">
+                <span className="relative isolate grid h-10 w-10 place-items-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                   {p.iconUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.iconUrl} alt="" className="h-5 w-5 object-contain mix-blend-multiply" />
+                    <ThemedProblemIcon src={p.iconUrl} />
                   ) : (
                     <Icon size={18} aria-hidden="true" />
                   )}
