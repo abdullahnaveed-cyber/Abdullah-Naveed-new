@@ -35,7 +35,6 @@ export async function getCourses(): Promise<Course[]> {
     duration: str(d.duration),
     topics: str(d.topics).split("\n").map((t) => t.trim()).filter(Boolean),
     image: str(d.image) || undefined,
-    admissionOpen: d.admissionOpen === true,
     overview: str(d.overview) || undefined,
     audience: str(d.audience) || undefined,
     outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean),
