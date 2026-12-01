@@ -34,7 +34,7 @@ export async function About() {
             <dl className="mt-6 grid w-full grid-cols-2 gap-6 md:flex md:justify-between md:gap-10">
               {stats.map((s) => (
                 <div key={s.label}>
-                  <dd className="text-xl font-medium tracking-tight md:text-2xl lg:text-3xl">
+                  <dd className="text-xl font-semibold tracking-tight md:text-2xl lg:text-3xl">
                     <CountUp value={s.value} />
                   </dd>
                   <dt className="mt-1 text-xs text-muted md:text-sm">{s.label}</dt>
