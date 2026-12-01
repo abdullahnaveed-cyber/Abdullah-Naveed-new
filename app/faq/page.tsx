@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FaqPage() {
   const [cfg, faqItems] = await Promise.all([getSettings(), getSeoFaqs()]);
   return (
-    <div className="pt-24">
+    className="text-3xl font-semibold tracking-tight md:text-4xl"
       <JsonLd data={faqLd(faqItems)} />
       <Faq
         items={faqItems}
