@@ -67,10 +67,10 @@ export function Problems({
             const Icon = icons[p.icon as ProblemIcon] ?? Target;
             return (
               <li key={i} className="group rounded-card bg-page p-5 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-brand text-ink transition-colors group-hover:bg-white group-hover:text-ink">
+                <span className="isolate grid h-10 w-10 place-items-center rounded-full bg-brand text-ink transition-colors group-hover:bg-white group-hover:text-ink">
                   {p.iconUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.iconUrl} alt="" className="h-5 w-5 object-contain" />
+                    <img src={p.iconUrl} alt="" className="h-5 w-5 object-contain mix-blend-multiply" />
                   ) : (
                     <Icon size={18} aria-hidden="true" />
                   )}
