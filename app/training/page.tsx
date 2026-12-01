@@ -5,7 +5,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { getBatches, getCourses, getFaqs } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
-import { PageHero, PageSection, CtaBand, CardGrid } from "@/components/layout/PageParts";
+import { PageHero, PageSection, CtaBand } from "@/components/layout/PageParts";
+import { CourseCards } from "@/components/sections/CourseCards";
 import { FaqList } from "@/components/sections/FaqList";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,9 @@ export default async function TrainingPage() {
         cta={{ label: "Enroll now", href: "/contact?topic=enroll", id: "training-hero" }}
         editId="training"
       />
-      <PageSection id="courses" title="Courses"><CardGrid cols={2} items={courses.map((c) => ({ title: c.title, text: c.summary, image: c.image, badge: c.admissionOpen, list: c.topics, meta: c.duration ? `Duration: ${c.duration}` : undefined, cta: { label: "Learn more", href: "/contact?topic=enroll", id: `course-learn-${c.slug}` } }))} /></PageSection>
+      <PageSection id="courses" title="Courses">
+        <CourseCards courses={courses} />
+      </PageSection>
       <PageSection id="syllabus" title="Syllabus">
         <p className="mb-4 max-w-xl text-muted">Want to see what each course covers? Ask and I&rsquo;ll send the syllabus.</p>
         <Button href="/contact?topic=syllabus" data-cta="training-syllabus">Request the syllabus</Button>

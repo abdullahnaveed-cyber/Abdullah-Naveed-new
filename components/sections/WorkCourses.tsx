@@ -1,6 +1,7 @@
 "use client";
 import type { WorkItem } from "@/data/work";
-import type { Course } from "@/data/courses";
+import type { CourseCardData } from "@/components/training/CourseCard";
+import { CourseCards } from "@/components/sections/CourseCards";
 import type { Service } from "@/data/services";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ export function WorkCourses({
   services = [],
   labels,
 }: {
-  courses: Course[];
+  courses: CourseCardData[];
   work: WorkItem[];
   services?: Service[];
   labels: WorkCoursesLabels;
@@ -68,30 +69,7 @@ export function WorkCourses({
         <div className="mt-8">
           {courses.length > 0 ? (
             <>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {courses.map((c) => (
-                  <li key={c.slug}>
-                    <a href="/training" data-cta={`course-${c.slug}`} className={`group relative flex h-full flex-col rounded-panel bg-card p-6 ${cardHover}`}>
-                      {c.admissionOpen && (
-                        <span className="absolute right-3 top-3 z-10 flex overflow-hidden rounded-full text-[10px] font-bold uppercase tracking-wide">
-                          <span className="bg-[#1a1d21] px-2.5 py-1 text-white">Admission</span>
-                          <span className="bg-brand px-2.5 py-1 text-[#1a1d21]">Open</span>
-                        </span>
-                      )}
-                      {c.image && (
-                        <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-card">
-                          <img src={c.image} alt={c.title} className="h-full w-full object-cover" />
-                        </div>
-                      )}
-                      <h3 className="text-lg font-semibold leading-snug tracking-tight">{c.title}</h3>
-                      <p className="mt-2 text-sm text-muted">{c.summary}</p>
-                      {c.duration && (
-                        <p className="mt-auto pt-4 text-xs font-medium uppercase tracking-wide text-muted">{c.duration}</p>
-                      )}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <CourseCards courses={courses} />
               <div className="mt-8"><Button href="/training" data-cta="home-courses">{labels.cta}</Button></div>
             </>
           ) : (
