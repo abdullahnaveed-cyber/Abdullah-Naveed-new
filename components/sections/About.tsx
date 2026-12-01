@@ -24,7 +24,7 @@ export async function About() {
             About Us
           </h2>
 
-          <p className="mt-4 text-base leading-relaxed">
+          <p className="mt-4 text-base font-medium leading-relaxed">
             {lead}
             {lead && rest ? " " : null}
             {rest && <span className="text-[#cc991d]">{rest}</span>}
