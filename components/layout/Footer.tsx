@@ -76,14 +76,31 @@ export async function Footer() {
           </ul>
         </nav>
 
-        {/* Column 3: Email, social media and phone */}
-        <div className="min-w-0 space-y-4">
+        {/* Column 3: Email and phone */}
+        <div className="min-w-0 space-y-2">
           {cfg.email && (
             <div>
               <p className="mb-1 text-xs uppercase tracking-wider opacity-60">Email</p>
               <a href={`mailto:${cfg.email}`} className="block break-words text-sm hover:opacity-80">{cfg.email}</a>
             </div>
           )}
+          {cfg.phone && (
+            <div>
+              <p className="mb-1 text-xs uppercase tracking-wider opacity-60">Phone</p>
+              <a href={`tel:${cfg.phone}`} className="block break-words text-sm hover:opacity-80">{cfg.phone}</a>
+            </div>
+          )}
+        </div>
+
+        {/* Column 4: Email signup and social media */}
+        <div className="min-w-0 space-y-5">
+          <LeadForm
+            source="footer"
+            variant="footer"
+            label="Ready to Transform Your Mindset?"
+            cta="Subscribe"
+            success="Thanks for signing up!"
+          />
           {socials.length > 0 && (
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60">Follow Me</p>
@@ -105,23 +122,6 @@ export async function Footer() {
               </ul>
             </div>
           )}
-          {cfg.phone && (
-            <div>
-              <p className="mb-1 text-xs uppercase tracking-wider opacity-60">Phone</p>
-              <a href={`tel:${cfg.phone}`} className="block break-words text-sm hover:opacity-80">{cfg.phone}</a>
-            </div>
-          )}
-        </div>
-
-        {/* Column 4: Email signup */}
-        <div className="min-w-0">
-          <LeadForm
-            source="footer"
-            variant="footer"
-            label="Ready to Transform Your Mindset?"
-            cta="Subscribe"
-            success="Thanks for signing up!"
-          />
         </div>
       </div>
 
