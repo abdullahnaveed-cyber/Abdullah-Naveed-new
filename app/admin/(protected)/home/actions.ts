@@ -38,3 +38,18 @@ export async function saveStrategyCards(formData: FormData) {
   );
   revalidatePath("/", "layout");
 }
+
+// Enable only the testimonial section; never change other section order or visibility.
+export async function showHomeTestimonials() {
+  await requireAdmin();
+  const db = adminDb();
+  const ref = db.collection("settings").doc("site");
+  await db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    const raw = snap.data()?.homeHidden;
+    const hidden = typeof raw === "string" ? raw.split(",").map(k => k.trim()).filter(Boolean) : [];
+    transaction.set(ref, { homeHidden: hidden.filter(k => k !== "testimonials").join(","), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  });
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/content/testimonials");
+}

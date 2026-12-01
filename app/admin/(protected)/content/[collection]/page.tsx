@@ -4,7 +4,10 @@ import { adminDb } from "@/lib/firebase-admin";
 import { requireAdmin } from "@/lib/admin-auth";
 import { collections } from "@/lib/admin-collections";
 import { FaqBulkUpload } from "@/components/admin/FaqBulkUpload";
-import { Badge, Card, Notice, PageHeader, btnDark } from "@/components/admin/ui";
+import { getHomeLayout } from "@/lib/home-layout";
+import { testimonialStatus } from "@/lib/testimonial-visibility";
+import { showHomeTestimonials } from "@/app/admin/(protected)/home/actions";
+import { Badge, Card, Notice, PageHeader, btnDark, btnLight } from "@/components/admin/ui";
 
 export default async function ContentPage({ params, searchParams }: { params: Promise<{ collection: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
   await requireAdmin();
@@ -20,6 +23,8 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       ? String(b.data.date ?? "").localeCompare(String(a.data.date ?? ""))
       : Number(a.data.order ?? 0) - Number(b.data.order ?? 0));
 
+  const testimonialSectionEnabled = collection === "testimonials" ? (await getHomeLayout()).find(s => s.key === "testimonials")?.visible === true : false;
+  const readyTestimonials = collection === "testimonials" ? items.filter(i => testimonialStatus(i.data) === "visible").length : 0;
   return (
     <>
       <PageHeader
@@ -34,9 +39,21 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
       {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Built-in organizations: ASWA Digital, Graphon Technology, TNS Trainings, SMIT, NexSkill. Add the exact organization name to upload its logo, change its association or hide it. Existing names without a saved record remain visible.</p>}
       {collection === "activities" && <p className="mb-4 text-sm text-[#616161]">Tick both Published and Show on homepage on an activity to display it in the latest three homepage activities.</p>}
+      {collection === "testimonials" && <Card className="mb-5 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="text-sm font-semibold">Homepage testimonial status</h2><p className="mt-1 text-sm text-[#616161]">{readyTestimonials} of {items.length} records ready to display. A name and testimonial text are required.</p></div>
+          <Badge tone={testimonialSectionEnabled ? "success" : "warning"}>{testimonialSectionEnabled ? "Section enabled" : "Section hidden"}</Badge>
+        </div>
+        <p className="mt-3 text-sm text-[#616161]">{!testimonialSectionEnabled ? "The entire testimonial section is hidden by the home page layout settings." : readyTestimonials === 0 ? "Add a real testimonial or unhide and complete an existing record to display this section." : "Eligible testimonials appear in their matching audience tab on the homepage."}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {!testimonialSectionEnabled && <form action={showHomeTestimonials}><button type="submit" className={btnDark}>Enable on homepage</button></form>}
+          <Link href="/admin/home" className={btnLight}>Home page layout</Link>
+          {testimonialSectionEnabled && readyTestimonials > 0 && <Link href="/#testimonials" className={btnLight}>View testimonials</Link>}
+        </div>
+      </Card>}
       <Card>
         {items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-[#616161]">{collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
+          <p className="p-8 text-center text-sm text-[#616161]">{collection === "testimonials" ? "No testimonials yet. Add real feedback to show this section on the homepage." : collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
         ) : (
           <ul className="divide-y divide-[#ebebeb]">
             {items.map(({ id, data }) => (
@@ -50,7 +67,8 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
                   <div className="flex shrink-0 items-center gap-2">
                     {(collection === "posts" || collection === "activities") && <Badge tone={data.published ? "success" : "neutral"}>{data.published ? "Published" : "Draft"}</Badge>}
                     {collection === "activities" && data.featured === true && data.published === true && <Badge tone="success">Homepage</Badge>}
-                    {(collection === "affiliations" || collection === "testimonials") && <Badge tone={data.hidden ? "neutral" : "success"}>{data.hidden ? "Hidden" : "Visible"}</Badge>}
+                    {collection === "affiliations" && <Badge tone={data.hidden ? "neutral" : "success"}>{data.hidden ? "Hidden" : "Visible"}</Badge>}
+                    {collection === "testimonials" && <Badge tone={testimonialStatus(data) === "hidden" ? "neutral" : testimonialStatus(data) === "incomplete" || !testimonialSectionEnabled ? "warning" : "success"}>{testimonialStatus(data) === "hidden" ? "Hidden" : testimonialStatus(data) === "incomplete" ? "Incomplete" : testimonialSectionEnabled ? "Visible" : "Section hidden"}</Badge>}
                     {collection === "certifications" && <Badge tone={data.hidden ? "neutral" : "success"}>{data.hidden ? "Hidden" : "Visible"}</Badge>}
                     {data.source === "ai-agent" && <Badge tone="info">AI draft</Badge>}
                   </div>

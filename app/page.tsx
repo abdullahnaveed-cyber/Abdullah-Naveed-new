@@ -77,7 +77,7 @@ export default async function Home() {
       <JsonLd data={faqLd(faqItems)} />
       {layout.filter((s) => s.visible).map((s) => (
         <Fragment key={s.key}>
-          {s.key === "hero" ? sections[s.key] : (
+          {(s.key === "hero" || s.key === "testimonials") ? sections[s.key] : (
             <Reveal>{sections[s.key]}</Reveal>
           )}
         </Fragment>

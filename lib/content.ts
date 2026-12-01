@@ -12,6 +12,7 @@ import { services as staticServices, type Service } from "@/data/services";
 import { problems as staticHomeProblems, currentOrgs, pastOrgs } from "@/data/home";
 import { safeCardImage, safeLink, mergeAffiliations, type Affiliation } from "./home-content";
 import type { ProblemItems } from "./problems";
+import { testimonialStatus } from "./testimonial-visibility";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -120,7 +121,7 @@ export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]
   const all = ((await read<Testimonial & { hidden?: boolean }>("testimonials", (d) => ({
     quote: str(d.quote), name: str(d.name), role: str(d.role), audience: d.audience === "student" ? "student" : "client",
     image: safeCardImage(d.image), videoUrl: safeLink(d.videoUrl), order: typeof d.order === "number" ? d.order : 0, hidden: d.hidden === true,
-  }))) ?? []).filter(t => !t.hidden && t.name.trim() && t.quote.trim());
+  }))) ?? []).filter(t => testimonialStatus(t) === "visible");
   return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };
 }
 
