@@ -9,18 +9,31 @@ import { getSettings } from "@/lib/settings";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata({ path: "/faq", title: "Frequently Asked Questions", description: "Answers about brand strategy, AI marketing, e-commerce, consulting and training." });
+  return buildMetadata({
+    path: "/faq",
+    title: "Frequently Asked Questions",
+    description:
+      "Answers about brand strategy, AI marketing, e-commerce, consulting and training.",
+  });
 }
 
 export default async function FaqPage() {
-  const [cfg, faqItems] = await Promise.all([getSettings(), getSeoFaqs()]);
+  const [cfg, faqItems] = await Promise.all([
+    getSettings(),
+    getSeoFaqs(),
+  ]);
+
   return (
-    className="text-3xl font-semibold tracking-tight md:text-4xl"
+    <div>
       <JsonLd data={faqLd(faqItems)} />
       <Faq
         items={faqItems}
         headingLevel={1}
-        labels={{ heading: cfg.faqHeading, subheading: cfg.faqSubheading, cta: cfg.faqCta }}
+        labels={{
+          heading: cfg.faqHeading,
+          subheading: cfg.faqSubheading,
+          cta: cfg.faqCta,
+        }}
       />
     </div>
   );
