@@ -39,12 +39,22 @@ export function CtaBand({ title, text, cta }: { title: string; text: string; cta
   );
 }
 
-export function CardGrid({ items, cols = 3 }: { items: { title: string; text: string; meta?: string; list?: string[]; cta?: Cta; image?: string }[]; cols?: 2 | 3 }) {
+export function CardGrid({ items, cols = 3 }: { items: { title: string; text: string; meta?: string; list?: string[]; cta?: Cta; image?: string; badge?: boolean }[]; cols?: 2 | 3 }) {
   return (
     <ul className={`grid gap-4 ${cols === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
       {items.map((i) => (
-        <li key={i.title} className="flex flex-col rounded-panel bg-card p-6">
-          {i.image && <img src={i.image} alt={i.title} className="mb-4 aspect-[4/3] w-full rounded-card object-cover" />}
+        <li key={i.title} className="group relative flex flex-col rounded-panel bg-card p-6 transition duration-300 hover:bg-brand/25">
+          {i.badge && (
+            <span className="absolute right-3 top-3 z-10 flex overflow-hidden rounded-full text-[10px] font-bold uppercase tracking-wide">
+              <span className="bg-[#1a1d21] px-2.5 py-1 text-white">Admission</span>
+              <span className="bg-brand px-2.5 py-1 text-[#1a1d21]">Open</span>
+            </span>
+          )}
+          {i.image && (
+            <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-card">
+              <img src={i.image} alt={i.title} className="h-full w-full object-cover" />
+            </div>
+          )}
           <h3 className="text-lg font-semibold tracking-tight">{i.title}</h3>
           <p className="mt-2 text-sm text-muted">{i.text}</p>
           {i.list && i.list.length > 0 && (
