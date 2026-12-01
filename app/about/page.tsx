@@ -1,174 +1,167 @@
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness, GraduationCap, Trophy } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb, siteGraphFromSettings } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
-import { StatsRow } from "@/components/StatsRow";
-import { PageHero, PageSection, CtaBand } from "@/components/layout/PageParts";
+import { CtaBand } from "@/components/layout/PageParts";
 import { Button } from "@/components/ui/button";
-import { getSettings } from "@/lib/settings";
-import { getSiteContent } from "@/lib/site-content";
+import { getSettings, type SettingsKey } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
 import { getRoles, type RoleItem } from "@/lib/roles";
 import { getProfile } from "@/lib/profile-data";
 import { CertificationCard } from "@/components/credentials/CertificationCard";
+import { StoryPortrait } from "@/components/about/StoryPortrait";
 import { photoSrc } from "@/lib/photo";
 import { getCvConfig } from "@/lib/cv-data";
+import styles from "./about.module.css";
 
 export const metadata = buildMetadata({
   title: "About",
   description: "Abdullah Naveed is a brand strategy and AI marketing consultant, e-commerce specialist and trainer in Karachi, Pakistan.",
   path: "/about",
 });
-
 export const dynamic = "force-dynamic";
-
 const FALLBACK_INTRO = "I'm a brand strategy and AI marketing consultant, e-commerce specialist and trainer based in Karachi, Pakistan.";
+const container = "mx-auto max-w-7xl px-5 md:px-8";
 
-function Card({ title, sub, meta, text, bullets = [] }: { title: string; sub?: string; meta?: string; text?: string; bullets?: string[] }) {
-  return (
-    <li className="rounded-card bg-card p-6">
-      <p className="font-semibold tracking-tight">{title}</p>
-      {sub && <p className="text-sm text-muted">{sub}</p>}
-      {meta && <p className="mt-1 text-sm text-muted">{meta}</p>}
-      {text && <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>}
-      {bullets.length > 0 && (
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted">
-          {bullets.map((b, i) => <li key={i}>{b}</li>)}
-        </ul>
-      )}
-    </li>
-  );
+function Section({ id, title, children, label }: { id: string; title: string; children: ReactNode; label?: string }) {
+  return <section id={id} aria-labelledby={`${id}-heading`} className={`${container} ${styles.section} py-12 md:py-14`}>
+    <div className={styles.sectionHeader}>
+      {label && <p className={styles.eyebrow}>{label}</p>}
+      <h2 id={`${id}-heading`} className={styles.sectionTitle}>{title}</h2>
+    </div>
+    {children}
+  </section>;
 }
 
-function RoleCard({ r }: { r: RoleItem }) {
-  const period = r.start ? `${r.start} – ${r.end || "Present"}` : "";
-  return <Card title={r.role || r.org} sub={r.org} meta={period} text={r.note} bullets={r.details} />;
+function Timeline({ roles, current }: { roles: RoleItem[]; current: boolean }) {
+  return <ol className={styles.timeline}>
+    {roles.map((r, i) => {
+      const period = r.start ? [r.start, r.end || (current ? "Present" : "")].filter(Boolean).join(" – ") : r.end;
+      return <li key={`${r.org}-${r.role}-${i}`} className={styles.timelineItem}>
+        <div className={styles.timelineMeta}>
+          <span className={styles.timelineDot} aria-hidden="true" />
+          {period && <span className={styles.period}>{period}</span>}
+          {current && <span className={styles.currentTag}>Current role</span>}
+        </div>
+        <article className={styles.roleCard}>
+          <h3>{r.role || r.org}</h3>
+          {r.role && <p className={styles.organization}>{r.org}</p>}
+          {r.note && <p className={styles.bodyText}>{r.note}</p>}
+          {r.details.length > 0 && <details className={styles.roleDetails}>
+            <summary>Responsibilities & impact</summary>
+            <ul>{r.details.map((b, n) => <li key={n}>{b}</li>)}</ul>
+          </details>}
+        </article>
+      </li>;
+    })}
+  </ol>;
 }
 
 function Chips({ items }: { items: string[] }) {
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {items.map((x, i) => <li key={i} className="rounded-full bg-card px-3 py-1.5 text-sm">{x}</li>)}
-    </ul>
-  );
+  return <ul className={styles.chips}>{items.filter(Boolean).map((item, i) => <li key={`${item}-${i}`}>{item}</li>)}</ul>;
 }
 
 export default async function AboutPage() {
-  const [cfg, site, page, roles, profile, cvConfig] = await Promise.all([
-    getSettings(), getSiteContent(), getPage("about"), getRoles(), getProfile(), getCvConfig().catch(() => null),
+  const [cfg, page, roles, profile, cvConfig] = await Promise.all([
+    getSettings(), getPage("about"), getRoles(), getProfile(), getCvConfig().catch(() => null),
   ]);
   if (page?.visible === false) notFound();
+  const name = cfg.heroName.trim() || "Abdullah Naveed";
+  const intro = [cfg.aboutLead, cfg.aboutRest].map(v => v.trim()).filter(Boolean).join(" ") || FALLBACK_INTRO;
+  const paragraphs = cfg.storyText.split(/\n+/).map(p => p.trim()).filter(Boolean);
+  const photos = [...new Set([photoSrc(cfg.storyImage), photoSrc(cfg.heroImage)].filter((v): v is string => Boolean(v)))];
+  const hasStory = paragraphs.length > 0 || Boolean(photoSrc(cfg.storyImage));
+  const stats = [1, 2, 3, 4].map(i => ({ value: cfg[`stat${i}Value` as SettingsKey].trim(), label: cfg[`stat${i}Label` as SettingsKey].trim() })).filter(s => s.value && s.label);
+  const links = [
+    { id: "story", label: "My story", show: hasStory },
+    { id: "statement", label: "Professional statement", show: !!profile.statement },
+    { id: "current", label: "Current roles", show: roles.current.length > 0 },
+    { id: "past", label: "Past experience", show: roles.past.length > 0 },
+    { id: "expertise", label: "Expertise", show: profile.expertise.length > 0 },
+    { id: "education", label: "Education", show: profile.education.length > 0 },
+    { id: "certifications", label: "Credentials", show: profile.certifications.length > 0 },
+    { id: "achievements", label: "Achievements", show: profile.achievements.length > 0 },
+    { id: "skills", label: "Technical skills", show: profile.skills.length > 0 },
+    { id: "cv", label: "Curriculum vitae", show: !!cvConfig?.publicEnabled },
+  ].filter(x => x.show);
 
-  const intro = [site.aboutLead, site.aboutRest].filter(Boolean).join(" ") || FALLBACK_INTRO;
-  const storyParagraphs = (site.storyText ?? "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
-  const storyImage = photoSrc(site.storyImage);
-  console.log("storyImage raw:", String(site.storyImage ?? "").slice(0, 60));
-  console.log("storyImage src:", String(storyImage ?? "").slice(0, 60));
-  console.log("storyText length:", (site.storyText ?? "").length);
+  return <div className={styles.page}>
+    <JsonLd data={siteGraphFromSettings(cfg)} />
+    <JsonLd data={breadcrumb([["Home", "/"], ["About", "/about"]])} />
 
-  return (
-    <>
-      <JsonLd data={siteGraphFromSettings(cfg)} />
-      <JsonLd data={breadcrumb([["Home", "/"], ["About", "/about"]])} />
-
-      <PageHero
-        title="About Abdullah Naveed"
-        answer={intro}
-        cta={{ label: "Book Free Call", href: "/contact", id: "about-hero" }}
-        editId="about"
-      />
-
-      <StatsRow />
-
-      {storyParagraphs.length > 0 && (
-        <EditableSection id="story" label="About page: My story">
-          <PageSection id="story" title="My story">
-            <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-start">
-              {storyImage && <img src={storyImage} alt="Abdullah Naveed" className="w-full rounded-panel object-cover" />}
-              <div className={`max-w-2xl space-y-4 text-lg ${storyImage ? "" : "md:col-span-2"}`}>
-                {storyParagraphs.map((p, i) => <p key={i}>{p}</p>)}
-              </div>
+    <EditableSection id="about" label="About page: heading">
+      <section className={`${container} ${styles.hero}`} aria-labelledby="about-title">
+        <div className={styles.heroGrid}>
+          <div className={styles.heroMain}>
+            <p className={styles.eyebrow}>About me</p>
+            <h1 id="about-title">About <span>{name}</span></h1>
+            {profile.title && <p className={styles.heroTitle}>{profile.title}</p>}
+            <p className={styles.intro}>{intro}</p>
+            <div className={styles.actions}>
+              <Button href="/contact" data-cta="about-hero">Book Free Call <ArrowUpRight size={16} aria-hidden="true" /></Button>
+              {hasStory && <a href="#story" className={styles.textLink}>Read my story <ArrowDown size={16} aria-hidden="true" /></a>}
             </div>
-          </PageSection>
-        </EditableSection>
-      )}
-
-      {profile.statement && (
-        <PageSection id="statement" title="Professional statement">
-          <p className="max-w-3xl text-lg leading-relaxed text-muted">{profile.statement}</p>
-        </PageSection>
-      )}
-
-      {roles.current.length > 0 && (
-        <PageSection id="current" title="What I do now">
-          <ul className="grid gap-4 md:grid-cols-2">{roles.current.map((r, i) => <RoleCard key={i} r={r} />)}</ul>
-        </PageSection>
-      )}
-
-      {roles.past.length > 0 && (
-        <PageSection id="past" title="Past experience">
-          <ul className="grid gap-4 md:grid-cols-2">{roles.past.map((r, i) => <RoleCard key={i} r={r} />)}</ul>
-        </PageSection>
-      )}
-
-      {profile.expertise.length > 0 && (
-        <PageSection id="expertise" title="Areas of expertise">
-          <Chips items={profile.expertise.map((x) => x.title)} />
-        </PageSection>
-      )}
-
-      {profile.education.length > 0 && (
-        <PageSection id="education" title="Education">
-          <ul className="grid gap-4 md:grid-cols-2">
-            {profile.education.map((e, i) => (
-              <Card key={i} title={e.degree || e.institution} sub={e.institution} meta={e.years} text={e.note} />
-            ))}
-          </ul>
-        </PageSection>
-      )}
-
-      {profile.certifications.length > 0 && (
-        <PageSection id="certifications" title="Certifications & Credentials">
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {profile.certifications.map((c, i) => (
-              <CertificationCard key={i} item={c} />
-            ))}
-          </ul>
-        </PageSection>
-      )}
-
-      {profile.achievements.length > 0 && (
-        <PageSection id="achievements" title="Achievements">
-          <ul className="grid gap-4 md:grid-cols-2">
-            {profile.achievements.map((a, i) => <Card key={i} title={a.title} meta={a.year} text={a.text} />)}
-          </ul>
-        </PageSection>
-      )}
-
-      {profile.skills.length > 0 && (
-        <PageSection id="skills" title="Technical skills">
-          <div className="space-y-6">
-            {profile.skills.map((g, i) => (
-              <div key={i}>
-                <p className="mb-2 font-semibold">{g.title}</p>
-                <Chips items={g.items} />
-              </div>
-            ))}
           </div>
-        </PageSection>
-      )}
+          {links.length > 0 && <nav aria-label="On this page" className={styles.chapterNav}>
+            <p className={styles.eyebrow}>Explore my profile</p>
+            <ol>{links.map((link, i) => <li key={link.id}><a href={`#${link.id}`}><span className={styles.chapterNumber}>{String(i + 1).padStart(2, "0")}</span><span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" /></a></li>)}</ol>
+          </nav>}
+        </div>
+        {stats.length > 0 && <dl className={styles.stats} data-count={stats.length}>{stats.map((s, i) => <div key={`${s.label}-${i}`}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
+      </section>
+    </EditableSection>
 
-      {cvConfig?.publicEnabled && <PageSection id="cv" title="Curriculum vitae">
-        <p className="mb-4 max-w-xl text-muted">View my full CV or download the latest PDF.</p>
-        <Button href="/cv" data-cta="about-cv">View and download CV</Button>
-      </PageSection>}
+    {hasStory && <EditableSection id="story" label="About page: My story">
+      <Section id="story" title="My story" label="The person behind the work">
+        <div className={`${styles.storyGrid} ${photos.length === 0 ? styles.storyNoImage : ""}`}>
+          {photos.length > 0 && <StoryPortrait sources={photos} name={name} />}
+          <div className={styles.storyText}>
+            {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        </div>
+      </Section>
+    </EditableSection>}
 
-      <CtaBand
-        title={site.workTitle || "Want to work together?"}
-        text={site.workIntro || "Tell me what you're working on and I'll suggest a next step."}
-        cta={{ label: "Book Free Call", href: "/contact", id: "about-band" }}
-      />
-    </>
-  );
+    {profile.statement && <Section id="statement" title="Professional statement">
+      <div className={styles.statement}><span aria-hidden="true">“</span><p>{profile.statement}</p></div>
+    </Section>}
+
+    {roles.current.length > 0 && <Section id="current" title="What I do now" label="Professional journey"><Timeline roles={roles.current} current /></Section>}
+    {roles.past.length > 0 && <Section id="past" title="Past experience" label="Professional journey"><Timeline roles={roles.past} current={false} /></Section>}
+
+    {profile.expertise.length > 0 && <Section id="expertise" title="Areas of expertise">
+      <ul className={styles.expertise}>{profile.expertise.map((x, i) => <li key={i}><span aria-hidden="true" className={styles.smallDot}/><div><h3>{x.title}</h3>{x.text && <p>{x.text}</p>}</div></li>)}</ul>
+    </Section>}
+
+    {profile.education.length > 0 && <Section id="education" title="Education">
+      <ul className={styles.recordGrid}>{profile.education.map((e, i) => <li className={styles.record} key={i}>
+        <span className={styles.recordIcon}><GraduationCap size={20} aria-hidden="true" /></span>
+        <div><h3>{e.degree || e.institution}</h3>{e.degree && <p className={styles.organization}>{e.institution}</p>}{e.years && <p className={styles.recordDate}>{e.years}</p>}{e.note && <p className={styles.bodyText}>{e.note}</p>}</div>
+      </li>)}</ul>
+    </Section>}
+
+    {profile.certifications.length > 0 && <Section id="certifications" title="Certifications & Credentials" label="Continuous learning">
+      <ul className={styles.credentials}>{profile.certifications.map((c, i) => <CertificationCard key={i} item={c} />)}</ul>
+    </Section>}
+
+    {profile.achievements.length > 0 && <Section id="achievements" title="Achievements & Recognition">
+      <ul className={styles.recordGrid}>{profile.achievements.map((a, i) => <li className={styles.record} key={i}>
+        <span className={styles.recordIcon}><Trophy size={20} aria-hidden="true" /></span>
+        <div>{a.year && <p className={styles.recordDate}>{a.year}</p>}<h3>{a.title}</h3>{a.text && <p className={styles.bodyText}>{a.text}</p>}</div>
+      </li>)}</ul>
+    </Section>}
+
+    {profile.skills.length > 0 && <Section id="skills" title="Technical skills">
+      <div className={styles.skillsGrid}>{profile.skills.map((g, i) => <article className={styles.skillGroup} key={i}><h3>{g.title}</h3><Chips items={g.items} /></article>)}</div>
+    </Section>}
+
+    {cvConfig?.publicEnabled && <Section id="cv" title="Curriculum vitae">
+      <div className={styles.cvBand}><span className={styles.recordIcon}><BriefcaseBusiness size={24} aria-hidden="true" /></span><div><h3>My professional profile</h3><p>View my full CV or download the latest PDF.</p></div><Button href="/cv" data-cta="about-cv">View and download CV <ArrowDownToLine size={16} aria-hidden="true" /></Button></div>
+    </Section>}
+
+    <CtaBand title={cfg.workTitle || "Want to work together?"} text={cfg.workIntro || "Tell me what you're working on and I'll suggest a next step."} cta={{ label: "Book Free Call", href: "/contact", id: "about-band" }} />
+  </div>;
 }
