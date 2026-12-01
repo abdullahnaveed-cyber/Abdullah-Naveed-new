@@ -28,7 +28,7 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
 function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unknown; locked: boolean }) {
   const fid = `${id}-${f.name}`;
   if (f.type === "image") {
-    return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} keepAlpha={f.name === "issuerLogo"} />;
+    return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} maxSide={f.name === "iconUrl" ? 256 : undefined} keepAlpha={f.name === "issuerLogo" || f.name === "iconUrl"} />;
   }
   if (f.type === "select") {
     const current = value === undefined || value === "" ? f.options?.[0] ?? "" : String(value);

@@ -10,6 +10,7 @@ import { work as staticWork, type WorkItem } from "@/data/work";
 import { faqs as staticFaqs, type Faq } from "@/data/faqs";
 import { services as staticServices, type Service } from "@/data/services";
 import { problems as staticHomeProblems } from "@/data/home";
+import type { ProblemItems } from "./problems";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -74,13 +75,22 @@ export async function getServices(page: "consulting" | "workWithMe"): Promise<Se
   return all.filter((s) => s[page]);
 }
 
-export type ProblemCard = { title: string; text: string; icon: string };
-export async function getProblems(): Promise<{ business: ProblemCard[]; students: ProblemCard[] }> {
+export type ProblemCard = { title: string; text: string; icon: string; iconUrl?: string };
+export async function getProblems(): Promise<ProblemItems> {
   const all = await read<ProblemCard & { business: boolean; students: boolean }>("problems", (d) => ({
-    title: str(d.title), text: str(d.text), icon: str(d.icon) || "target", business: d.forBusiness === true, students: d.forStudents === true,
+    title: str(d.title),
+    text: str(d.text),
+    icon: str(d.icon) || "target",
+    iconUrl: str(d.iconUrl) || undefined,
+    business: d.forBusiness === true,
+    students: d.forStudents === true,
   }));
-  if (!all) return staticHomeProblems;
-  return { business: all.filter((p) => p.business), students: all.filter((p) => p.students) };
+  if (!all) return { ...staticHomeProblems, source: "fallback" };
+  return {
+    business: all.filter((p) => p.business),
+    students: all.filter((p) => p.students),
+    source: "firestore",
+  };
 }
 
 export async function getAllFaqs(): Promise<Faq[]> {
