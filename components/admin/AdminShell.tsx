@@ -22,6 +22,7 @@ const groups = [
   { title: "Content", items: [
     { label: "Blog posts", href: "/admin/content/posts", icon: FileText },
     { label: "Courses", href: "/admin/content/courses", icon: GraduationCap },
+    { label: "Professional affiliations", href: "/admin/content/affiliations", icon: Briefcase },
     { label: "Selected work", href: "/admin/content/work", icon: Briefcase },
     { label: "Problem cards", href: "/admin/content/problems", icon: Lightbulb },
     { label: "Testimonials", href: "/admin/content/testimonials", icon: Quote },

@@ -7,6 +7,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { collections } from "@/lib/admin-collections";
 import { publicHttps } from "@/lib/activities";
 import { slugify } from "@/lib/slug";
+import { safeLink } from "@/lib/home-content";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 // Images are stored inside the Firestore document (1 MiB limit), so keep them small.
@@ -47,6 +48,8 @@ export async function saveItem(formData: FormData): Promise<Result> {
       const date = new Date(`${v}T00:00:00Z`);
       if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== v) return { error: `${f.label} must be a real calendar date.` };
     }
+    if ((key === "affiliations" || key === "testimonials") && v && (f.name === "href" || f.name === "videoUrl") && !publicHttps(v)) return { error: `${f.label} must be a valid HTTPS URL.` };
+    if (key === "work" && f.name === "href" && v && !safeLink(v)) return { error: "Project website must be a safe link." };
     data[f.name] = v;
   }
 

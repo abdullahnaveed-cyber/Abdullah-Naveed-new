@@ -1,16 +1,18 @@
 // Order and visibility of home page sections. Saved in settings/site as homeOrder and homeHidden.
 import { adminDb, firebaseConfigured } from "./firebase-admin";
+import { mergeSectionOrder } from "./home-content";
 
 export const HOME_SECTIONS = [
   { key: "hero", label: "Hero (photo, name, roles)" },
   { key: "path", label: "Three paths (grow, learn, hire)" },
   { key: "about", label: "About" },
-  { key: "proof", label: "Proof strip (companies)" },
+  { key: "proof", label: "Professional affiliations (logos)" },
   { key: "problems", label: "Problems I solve" },
   { key: "method", label: "Method (3 steps)" },
   { key: "work", label: "Courses and selected work" },
   { key: "activities", label: "Events & Activities" },
   { key: "testimonials", label: "Testimonials" },
+  { key: "insights", label: "Latest Insights & Articles" },
   { key: "guide", label: "Free guide call to action" },
   { key: "faq", label: "FAQ" },
 ] as const;
@@ -33,7 +35,7 @@ export async function getHomeLayout(): Promise<HomeLayoutItem[]> {
     }
   }
   const known: string[] = HOME_SECTIONS.map((s) => s.key);
-  const keys = [...order.filter((k) => known.includes(k)), ...known.filter((k) => !order.includes(k))];
+  const keys = mergeSectionOrder(known, order);
   return keys.map((k) => {
     const s = HOME_SECTIONS.find((x) => x.key === k)!;
     return { key: s.key, label: s.label, visible: !hidden.includes(k) };

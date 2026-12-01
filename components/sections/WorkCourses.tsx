@@ -1,10 +1,11 @@
-"use client";
 import type { WorkItem } from "@/data/work";
 import type { CourseCardData } from "@/components/training/CourseCard";
 import { CourseCards } from "@/components/sections/CourseCards";
 import type { Service } from "@/data/services";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/button";
+import { WorkCards } from "./WorkCards";
+import { homeWork } from "@/lib/home-content";
 
 const cardHover =
   "transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0";
@@ -22,25 +23,17 @@ export function WorkCourses({
   services?: Service[];
   labels: WorkCoursesLabels;
 }) {
+  const projects = homeWork(work);
   return (
     <>
       {/* Section 1: For businesses (work, or services if no work yet) */}
       <section id="work" aria-labelledby="work-heading" className="mx-auto max-w-7xl px-5 pb-0 pt-16 md:px-8 md:pb-0 md:pt-22">
-        <h2 id="work-heading" className="text-3xl font-semibold tracking-tight md:text-4xl">{labels.work}</h2>
+        <h2 id="work-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">{projects.length && labels.work === "Work for businesses" ? "Selected Work & Case Studies" : labels.work}</h2>
         <div className="mt-8">
-          {work.length > 0 ? (
+          {projects.length > 0 ? (
             <>
-              <ul className="grid gap-4 md:grid-cols-3">
-                {work.map((w) => (
-                  <li key={w.title} className={`rounded-panel bg-card p-6 ${cardHover}`}>
-                    {w.image && <img src={w.image} alt={w.title} className="mb-4 aspect-[4/3] w-full rounded-card object-cover" />}
-                    <p className="text-sm text-muted">{w.client}</p>
-                    <h3 className="mt-1 text-lg font-semibold tracking-tight">{w.title}</h3>
-                    <p className="mt-2 text-sm text-muted">{w.summary}</p>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8"><Button href="/work-with-me" data-cta="home-work-all">View all work</Button></div>
+              <WorkCards items={projects} />
+              <div className="mt-8"><Button href="/work-with-me" data-cta="home-work-all">View All Projects</Button></div>
             </>
           ) : services.length > 0 ? (
             <>
@@ -65,7 +58,7 @@ export function WorkCourses({
 
       {/* Section 2: For students (courses) */}
       <section id="courses" aria-labelledby="courses-heading" className="mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-8 md:pb-22 md:pt-12">
-        <h2 id="courses-heading" className="text-3xl font-semibold tracking-tight md:text-4xl">{labels.courses}</h2>
+        <h2 id="courses-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">{labels.courses}</h2>
         <div className="mt-8">
           {courses.length > 0 ? (
             <>

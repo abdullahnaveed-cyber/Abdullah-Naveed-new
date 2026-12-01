@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import matter from "gray-matter";
 import { slugify } from "./slug";
+import { safeCardImage } from "./home-content";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 
 export type PostMeta = { slug: string; title: string; description: string; date: string; category: string; readingMinutes: number };
@@ -103,3 +104,19 @@ const source: BlogSource = {
 };
 export const getPosts = () => source.getPosts();
 export const getPost = (slug: string) => source.getPost(slug);
+
+// Homepage never displays drafts or the bundled sample articles as real recent work.
+export type Insight = PostMeta & { image?: string };
+export async function getLatestPublishedPosts(): Promise<Insight[]> {
+  if (!firebaseConfigured) return [];
+  try {
+    const snap = await adminDb().collection("posts").where("published", "==", true).get();
+    return snap.docs.filter(doc => /^[a-z0-9-]+$/.test(doc.id) && typeof doc.data().title === "string" && doc.data().title.trim())
+      .sort((a, b) => String(b.data().date ?? "").localeCompare(String(a.data().date ?? "")) || a.id.localeCompare(b.id))
+      .slice(0, 3).map(doc => {
+        const d = doc.data();
+        const { content, headings, format, ...meta } = toPost(doc.id, d);
+        return { ...meta, image: safeCardImage(d.image) };
+      });
+  } catch (err) { console.error("Homepage articles read failed", err); return []; }
+}

@@ -14,11 +14,12 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
   activities: { text: "Published activities appear on /activities. Featured published activities also appear on the homepage.", href: (v) => v.published ? `/activities/${String(v.slug)}` : null },
   certifications: { text: "Shown on About and CV unless hidden.", href: (v) => v.hidden ? null : "/about#certifications" },
   activityPhotos: { text: "Only visible on the associated published activity page.", href: () => null },
-  posts: { text: "Shown on the blog only after you tick Published. Drafts stay hidden.", href: (v) => (v.published ? `/blog/${String(v.slug ?? "")}` : null) },
+  posts: { text: "Published articles appear on the blog and the latest three on the homepage. Drafts stay hidden.", href: (v) => (v.published ? `/blog/${String(v.slug ?? "")}` : null) },
   batches: { text: "Listed under Batch information on the Training page.", href: () => "/training" },
   courses: { text: "Listed on the Training page.", href: () => "/training" },
-  work: { text: "Shown as cards on the Home page and the Work With Me page.", href: () => "/work-with-me" },
-  testimonials: { text: "Shown in the testimonials slider on the Home page.", href: () => "/" },
+  affiliations: { text: "Shown under Professional Affiliations on the homepage. Add a record with the same organization name to replace its built-in entry, upload a logo, or hide it. Additional names are appended.", href: () => "/#affiliations" },
+  work: { text: "Projects appear on Work With Me with a case study page. The homepage previews the first three projects not excluded from it.", href: () => "/work-with-me" },
+  testimonials: { text: "Shown in the matching client/student tab on the homepage unless hidden.", href: () => "/" },
   seoFaqs: { text: "Appears only on the public FAQ page, not in homepage or training FAQs.", href: () => "/faq" },
   faqs: { text: "Each question appears only on the pages you tick under Visibility.", href: () => "/" },
   services: { text: "Shown on the Consulting and Work With Me pages, based on the ticks under Visibility.", href: () => "/consulting" },
@@ -28,7 +29,7 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
 function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unknown; locked: boolean }) {
   const fid = `${id}-${f.name}`;
   if (f.type === "image") {
-    return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} maxSide={f.name === "iconUrl" ? 256 : undefined} keepAlpha={f.name === "issuerLogo" || f.name === "iconUrl"} />;
+    return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} maxSide={f.name === "iconUrl" ? 256 : undefined} keepAlpha={f.name === "issuerLogo" || f.name === "iconUrl" || f.name === "logo"} />;
   }
   if (f.type === "select") {
     const current = value === undefined || value === "" ? f.options?.[0] ?? "" : String(value);
@@ -76,7 +77,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   const mainFields = cfg.fields.filter((f) => f.type !== "checkbox");
   const sideFields = cfg.fields.filter((f) => f.type === "checkbox");
   const info = where[collectionKey];
-  const liveHref = info ? info.href(values) : null;
+  const liveHref = collectionKey === "work" && id ? `/work-with-me/${id}` : info ? info.href(values) : null;
   return (
     <>
       <PageHeader

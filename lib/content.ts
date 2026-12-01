@@ -9,7 +9,8 @@ import { batches as staticBatches, type Batch } from "@/data/batches";
 import { work as staticWork, type WorkItem } from "@/data/work";
 import { faqs as staticFaqs, type Faq } from "@/data/faqs";
 import { services as staticServices, type Service } from "@/data/services";
-import { problems as staticHomeProblems } from "@/data/home";
+import { problems as staticHomeProblems, currentOrgs, pastOrgs } from "@/data/home";
+import { safeCardImage, safeLink, mergeAffiliations, type Affiliation } from "./home-content";
 import type { ProblemItems } from "./problems";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -53,8 +54,24 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 export async function getBatches(): Promise<Batch[]> {
   return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? staticBatches;
 }
+function mapWork(d: DocumentData, id: string): WorkItem {
+  return { id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: safeCardImage(d.image),
+    category: str(d.category), challenge: str(d.challenge), strategy: str(d.strategy), execution: str(d.execution), results: str(d.results), hideOnHome: d.hideOnHome === true };
+}
 export async function getWork(): Promise<WorkItem[]> {
-  return (await read<WorkItem>("work", (d) => ({ title: str(d.title), client: str(d.client), summary: str(d.summary), href: str(d.href) || undefined, image: str(d.image) || undefined }))) ?? staticWork;
+  return ((await read<WorkItem>("work", mapWork)) ?? staticWork).filter(w => w.title.trim());
+}
+export async function getWorkItem(id: string): Promise<WorkItem | undefined> {
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return undefined;
+  if (!firebaseConfigured) return staticWork.find(w => w.id === id);
+  const doc = await adminDb().collection("work").doc(id).get();
+  const data = doc.data();
+  return data && str(data.title).trim() ? mapWork(data, id) : undefined;
+}
+export async function getAffiliations(): Promise<Affiliation[]> {
+  const saved = await read<Affiliation>("affiliations", d => ({ name: str(d.name).trim(), status: d.status === "past" ? "past" : "current", logo: safeCardImage(d.logo), href: safeLink(d.href), hidden: d.hidden === true }));
+  const defaults: Affiliation[] = [...currentOrgs.map(name => ({ name, status: "current" as const })), ...pastOrgs.map(name => ({ name, status: "past" as const }))];
+  return mergeAffiliations(defaults, saved ?? []);
 }
 
 export async function getFaqs(page: "home" | "consulting" | "training"): Promise<Faq[]> {
@@ -100,9 +117,10 @@ export async function getAllFaqs(): Promise<Faq[]> {
   return all ?? staticFaqs;
 }
 export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]; student: Testimonial[] }> {
-  const all = (await read<Testimonial>("testimonials", (d) => ({
+  const all = ((await read<Testimonial & { hidden?: boolean }>("testimonials", (d) => ({
     quote: str(d.quote), name: str(d.name), role: str(d.role), audience: d.audience === "student" ? "student" : "client",
-  }))) ?? [];
+    image: safeCardImage(d.image), videoUrl: safeLink(d.videoUrl), order: typeof d.order === "number" ? d.order : 0, hidden: d.hidden === true,
+  }))) ?? []).filter(t => !t.hidden && t.name.trim() && t.quote.trim());
   return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };
 }
 

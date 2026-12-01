@@ -17,6 +17,7 @@ import { faqLd, siteGraphFromSettings } from "@/lib/jsonld";
 import { getAudienceTestimonials, getCourses, getFaqs, getProblems, getServices, getWork } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 import { getHomeLayout, type SectionKey } from "@/lib/home-layout";
+import { InsightsPreview } from "@/components/sections/InsightsPreview";
 import { ActivitiesPreview } from "@/components/activities/ActivitiesPreview";
 import { buildProblemItems } from "@/lib/problems";
 
@@ -58,6 +59,7 @@ export default async function Home() {
   ...testimonials.client.map((t, i) => ({ ...t, id: `client-${i}`, kind: "client" as const })),
   ...testimonials.student.map((t, i) => ({ ...t, id: `student-${i}`, kind: "student" as const })),
 ]} />,
+    insights: <InsightsPreview />,
     guide: <GuideCta />,
     faq: (
       <Faq

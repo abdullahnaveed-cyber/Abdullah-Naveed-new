@@ -32,9 +32,11 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
 
       {collection === "faqs" && <FaqBulkUpload />}
       {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
+      {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Built-in organizations: ASWA Digital, Graphon Technology, TNS Trainings, SMIT, NexSkill. Add the exact organization name to upload its logo, change its association or hide it. Existing names without a saved record remain visible.</p>}
+      {collection === "activities" && <p className="mb-4 text-sm text-[#616161]">Tick both Published and Show on homepage on an activity to display it in the latest three homepage activities.</p>}
       <Card>
         {items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-[#616161]">{collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
+          <p className="p-8 text-center text-sm text-[#616161]">{collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
         ) : (
           <ul className="divide-y divide-[#ebebeb]">
             {items.map(({ id, data }) => (
@@ -47,6 +49,8 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {(collection === "posts" || collection === "activities") && <Badge tone={data.published ? "success" : "neutral"}>{data.published ? "Published" : "Draft"}</Badge>}
+                    {collection === "activities" && data.featured === true && data.published === true && <Badge tone="success">Homepage</Badge>}
+                    {(collection === "affiliations" || collection === "testimonials") && <Badge tone={data.hidden ? "neutral" : "success"}>{data.hidden ? "Hidden" : "Visible"}</Badge>}
                     {collection === "certifications" && <Badge tone={data.hidden ? "neutral" : "success"}>{data.hidden ? "Hidden" : "Visible"}</Badge>}
                     {data.source === "ai-agent" && <Badge tone="info">AI draft</Badge>}
                   </div>

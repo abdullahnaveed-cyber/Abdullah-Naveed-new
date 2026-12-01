@@ -1,3 +1,7 @@
-export type WorkItem = { title: string; client: string; summary: string; href?: string; image?: string };
+export type WorkItem = {
+  id?: string; title: string; client: string; summary: string; href?: string; image?: string;
+  category?: string; challenge?: string; strategy?: string; execution?: string; results?: string;
+  hideOnHome?: boolean;
+};
 // Add real projects here. Empty = a marked empty state is shown.
 export const work: WorkItem[] = [];
