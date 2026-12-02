@@ -9,8 +9,9 @@ export async function askClaude(opts: { model: string; system: string; messages:
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: opts.model, max_tokens: opts.maxTokens, system: opts.system, messages: opts.messages }),
     cache: "no-store",
+    signal: AbortSignal.timeout(45_000),
   });
-  if (!res.ok) throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error(`Claude API ${res.status}`);
   const data = (await res.json()) as { content: { type: string; text?: string }[] };
   return data.content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
 }

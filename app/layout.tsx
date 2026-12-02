@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { Instrument_Sans, Inter, Poppins, DM_Sans, Pixelify_Sans } from "next/font/google";
 import { buildMetadata } from "@/lib/seo";
+import { getIntegrationOptions } from "@/lib/integrations";
+import { enabled, trackingIds } from "@/lib/integration-config";
 import { getSettings } from "@/lib/settings";
 import { FONT_OPTIONS, themeCss } from "@/lib/theme";
 import { spacingCss } from "@/lib/spacing";
@@ -27,20 +29,21 @@ const pixel = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "700"], displa
 
 // Search Console and Meta domain verification codes come from the admin settings.
 export async function generateMetadata(): Promise<Metadata> {
-  const cfg = await getSettings();
+  const [cfg, integrations] = await Promise.all([getSettings(), getIntegrationOptions()]);
   const base = buildMetadata();
   return {
     ...base,
     ...(cfg.faviconImage ? { icons: { icon: cfg.faviconImage.startsWith("data:") ? "/site-icon" : cfg.faviconImage } } : {}),
     verification: {
-      google: cfg.googleVerification || undefined,
-      other: cfg.metaVerification ? { "facebook-domain-verification": [cfg.metaVerification] } : undefined,
+      google: enabled(integrations,"google") ? cfg.googleVerification || undefined : undefined,
+      other: enabled(integrations,"domain") && cfg.metaVerification ? { "facebook-domain-verification": [cfg.metaVerification] } : undefined,
     },
   };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const cfg = await getSettings();
+  const [cfg, integrations] = await Promise.all([getSettings(), getIntegrationOptions()]);
+  const tracking = trackingIds(cfg, integrations, {ga4:process.env.NEXT_PUBLIC_GA_ID,clarity:process.env.NEXT_PUBLIC_CLARITY_ID});
   const font = FONT_OPTIONS.some((f) => f.value === cfg.fontChoice) ? cfg.fontChoice : "instrument";
   return (
     <html
@@ -61,12 +64,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Nav logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} />
         <main id="main">{children}</main>
         <HideOnAdmin><Footer /></HideOnAdmin>
-        <HideOnAdmin><CookieNotice trackingOn={!!(cfg.gtmId || cfg.ga4Id || cfg.metaPixelId || process.env.NEXT_PUBLIC_GA_ID)} /></HideOnAdmin>
-        <HideOnAdmin><ChatWidget /></HideOnAdmin>
+        <HideOnAdmin><CookieNotice trackingOn={Object.values(tracking).some(Boolean)} /></HideOnAdmin>
+        {enabled(integrations,"chat") && process.env.ANTHROPIC_API_KEY && <HideOnAdmin><ChatWidget name={integrations.chatName} welcome={integrations.chatWelcome} /></HideOnAdmin>}
         <HideOnAdmin><EditPanel /></HideOnAdmin>
         {cfg.whatsapp && <HideOnAdmin><WhatsAppFloat href={cfg.whatsapp} /></HideOnAdmin>}
         <HideOnAdmin>
-          <ConsentTracking gtmId={cfg.gtmId} ga4Id={cfg.ga4Id || process.env.NEXT_PUBLIC_GA_ID || ""} metaPixelId={cfg.metaPixelId} />
+          <ConsentTracking {...tracking} />
         </HideOnAdmin>
         </SiteCopyProvider>
       </body>

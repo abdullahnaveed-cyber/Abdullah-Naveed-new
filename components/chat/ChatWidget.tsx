@@ -3,12 +3,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bot, Send, X } from "@/components/icons/FilledIcons";
 
 type Msg = { role: "user" | "assistant"; content: string };
-const greeting: Msg = {
+const defaultGreeting: Msg = {
   role: "assistant",
   content: "Hi! I'm the website assistant. Ask me about consulting, courses or hiring. I'm an AI, so for pricing or a personal reply, use the contact page.",
 };
 
-export function ChatWidget() {
+export function ChatWidget({name,welcome}:{name?:string;welcome?:string} = {}) {
+  const greeting = useRef<Msg>({role:"assistant",content:welcome||defaultGreeting.content}).current;
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([greeting]);
   const [input, setInput] = useState("");
@@ -69,7 +70,7 @@ export function ChatWidget() {
         >
           <header className="flex items-center justify-between border-b border-line bg-navy px-4 py-3 text-white">
             <div>
-              <p className="text-sm font-semibold">Website assistant</p>
+              <p className="text-sm font-semibold">{name || "Website assistant"}</p>
               <p className="text-xs text-white/70">AI assistant · answers may be imperfect</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded-full p-1 hover:bg-white/10">

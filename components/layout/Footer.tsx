@@ -1,3 +1,4 @@
+import { CookiePreferencesButton } from "./CookieNotice";
 import { NavigationLabel, SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -130,7 +131,7 @@ export async function Footer() {
         className="flex items-center justify-center px-5 pb-24 pt-4 text-xs opacity-80 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
-        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a></p>
+        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>
       </div>
 
       <div

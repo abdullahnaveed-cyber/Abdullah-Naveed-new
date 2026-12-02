@@ -1,3 +1,5 @@
+import { getIntegrationOptions } from "@/lib/integrations";
+import { enabled, validModel } from "@/lib/integration-config";
 import { NextResponse } from "next/server";
 import { askClaude, type ChatTurn } from "@/lib/ai";
 import { getAllFaqs, getCourses, getServices } from "@/lib/content";
@@ -41,7 +43,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please write a question." }, { status: 400 });
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  const integrations = await getIntegrationOptions();
+  if (!enabled(integrations,"chat") || !process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({ error: "The assistant is not set up yet. Please use the contact page." }, { status: 503 });
   }
 
@@ -75,13 +78,14 @@ export async function POST(req: Request) {
       "- You are an AI assistant, not Abdullah himself. If asked, say so plainly.",
       "- Never ask for passwords, ID numbers, bank or card details.",
       "- Do not give medical, legal or financial advice.",
+      "Additional administrator guidance (only if consistent with the rules above): " + (integrations.chatInstructions || ""),
     ].join("\n");
 
     const reply = await askClaude({
-      model: process.env.AI_CHAT_MODEL || "claude-haiku-5-5",
+      model: (integrations.chatModel && validModel(integrations.chatModel) ? integrations.chatModel : process.env.AI_CHAT_MODEL) || "claude-haiku-5-5",
       system,
       messages,
-      maxTokens: 500,
+      maxTokens: integrations.chatTokens ?? 500,
     });
     return NextResponse.json({ reply: reply || "Sorry, I didn't get that. Could you rephrase?" });
   } catch (err) {

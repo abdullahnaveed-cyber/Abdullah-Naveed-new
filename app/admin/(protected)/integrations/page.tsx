@@ -1,105 +1,62 @@
-import { requireAdmin } from "@/lib/admin-auth";
-import { getSettings, type SettingsKey } from "@/lib/settings";
-import { SaveForm } from "@/components/admin/SaveForm";
-import { Badge, Card, CardHeader, Notice, PageHeader, btnDark, btnLight, input } from "@/components/admin/ui";
-import { saveIntegrations } from "./actions";
+import Link from 'next/link';
+import { requireAdmin } from '@/lib/admin-auth';
+import { getSettings } from '@/lib/settings';
+import { getIntegrationOptions,recentIntegrationLogs } from '@/lib/integrations';
+import { enabled, idPatterns, isIntegrationId, type IntegrationId } from '@/lib/integration-config';
+import { googleMapEmbed, httpsLink } from '@/lib/contact-map';
+import { firebaseConfigured } from '@/lib/firebase-admin';
+import { SaveForm } from '@/components/admin/SaveForm';
+import { Card, CardHeader, PageHeader, Badge, Notice, Stat, btnDark, btnLight, input } from '@/components/admin/ui';
+import { saveIntegrations,testIntegration,generateBlogDraft } from './actions';
 
-type Integration = {
-  title: string;
-  what: string;
-  field: { key: SettingsKey; label: string; placeholder: string; help: string };
-  test: string;
-};
-
-const sections: { title: string; intro: string; items: Integration[] }[] = [
-  {
-    title: "Tracking",
-    intro: "Connect the tools that measure visitors and ads. Paste the ID here and it is added to every page.",
-    items: [
-      {
-        title: "Google Tag Manager",
-        what: "Runs all your tracking tags from one place. Recommended: add Google Analytics and Google Ads inside it instead of adding each one separately.",
-        field: { key: "gtmId", label: "Container ID", placeholder: "GTM-XXXXXXX", help: "Tag Manager → your container. The ID is shown at the top." },
-        test: "In Tag Manager, click Preview, then open the site.",
-      },
-      {
-        title: "Google Analytics 4",
-        what: "Visitor and page reports. Only fill this if you don't use Tag Manager.",
-        field: { key: "ga4Id", label: "Measurement ID", placeholder: "G-XXXXXXXXXX", help: "Analytics → Admin → Data streams → your website stream." },
-        test: "In Analytics, open Realtime. You should appear as a visitor.",
-      },
-      {
-        title: "Meta Pixel",
-        what: "Tracks visits and conversions for Facebook and Instagram ads.",
-        field: { key: "metaPixelId", label: "Pixel ID", placeholder: "123456789012345", help: "Meta Events Manager → Data sources → your pixel." },
-        test: "Install the Meta Pixel Helper Chrome extension and open the site.",
-      },
-    ],
-  },
-  {
-    title: "Verification",
-    intro: "Prove to Google and Meta that you own this website.",
-    items: [
-      {
-        title: "Google Search Console",
-        what: "Lets Google index the site and show you search data.",
-        field: { key: "googleVerification", label: "Verification code", placeholder: "abc123XYZ…", help: "Search Console → Settings → Ownership verification → HTML tag. Copy only the value inside content=\"…\"." },
-        test: "In Search Console, click Verify. It can take a few minutes.",
-      },
-      {
-        title: "Meta domain verification",
-        what: "Connects this domain to Meta Business Manager.",
-        field: { key: "metaVerification", label: "Verification code", placeholder: "abc123XYZ…", help: "Meta Business Settings → Brand safety → Domains → Add → meta tag." },
-        test: "In Meta Business Settings, click Verify.",
-      },
-    ],
-  },
+const apps: {id:IntegrationId;name:string;category:string;description:string;mark:string;color:string;docs:string}[] = [
+{id:'gtm',name:'Google Tag Manager',category:'Analytics',description:'Manage tags and conversions from one container.',mark:'GTM',color:'#1769d1',docs:'https://tagmanager.google.com/'},
+{id:'ga4',name:'Google Analytics 4',category:'Analytics',description:'Measure traffic and conversions.',mark:'GA',color:'#b85c00',docs:'https://analytics.google.com/'},
+{id:'meta',name:'Meta Pixel',category:'Analytics',description:'Track advertising and lead events.',mark:'M',color:'#0866ff',docs:'https://www.facebook.com/events_manager2/'},
+{id:'clarity',name:'Microsoft Clarity',category:'Analytics',description:'Heatmaps and session recordings.',mark:'Cl',color:'#6554c0',docs:'https://clarity.microsoft.com/'},
+{id:'google',name:'Google Search Console',category:'SEO',description:'Verify ownership and monitor search performance.',mark:'G',color:'#1769d1',docs:'https://search.google.com/search-console/'},
+{id:'domain',name:'Meta domain verification',category:'SEO',description:'Verify your domain in Meta Business.',mark:'M',color:'#0866ff',docs:'https://business.facebook.com/'},
+{id:'chat',name:'Claude AI Assistant',category:'AI',description:'Manage the website chatbot and model.',mark:'AI',color:'#a55c39',docs:'https://console.anthropic.com/'},
+{id:'blog',name:'AI Blog Automation',category:'AI',description:'Generate unpublished articles for review.',mark:'B',color:'#6554c0',docs:'https://vercel.com/dashboard'},
+{id:'email',name:'Resend Email',category:'Communication',description:'Email notifications for incoming leads.',mark:'R',color:'#303030',docs:'https://resend.com/'},
+{id:'whatsapp',name:'WhatsApp Cloud API',category:'Communication',description:'Approved template alerts for course enquiries.',mark:'W',color:'#087b48',docs:'https://developers.facebook.com/'},
+{id:'calendar',name:'Booking Calendar',category:'Business',description:'Embed your consultation booking page.',mark:'Cal',color:'#1769d1',docs:'https://calendly.com/'},
+{id:'maps',name:'Google Maps',category:'Business',description:'Office location and directions.',mark:'Map',color:'#087b48',docs:'https://maps.google.com/'},
+{id:'firebase',name:'Firebase',category:'Infrastructure',description:'Firestore and admin authentication.',mark:'F',color:'#b85c00',docs:'https://console.firebase.google.com/'},
+{id:'vercel',name:'Vercel',category:'Infrastructure',description:'Hosting and cron scheduling.',mark:'▲',color:'#303030',docs:'https://vercel.com/dashboard'},
 ];
-
-export default async function IntegrationsPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
-  await requireAdmin();
-  const cfg = await getSettings();
-  const { error, saved } = await searchParams;
-  return (
-    <>
-      <PageHeader
-        title="Integrations"
-        actions={<>
-          <a href="/" target="_blank" rel="noopener noreferrer" className={btnLight}>View site</a>
-          <button form="integrations-form" type="submit" className={btnDark}>Save</button>
-        </>}
-      />
-      {saved && <Notice kind="success">Saved. Changes appear on the site within a minute.</Notice>}
-
-      <SaveForm id="integrations-form" action={saveIntegrations}>
-        {sections.map((s) => (
-          <section key={s.title} className="space-y-4">
-            <div>
-              <h2 className="text-lg font-semibold text-[#1a1d21]">{s.title}</h2>
-              <p className="text-sm text-[#616161]">{s.intro}</p>
-            </div>
-            {s.items.map((it) => {
-              const connected = !!cfg[it.field.key];
-              const id = `i-${it.field.key}`;
-              return (
-                <Card key={it.field.key}>
-                  <CardHeader title={it.title} action={<Badge tone={connected ? "success" : "neutral"}>{connected ? "Connected" : "Not connected"}</Badge>} />
-                  <div className="space-y-4 p-5">
-                    <p className="text-sm text-[#616161]">{it.what}</p>
-                    <div>
-                      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{it.field.label}</label>
-                      <input id={id} name={it.field.key} defaultValue={cfg[it.field.key]} placeholder={it.field.placeholder} maxLength={120} className={input} />
-                      <p className="mt-1.5 text-xs text-[#616161]">{it.field.help}</p>
-                    </div>
-                    <p className="rounded-lg bg-[#f6f6f7] px-3 py-2 text-xs text-[#303030]"><span className="font-medium">How to test:</span> {it.test}</p>
-                  </div>
-                </Card>
-              );
-            })}
-          </section>
-        ))}
-        <div className="flex justify-end pb-6"><button type="submit" className={btnDark}>Save integrations</button></div>
-      </SaveForm>
-    </>
-  );
+const envGroups={chat:['ANTHROPIC_API_KEY'],blog:['ANTHROPIC_API_KEY','CRON_SECRET'],email:['RESEND_API_KEY','CONTACT_TO_EMAIL','CONTACT_FROM_EMAIL'],whatsapp:['WHATSAPP_ACCESS_TOKEN','WHATSAPP_PHONE_NUMBER_ID','WHATSAPP_ALERT_TO','WHATSAPP_ALERT_TEMPLATE','WHATSAPP_GRAPH_API_VERSION'],firebase:['FIREBASE_PROJECT_ID','FIREBASE_CLIENT_EMAIL','ADMIN_EMAILS'],vercel:['CRON_SECRET']} as const;
+const categories=['All','Analytics','SEO','AI','Communication','Business','Infrastructure'];
+function field(name:string,label:string,value:string,placeholder='',maxLength=120){return <label className="block space-y-1.5 text-sm font-medium">{label}<input name={name} className={input} defaultValue={value} placeholder={placeholder} maxLength={maxLength}/></label>}
+function area(name:string,label:string,value:string,maxLength:number){return <label className="block space-y-1.5 text-sm font-medium">{label}<textarea name={name} className={input} defaultValue={value} rows={4} maxLength={maxLength}/></label>}
+export default async function IntegrationsPage({searchParams}:{searchParams:Promise<{app?:string;category?:string;q?:string;saved?:string;test?:string;run?:string}>}){
+ await requireAdmin();const [cfg,opts,logs,params]=await Promise.all([getSettings(),getIntegrationOptions(),recentIntegrationLogs(),searchParams]);
+ const ids={gtm:cfg.gtmId,ga4:cfg.ga4Id||process.env.NEXT_PUBLIC_GA_ID||'',meta:cfg.metaPixelId,clarity:opts.clarityId??process.env.NEXT_PUBLIC_CLARITY_ID??'',google:cfg.googleVerification,domain:cfg.metaVerification};
+ const calendar=opts.calendarUrl??process.env.NEXT_PUBLIC_CAL_URL??'';
+ const map=cfg.contactMapEmbed||process.env.NEXT_PUBLIC_MAP_EMBED_URL||'';
+ function configured(id:IntegrationId){if(id in ids)return idPatterns[id as keyof typeof ids].test(ids[id as keyof typeof ids]);if(id==='calendar')return !!httpsLink(calendar);if(id==='maps')return !!googleMapEmbed(map);if(id==='firebase')return firebaseConfigured&&!!process.env.ADMIN_EMAILS;if(id==='vercel')return !!process.env.VERCEL;const keys=envGroups[id as keyof typeof envGroups];return !!keys?.every(k=>!!process.env[k]);}
+ function status(id:IntegrationId){if(!enabled(opts,id))return <Badge>Disabled</Badge>;if(id==='ga4'&&enabled(opts,'gtm')&&configured('gtm')&&configured('ga4'))return <Badge tone="warning">Managed via GTM / check tags</Badge>;if(!configured(id))return <Badge>Setup required</Badge>;const last=logs.find(l=>l.integration===id&&(l.action==='save'||l.action==='test'));if(last?.action==='test'){const passed=/^(Firestore read succeeded|AI API accepted|Email accepted|WhatsApp accepted)/.test(last.result);return <Badge tone={passed?'success':'critical'}>{passed?'Last test passed':'Last test failed'}</Badge>;}return <Badge tone="info">Configured · unverified</Badge>;}
+ const selected=isIntegrationId(params.app??'')?apps.find(a=>a.id===params.app):undefined;
+ const cat=categories.includes(params.category??'')?params.category!:'All', q=(params.q??'').slice(0,100).toLowerCase();
+ if(selected){const id=selected.id;const canTest=['chat','blog','email','whatsapp','firebase'].includes(id);const keys=envGroups[id as keyof typeof envGroups]??[];return <>
+ <PageHeader title={selected.name} crumb={{label:'Integrations',href:'/admin/integrations'}} badges={status(id)} actions={<a className={btnLight} href={selected.docs} target="_blank" rel="noreferrer">Provider dashboard ↗</a>}/>
+ <p className="mb-5 text-sm text-[#616161]">{selected.description}</p>
+ {params.saved&&<Notice kind="success">Configuration saved.</Notice>}{params.test&&<Notice kind={params.test==='ok'?'success':'error'}>{params.test==='ok'?'Provider test succeeded. See the result below; message delivery is not confirmed.':'Test failed. See activity log.'}</Notice>}{params.run&&<Notice kind="success">Draft run completed. See activity log for created or skipped status.</Notice>}
+ <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+ <div className="space-y-5">
+ {!['firebase','vercel'].includes(id)&&<Card><CardHeader title="Configuration"/><div className="p-5"><SaveForm id={'integration-'+id} action={saveIntegrations}><input type="hidden" name="integration" value={id}/>
+ <label className="flex items-center justify-between gap-4 rounded-lg bg-[#f6f6f7] p-3 text-sm font-medium">Enable integration<input name="enabled" type="checkbox" defaultChecked={enabled(opts,id)} className="h-5 w-5 accent-[#303030]"/></label>
+ {id in ids&&field('identifier',id==='gtm'?'Container ID':id==='ga4'?'Measurement ID':id==='meta'?'Pixel ID':id==='clarity'?'Project ID':'HTML verification content',ids[id as keyof typeof ids],id==='ga4'?'G-XXXXXXXXXX':id==='gtm'?'GTM-XXXXXXX':'')}
+ {id==='ga4'&&<p className="text-xs text-[#616161]">Direct GA4 is suppressed while GTM is active. Configure GA4 inside GTM or disable GTM. Do not install the same pixel in both locations.</p>}
+ {id==='gtm'&&<p className="text-xs text-[#616161]">Container loads only when both analytics and marketing consent are granted. Configure consent requirements inside GTM too.</p>}
+ {id==='calendar'&&field('calendarUrl','Booking URL',calendar,'https://calendly.com/...',2000)}
+ {id==='maps'&&<>{field('contactMapAddress','Public office address',cfg.contactMapAddress,'',500)}{area('contactMapEmbed','Google Maps embed HTML or URL',map,6000)}</>}
+ {(id==='chat'||id==='blog')&&field('model','Model ID (blank uses existing server default)',id==='chat'?opts.chatModel??'':opts.blogModel??'',id==='chat'?process.env.AI_CHAT_MODEL||'Existing default':process.env.AI_BLOG_MODEL||'Existing default')}
+ {id==='chat'&&<>{field('chatName','Assistant name',opts.chatName??'Website assistant','',60)}{area('chatWelcome','Welcome message',opts.chatWelcome??'',500)}{area('chatInstructions','Additional guidance (server only)',opts.chatInstructions??'',2000)}<label className="block text-sm font-medium">Maximum response tokens<select name="chatTokens" defaultValue={opts.chatTokens??500} className={input}>{[300,500,800,1000].map(n=><option key={n}>{n}</option>)}</select></label></>}
+ {id==='blog'&&<>{area('blogTopics','Topics (one per line)',opts.blogTopics??'',3000)}{area('blogTone','Writing tone',opts.blogTone??'',300)}<label className="block text-sm font-medium">Scheduled frequency<select name="blogDays" defaultValue={opts.blogDays??1} className={input}>{[1,2,3,7].map(n=><option key={n} value={n}>Every {n} day(s)</option>)}</select></label><p className="text-xs text-[#616161]">Uses existing daily Vercel cron; the agent skips days until due. All generated posts remain drafts.</p></>}
+ <button className={btnDark} type="submit">Save configuration</button></SaveForm></div></Card>}
+ {canTest&&<Card><CardHeader title="Connection diagnostics"/><div className="p-5 space-y-3"><p className="text-sm text-[#616161]">{id==='email'?'Sends a real test email to the configured recipient.':id==='whatsapp'?'Sends a real approved template to the configured recipient.':id==='chat'||id==='blog'?'Makes a small AI request (may incur usage charges).':'Checks a Firestore read using the server credentials.'}</p><SaveForm id={'test-'+id} action={testIntegration}><input type="hidden" name="integration" value={id}/><button className={btnLight} type="submit">{id==='email'?'Send test email':id==='whatsapp'?'Send test WhatsApp':'Test connection'}</button></SaveForm></div></Card>}
+ {id==='blog'&&<Card><CardHeader title="Manual draft"/><div className="p-5"><SaveForm id="blog-run" action={generateBlogDraft}><p className="text-sm text-[#616161]">Runs the same safeguards as the scheduled agent. May use paid AI tokens.</p><button className={btnDark} type="submit">Generate draft now</button></SaveForm></div></Card>}
+ </div><aside className="space-y-5"><Card><CardHeader title="Setup checklist"/><div className="space-y-3 p-4 text-sm">{keys.map(k=><div key={k} className="flex flex-wrap items-center justify-between gap-1"><code className="break-all text-xs">{k}</code><Badge tone={process.env[k]?'success':'neutral'}>{process.env[k]?'Present':'Missing'}</Badge></div>)}{id==='firebase'&&<p>Private key: {process.env.FIREBASE_PRIVATE_KEY||process.env.FIREBASE_PRIVATE_KEY_BASE64?'Present':'Missing'}</p>}<p className="text-xs text-[#616161]">{keys.length?'Secrets are managed in Vercel environment variables. Values are never displayed.':'Verify installation or ownership in the provider dashboard. A saved ID does not prove data is received.'}</p></div></Card><Card><CardHeader title="Recent activity"/><div className="p-4 space-y-3">{logs.filter(l=>l.integration===id).slice(0,8).map(l=><div key={l.id} className="border-b pb-2 text-xs"><p className="font-medium">{l.action} · {l.result}</p><p className="text-[#616161]">{new Date(l.at).toLocaleString('en-GB',{timeZone:'Asia/Karachi'})} PKT</p></div>)}{!logs.some(l=>l.integration===id)&&<p className="text-sm text-[#616161]">No activity yet.</p>}</div></Card></aside></div></>}
+ return <><PageHeader title="Integrations" actions={<a className={btnLight} href="/" target="_blank" rel="noreferrer">View website ↗</a>}/><p className="mb-5 text-sm text-[#616161]">Connect your analytics, communication and automation tools. Configuration is not the same as a verified connection.</p><div className="grid grid-cols-2 gap-3 sm:grid-cols-3"><Stat label="Available" value={apps.length}/><Stat label="Configured & enabled" value={apps.filter(a=>configured(a.id)&&enabled(opts,a.id)).length}/><Stat label="Needs setup" value={apps.filter(a=>!configured(a.id)&&enabled(opts,a.id)).length}/></div><Card className="mt-5 p-4"><form className="flex gap-2" method="get"><input name="q" defaultValue={params.q??''} placeholder="Search integrations" aria-label="Search integrations" className={input}/><input type="hidden" name="category" value={cat}/><button className={btnLight}>Search</button></form><nav className="mt-4 flex flex-wrap gap-2" aria-label="Integration categories">{categories.map(c=><Link key={c} href={'/admin/integrations?'+new URLSearchParams({category:c,q:params.q??''})} className={c===cat?btnDark:btnLight}>{c}</Link>)}</nav></Card><div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{apps.filter(a=>(cat==='All'||a.category===cat)&&(a.name+' '+a.description).toLowerCase().includes(q)).map(a=><Card key={a.id} className="flex flex-col gap-3 p-4"><div className="flex items-center gap-3"><span style={{background:a.color}} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xs font-bold text-white">{a.mark}</span><div><h2 className="text-sm font-semibold">{a.name}</h2><p className="text-xs text-[#616161]">{a.category}</p></div></div><p className="flex-1 text-sm text-[#616161]">{a.description}</p><div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">{status(a.id)}<Link href={'/admin/integrations?app='+a.id} className={btnLight}>Manage</Link></div></Card>)}</div><Card className="mt-5"><CardHeader title="Recent integration activity"/><div className="p-4 space-y-3">{logs.slice(0,10).map(l=><div key={l.id} className="flex flex-wrap justify-between gap-2 border-b pb-2 text-sm"><span>{l.integration} · {l.action} — {l.result}</span><span className="text-xs text-[#616161]">{new Date(l.at).toLocaleString('en-GB',{timeZone:'Asia/Karachi'})} PKT</span></div>)}{!logs.length&&<p className="text-sm text-[#616161]">No activity recorded yet.</p>}</div></Card></>;
 }

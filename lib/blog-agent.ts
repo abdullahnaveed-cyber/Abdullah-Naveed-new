@@ -2,6 +2,8 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 import { askClaude } from "./ai";
+import { getIntegrationOptions } from "./integrations";
+import { enabled, validModel } from "./integration-config";
 import { getSettings } from "./settings";
 import { slugify } from "./slug";
 import { site } from "@/data/site";
@@ -38,10 +40,24 @@ function parseDraft(raw: string): Draft {
   };
 }
 
-export async function runBlogAgent(): Promise<{ status: "created" | "skipped"; slug?: string; reason?: string }> {
+export async function runBlogAgent(manual = false): Promise<{ status: "created" | "skipped"; slug?: string; reason?: string }> {
   if (!firebaseConfigured) return { status: "skipped", reason: "Firebase is not configured." };
+  const options = await getIntegrationOptions();
+  if (!enabled(options,"blog")) return {status:"skipped",reason:"Blog automation disabled."};
   const db = adminDb();
   const date = todayKarachi();
+  const state = db.collection("settings").doc("blogAgentState");
+  const lease = crypto.randomUUID();
+  const claim = await db.runTransaction(async tx => {
+    const prev=(await tx.get(state)).data() ?? {};
+    if (Number(prev.leaseUntil)>Date.now()) return false;
+    if (prev.lastDate===date) return false;
+    if (!manual && Number(prev.lastSuccessAt)>Date.now()-(options.blogDays??1)*86_400_000+3_600_000) return false;
+    tx.set(state,{lease,leaseUntil:Date.now()+6*60_000},{merge:true});return true;
+  });
+  if (!claim) return {status:"skipped",reason:"Already running, completed today, or not due yet."};
+  let created=false;
+  try {
 
   // One draft per day, even if the cron runs twice.
   const today = await db.collection("posts").where("date", "==", date).limit(1).get();
@@ -49,12 +65,15 @@ export async function runBlogAgent(): Promise<{ status: "created" | "skipped"; s
 
   const recent = await db.collection("posts").limit(40).get();
   const recentTitles = recent.docs.map((d) => String(d.data().title ?? "")).filter(Boolean);
-  const topic = TOPICS[dayOfYear() % TOPICS.length];
+  const customTopics = (options.blogTopics ?? "").split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
+  const topics = customTopics.length ? customTopics : TOPICS;
+  const topic = topics[dayOfYear() % topics.length];
   const cfg = await getSettings();
 
   const system = [
     `You write blog posts for ${site.name}, ${site.positioning}, based in Karachi, Pakistan.`,
     "Voice: clear, practical, friendly. Short paragraphs. Plain English.",
+    "Additional tone preference, if compatible with rules: " + (options.blogTone || ""),
     "Rules:",
     "- Teach something useful. Do not invent case studies, client names, numbers, statistics, quotes or testimonials.",
     "- Do not claim results or make guarantees. Do not give legal, medical or financial advice.",
@@ -72,7 +91,7 @@ export async function runBlogAgent(): Promise<{ status: "created" | "skipped"; s
   ].filter(Boolean).join("\n");
 
   const raw = await askClaude({
-    model: process.env.AI_BLOG_MODEL || "claude-sonnet-5-5",
+    model: (options.blogModel && validModel(options.blogModel) ? options.blogModel : process.env.AI_BLOG_MODEL) || "claude-sonnet-5-5",
     system,
     messages: [{ role: "user", content: user }],
     maxTokens: 3000,
@@ -84,7 +103,7 @@ export async function runBlogAgent(): Promise<{ status: "created" | "skipped"; s
   let slug = base;
   for (let n = 2; (await db.collection("posts").doc(slug).get()).exists; n++) slug = `${base}-${n}`;
 
-  await db.collection("posts").doc(slug).set({
+  await db.collection("posts").doc(slug).create({
     slug,
     title: draft.title,
     description: draft.description,
@@ -95,5 +114,9 @@ export async function runBlogAgent(): Promise<{ status: "created" | "skipped"; s
     source: "ai-agent",
     createdAt: FieldValue.serverTimestamp(),
   });
+  created=true;
   return { status: "created", slug };
+  } finally {
+    await db.runTransaction(async tx => {const current=(await tx.get(state)).data();if(current?.lease===lease)tx.set(state,{leaseUntil:0,...(created?{lastDate:date,lastSuccessAt:Date.now()}: {})},{merge:true});}).catch(()=>console.error("Blog run state update failed"));
+  }
 }

@@ -1,3 +1,5 @@
+import { getIntegrationOptions } from "@/lib/integrations";
+import { enabled } from "@/lib/integration-config";
 import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,12 +23,12 @@ export const metadata = buildMetadata({
 export const revalidate = 60;
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
-  const [params, cfg, page] = await Promise.all([searchParams, getSettings(), getPage("contact")]);
+  const [params, cfg, page, integrations] = await Promise.all([searchParams, getSettings(), getPage("contact"),getIntegrationOptions()]);
   if (page?.visible === false) notFound();
   const defaultTopic = contactTopic(params.topic);
-  const cal = httpsLink(process.env.NEXT_PUBLIC_CAL_URL);
-  const embed = googleMapEmbed(cfg.contactMapEmbed) ?? googleMapEmbed(process.env.NEXT_PUBLIC_MAP_EMBED_URL);
-  const address = cfg.contactMapAddress.trim();
+  const cal = enabled(integrations,"calendar") ? httpsLink(integrations.calendarUrl ?? process.env.NEXT_PUBLIC_CAL_URL) : undefined;
+  const embed = enabled(integrations,"maps") ? (googleMapEmbed(cfg.contactMapEmbed) ?? googleMapEmbed(process.env.NEXT_PUBLIC_MAP_EMBED_URL)) : undefined;
+  const address = enabled(integrations,"maps") ? cfg.contactMapAddress.trim() : "";
   const directions = mapDirections(address);
   const whatsapp = httpsLink(cfg.whatsapp);
   const email = cfg.email.trim();

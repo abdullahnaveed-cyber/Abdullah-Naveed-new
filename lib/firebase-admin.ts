@@ -3,18 +3,6 @@ import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 
-const k = process.env.FIREBASE_PRIVATE_KEY || "";
-console.log("KEY CHECK", {
-  length: k.length,
-  startsOk: k.replace(/\\n/g, "\n").startsWith("-----BEGIN PRIVATE KEY-----"),
-  endsOk: k.replace(/\\n/g, "\n").trim().endsWith("-----END PRIVATE KEY-----"),
-  email: process.env.FIREBASE_CLIENT_EMAIL,
-});
-
-
-
-
-
 export const firebaseConfigured = Boolean(
   process.env.FIREBASE_PROJECT_ID &&
     process.env.FIREBASE_CLIENT_EMAIL &&

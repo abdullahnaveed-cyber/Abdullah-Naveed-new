@@ -1,20 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Tracking } from "./Tracking";
-
-const KEY = "analytics-consent";
-
-// Loads Tag Manager, GA4 and the Meta Pixel only after the visitor accepts the cookie notice.
-export function ConsentTracking({ gtmId, ga4Id, metaPixelId }: { gtmId: string; ga4Id: string; metaPixelId: string }) {
-  const [granted, setGranted] = useState(false);
-  useEffect(() => {
-    const check = () => {
-      try { setGranted(localStorage.getItem(KEY) === "granted"); } catch { setGranted(false); }
-    };
-    check();
-    window.addEventListener("consent-change", check);
-    return () => window.removeEventListener("consent-change", check);
-  }, []);
-  if (!granted) return null;
-  return <Tracking gtmId={gtmId} ga4Id={ga4Id} metaPixelId={metaPixelId} />;
+import { useEffect,useState } from 'react';
+import { readPreferences,type Preferences } from '@/lib/tracking-consent';
+import { Tracking } from './Tracking';
+import { TrackingEvents } from './TrackingEvents';
+export function ConsentTracking({gtmId,ga4Id,metaPixelId,clarityId=''}:{gtmId:string;ga4Id:string;metaPixelId:string;clarityId?:string}){
+ const [consent,setConsent]=useState<Preferences|null>(null);
+ useEffect(()=>{const check=()=>setConsent(readPreferences());check();window.addEventListener('consent-change',check);return()=>window.removeEventListener('consent-change',check);},[]);
+ const gtm=consent?.analytics&&consent.marketing?gtmId:'';
+ const ga=consent?.analytics?ga4Id:'',meta=consent?.marketing?metaPixelId:'',clarity=consent?.analytics?clarityId:'';
+ return <><Tracking gtmId={gtm} ga4Id={ga} metaPixelId={meta} clarityId={clarity} marketingConsent={!!consent?.marketing}/><TrackingEvents gtm={!!gtm} ga4={!!ga} meta={!!meta}/></>;
 }

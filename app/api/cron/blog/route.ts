@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { integrationLog } from "@/lib/integrations";
 import { runBlogAgent } from "@/lib/blog-agent";
 
 export const runtime = "nodejs";
@@ -12,9 +13,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    return NextResponse.json(await runBlogAgent());
+    const result=await runBlogAgent();
+    await integrationLog("blog","scheduled run",result.status+(result.reason?": "+result.reason:""));
+    return NextResponse.json(result);
   } catch (err) {
-    console.error("blog agent failed", err);
+    console.error("blog agent failed");
+    await integrationLog("blog","scheduled run","Failed");
     return NextResponse.json({ error: "Blog agent failed. Check the Vercel logs." }, { status: 500 });
   }
 }

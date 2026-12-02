@@ -1,45 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
-import Script from "next/script";
-import { Button } from "@/components/ui/button";
-
-const KEY = "analytics-consent"; // "granted" | "denied"
-const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID;
-
-export function CookieNotice({ trackingOn = false }: { trackingOn?: boolean }) {
-  const [choice, setChoice] = useState<"granted" | "denied" | null | undefined>(undefined);
-
-  useEffect(() => {
-    try {
-      setChoice((localStorage.getItem(KEY) as "granted" | "denied" | null) ?? null);
-    } catch {
-      setChoice(null);
-    }
-  }, []);
-
-  const save = (v: "granted" | "denied") => {
-    try { localStorage.setItem(KEY, v); } catch {}
-    window.dispatchEvent(new Event("consent-change"));
-    setChoice(v);
-  };
-
-  return (
-    <>
-      {/* Clarity loads only after the visitor accepts. GA, Tag Manager and Pixel load in ConsentTracking. */}
-      {choice === "granted" && CLARITY && (
-        <Script id="clarity" strategy="afterInteractive">{`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY}");`}</Script>
-      )}
-      {choice === null && (CLARITY || trackingOn) && (
-        <div role="dialog" aria-label="Cookie notice" className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-xl rounded-card bg-white p-5 shadow-xl">
-          <p className="text-sm text-muted">
-            I use analytics cookies to see which pages help visitors. They only load if you accept.
-          </p>
-          <div className="mt-4 flex gap-2">
-            <Button onClick={() => save("granted")} data-cta="cookie-accept">Accept</Button>
-            <Button variant="ghost" onClick={() => save("denied")} data-cta="cookie-decline" className="border border-line">Decline</Button>
-          </div>
-        </div>
-      )}
-    </>
-  );
+import { useEffect,useState } from 'react';
+import { CONSENT_KEY,readPreferences,type Preferences } from '@/lib/tracking-consent';
+export function CookieNotice({trackingOn=false}:{trackingOn?:boolean}){
+ const [open,setOpen]=useState(false),[preferences,setPreferences]=useState<Preferences>({analytics:false,marketing:false});
+ useEffect(()=>{const p=readPreferences();setPreferences(p??{analytics:false,marketing:false});setOpen(trackingOn&&!p);const show=()=>{setPreferences(readPreferences()??{analytics:false,marketing:false});setOpen(true);};window.addEventListener('open-cookie-preferences',show);return()=>window.removeEventListener('open-cookie-preferences',show);},[trackingOn]);
+ function save(p:Preferences){const old=readPreferences();try{localStorage.setItem(CONSENT_KEY,JSON.stringify(p));}catch{setOpen(false);return;}setPreferences(p);setOpen(false);if(old && (old.analytics!==p.analytics||old.marketing!==p.marketing)){
+ const w=window as unknown as {clarity?:(...a:unknown[])=>void;gtag?:(...a:unknown[])=>void;fbq?:(...a:unknown[])=>void};
+ w.clarity?.("consentv2",{analytics_Storage:p.analytics?"granted":"denied",ad_Storage:p.marketing?"granted":"denied"});
+ w.gtag?.("consent","update",{analytics_storage:p.analytics?"granted":"denied",ad_storage:p.marketing?"granted":"denied",ad_user_data:p.marketing?"granted":"denied",ad_personalization:p.marketing?"granted":"denied"});
+ if(!p.marketing)w.fbq?.("consent","revoke");// Reload so already-loaded third-party scripts cannot continue running on this document.
+ window.location.reload();return;}window.dispatchEvent(new Event('consent-change'));}
+ if(!open)return null;
+ return <section aria-label="Cookie preferences" className="fixed inset-x-4 bottom-4 z-[65] mx-auto max-w-lg rounded-card bg-white p-5 shadow-xl ring-1 ring-line max-h-[85dvh] overflow-auto"><h2 className="text-lg font-semibold">Cookie preferences</h2><p className="mt-2 text-sm text-muted">Choose whether to allow optional analytics and advertising technologies. Essential site features remain available.</p><div className="mt-4 space-y-3"><div className="flex justify-between gap-3 border-b border-line pb-3 text-sm"><div><strong>Essential</strong><p className="text-muted">Required site functionality</p></div><span>Always on</span></div>{(['analytics','marketing'] as const).map(k=><label key={k} className="flex items-center justify-between gap-3 border-b border-line pb-3 text-sm"><span><strong className="capitalize">{k}</strong><span className="block text-muted">{k==='analytics'?'Traffic measurement and session analytics':'Advertising and conversion measurement'}</span></span><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--brand)]" checked={preferences[k]} onChange={e=>setPreferences(p=>({...p,[k]:e.target.checked}))}/></label>)}</div><div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={()=>save({analytics:true,marketing:true})} className="rounded-full bg-brand px-4 py-2 text-sm font-medium text-ink">Accept all</button><button type="button" onClick={()=>save({analytics:false,marketing:false})} className="rounded-full border border-line px-4 py-2 text-sm">Reject optional</button><button type="button" onClick={()=>save(preferences)} className="rounded-full border border-line px-4 py-2 text-sm">Save preferences</button></div></section>;
 }
+export function CookiePreferencesButton(){return <button type="button" className="ml-2 underline underline-offset-2 hover:opacity-100" onClick={()=>window.dispatchEvent(new Event('open-cookie-preferences'))}>Cookie preferences</button>}

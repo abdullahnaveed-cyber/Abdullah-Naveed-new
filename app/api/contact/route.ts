@@ -1,3 +1,5 @@
+import { getIntegrationOptions } from "@/lib/integrations";
+import { enabled } from "@/lib/integration-config";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { FieldValue, type DocumentReference } from "firebase-admin/firestore";
@@ -82,10 +84,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: firebaseConfigured ? "Couldn't save your enquiry. Please try again." : "Course enquiries are not available yet. Please try again later." }, { status: firebaseConfigured ? 502 : 503 });
   }
 
-  const whatsappAlert = course ? sendWhatsAppLeadAlert({ name: d.name, phone: d.phone, courseTitle: course.title }) : null;
+  const integrations=await getIntegrationOptions();
+  const whatsappAlert = course && enabled(integrations,"whatsapp") ? sendWhatsAppLeadAlert({ name: d.name, phone: d.phone, courseTitle: course.title }) : null;
   let emailed = false;
   const key = process.env.RESEND_API_KEY, to = process.env.CONTACT_TO_EMAIL, from = process.env.CONTACT_FROM_EMAIL;
-  if (key && to && from) {
+  if (enabled(integrations,"email") && key && to && from) {
     const clean = (v: string) => v.replace(/[\r\n]+/g, " ");
     try {
       const res = await fetch("https://api.resend.com/emails", {
@@ -105,6 +108,7 @@ export async function POST(req: Request) {
     }
   }
 
+  if (leadRef) { try { await leadRef.update({emailAlertStatus: !enabled(integrations,"email") ? "disabled" : emailed ? "accepted" : key && to && from ? "failed" : "not_configured", ...(course && !enabled(integrations,"whatsapp") ? {whatsappAlertStatus:"disabled"} : {})}); } catch { console.error("Notification status save failed"); } }
   if (whatsappAlert && leadRef) {
     const whatsappAlertStatus = await whatsappAlert;
     try {
@@ -115,7 +119,7 @@ export async function POST(req: Request) {
   }
 
   if (!saved && !emailed) {
-    const configured = firebaseConfigured || (key && to && from);
+    const configured = firebaseConfigured || (enabled(integrations,"email") && key && to && from);
     return NextResponse.json(
       { error: configured ? "Couldn't send your message. Please try again." : "Messages can't be sent yet. Please try again later." },
       { status: configured ? 502 : 503 },

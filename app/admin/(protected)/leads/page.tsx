@@ -5,7 +5,7 @@ import { Badge, Card, CardHeader, PageHeader, btnDanger, type Tone } from "@/com
 import { deleteLead, setLeadStatus } from "./actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
-type Lead = { id: string; name: string; email: string; phone: string; courseTitle: string; courseSlug: string; whatsappAlertStatus: string; topic: string; source: string; message: string; status: string; createdAt: Date | null };
+type Lead = { id: string; name: string; email: string; phone: string; courseTitle: string; courseSlug: string; whatsappAlertStatus: string; emailAlertStatus: string; topic: string; source: string; message: string; status: string; createdAt: Date | null };
 const statuses = ["new", "contacted", "closed"] as const;
 const filters = ["all", ...statuses] as const;
 const tone: Record<string, Tone> = { new: "highlight", contacted: "info", closed: "neutral" };
@@ -18,7 +18,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const leads: Lead[] = snap.docs.map((doc) => {
     const d = doc.data();
     return {
-      id: doc.id, name: d.name ?? "", email: d.email ?? "", phone: d.phone ?? "", courseTitle: d.courseTitle ?? "", courseSlug: d.courseSlug ?? "", whatsappAlertStatus: d.whatsappAlertStatus ?? "", topic: d.topic ?? "", source: d.source ?? "",
+      id: doc.id, name: d.name ?? "", email: d.email ?? "", phone: d.phone ?? "", courseTitle: d.courseTitle ?? "", courseSlug: d.courseSlug ?? "", whatsappAlertStatus: d.whatsappAlertStatus ?? "", emailAlertStatus:d.emailAlertStatus??"", topic: d.topic ?? "", source: d.source ?? "",
       message: d.message ?? "", status: d.status ?? "new", createdAt: d.createdAt?.toDate?.() ?? null,
     };
   });
@@ -69,7 +69,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                   {sel.email && <p><a href={"mailto:" + sel.email} className="text-[#005bd3] hover:underline">{sel.email}</a></p>}
                   {sel.phone && <p><span className="font-medium">WhatsApp: </span>{sel.phone}</p>}
                   {sel.courseTitle && <p><span className="font-medium">Course: </span>{sel.courseTitle}</p>}
-                  {sel.source === "course" && <p><span className="font-medium">WhatsApp alert: </span>{sel.whatsappAlertStatus === "accepted" ? "Accepted by Meta" : sel.whatsappAlertStatus === "failed" ? "Failed — check server logs" : sel.whatsappAlertStatus === "not_configured" ? "Not configured" : "Pending or unknown"}</p>}
+                  <p><span className="font-medium">Email alert: </span>{sel.emailAlertStatus === "accepted" ? "Accepted by Resend" : sel.emailAlertStatus === "failed" ? "Failed" : sel.emailAlertStatus === "not_configured" ? "Not configured" : sel.emailAlertStatus === "disabled" ? "Disabled" : "Unknown"}</p>
+                  {sel.source === "course" && <p><span className="font-medium">WhatsApp alert: </span>{sel.whatsappAlertStatus === "accepted" ? "Accepted by Meta" : sel.whatsappAlertStatus === "failed" ? "Failed — check server logs" : sel.whatsappAlertStatus === "not_configured" ? "Not configured" : sel.whatsappAlertStatus === "disabled" ? "Disabled" : "Pending or unknown"}</p>}
                   <p className="text-[#616161]">{[sel.source, sel.topic].filter(Boolean).join(" · ")}</p>
                   <p className="text-[#616161]">{fmt(sel.createdAt)}</p>
                 </div>
