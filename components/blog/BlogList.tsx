@@ -1,49 +1,18 @@
-"use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import type { PostMeta } from "@/lib/blog";
+import { blogArchive, blogHref, type BlogQuery } from "@/lib/blog-view";
+import { BlogCard } from "./BlogCard";
+import s from "@/app/blog/blog.module.css";
 
-const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-export function BlogList({ posts }: { posts: PostMeta[] }) {
-  const [q, setQ] = useState("");
-  const [cat, setCat] = useState("All");
-  const cats = useMemo(() => ["All", ...Array.from(new Set(posts.map((p) => p.category)))], [posts]);
-  const shown = posts.filter(
-    (p) => (cat === "All" || p.category === cat) && `${p.title} ${p.description}`.toLowerCase().includes(q.trim().toLowerCase()),
-  );
-  return (
-    <div className="mx-auto max-w-7xl px-5 pb-20 md:px-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-          {cats.map((c) => (
-            <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)}
-              className={cn("rounded-full px-4 py-2 text-sm font-medium transition-colors", cat === c ? "bg-ink text-white" : "bg-white text-muted hover:text-ink")}>
-              {c}
-            </button>
-          ))}
-        </div>
-        <div>
-          <label htmlFor="blog-search" className="sr-only">Search articles</label>
-          <input id="blog-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles" className="w-full rounded-full border border-line bg-white px-5 py-2.5 text-sm md:w-72" />
-        </div>
-      </div>
-      {shown.length === 0 ? (
-        <p className="mt-10 text-muted">No articles match your search.</p>
-      ) : (
-        <ul className="mt-8 grid gap-4 md:grid-cols-2">
-          {shown.map((p) => (
-            <li key={p.slug}>
-              <Link href={`/blog/${p.slug}`} data-cta="blog-card" className="flex h-full flex-col rounded-panel bg-card p-6 transition duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0">
-                <p className="text-xs text-muted">{p.category} · {fmt(p.date)} · {p.readingMinutes} min read</p>
-                <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight">{p.title}</h2>
-                <p className="mt-2 text-sm text-muted">{p.description}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+export function BlogList({ posts, query = {} }: { posts: PostMeta[]; query?: BlogQuery }) {
+  const a = blogArchive(posts,query);
+  return <section id="articles" className={s.archive} aria-labelledby="articles-heading"><div className={`${s.container} ${s.section}`}>
+    <header className={s.sectionHead}><div><p className={s.eyebrow}>The article archive</p><h2 id="articles-heading">Explore insights</h2></div><p>Find practical ideas for your next project, campaign or learning journey.</p></header>
+    {posts.length>0 && <><div className={s.toolbar}><nav className={s.filters} aria-label="Filter by category">{["",...a.categories].map(c=><Link key={c||"all"} href={`${blogHref(c,a.q)}#articles`} className={s.pill} aria-current={c===a.category?"page":undefined}>{c||"All articles"}</Link>)}</nav>
+      <form method="get" action="/blog#articles" className={s.searchForm}>{a.category&&<input type="hidden" name="category" value={a.category}/>}<label className={s.searchBox}><Search size={18} aria-hidden="true"/><span className={s.srOnly}>Search articles</span><input type="search" name="q" defaultValue={a.q} maxLength={150} placeholder="Search articles…"/></label><button className={s.primary} type="submit">Search</button></form></div>
+      <div className={s.resultLine}><p>{a.total} {a.total===1?"article":"articles"}{a.q?` matching “${a.q}”`:""}</p>{(a.q||a.category)&&<Link href="/blog#articles">Clear filters</Link>}</div></>}
+    {a.shown.length ? <ul className={s.grid}>{a.shown.map(post=><BlogCard key={post.slug} post={post}/>)}</ul> : <div className={s.empty}><Search size={28} aria-hidden="true"/><h3>{posts.length?"No matching articles":"New articles are coming soon"}</h3><p>{posts.length?"Try another search or category.":"Explore the rest of the site or check back for new insights."}</p><Link className={s.secondary} href={posts.length?"/blog#articles":"/"}>{posts.length?"Show all articles":"Back to home"}</Link></div>}
+    {a.totalPages>1&&<nav className={s.pagination} aria-label="Article pages">{a.page>1&&<Link className={s.secondary} href={`${blogHref(a.category,a.q,a.page-1)}#articles`}><ArrowLeft size={16}/> Previous</Link>}<span>Page {a.page} of {a.totalPages}</span>{a.page<a.totalPages&&<Link className={s.secondary} href={`${blogHref(a.category,a.q,a.page+1)}#articles`}>Next <ArrowRight size={16}/></Link>}</nav>}
+  </div></section>;
 }

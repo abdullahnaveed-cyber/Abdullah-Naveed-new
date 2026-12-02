@@ -2,85 +2,55 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { ArrowLeft, ArrowUpRight, UserRound } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { articleLd, breadcrumb, siteGraphFromSettings } from "@/lib/jsonld";
 import { getSettings } from "@/lib/settings";
 import { getPost, getPosts } from "@/lib/blog";
+import { getPage } from "@/lib/pages";
 import { slugify } from "@/lib/slug";
+import { photoSrc } from "@/lib/photo";
 import { site } from "@/data/site";
 import { JsonLd } from "@/components/JsonLd";
-import { CtaBand } from "@/components/layout/PageParts";
 import { PlainMarkdown } from "@/components/blog/PlainMarkdown";
+import { BlogCard, PostMetaLine } from "@/components/blog/BlogCard";
+import { blogHref } from "@/lib/blog-view";
+import s from "../blog.module.css";
 
-export const revalidate = 60;
-
+export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ slug: string }> };
-
-export async function generateStaticParams() {
-  return (await getPosts()).map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: Params) {
-  const post = await getPost((await params).slug);
-  if (!post) return {};
-  return buildMetadata({ title: post.title, description: post.description, path: `/blog/${post.slug}` });
+  const [post,page] = await Promise.all([getPost((await params).slug),getPage("blog")]);
+  if (!post||page?.visible===false) notFound();
+  const meta = buildMetadata({ title:post.title,description:post.description,path:`/blog/${post.slug}` });
+  return { ...meta, openGraph: { ...meta.openGraph, type:"article" as const, ...(Number.isFinite(Date.parse(post.date))?{publishedTime:new Date(post.date).toISOString()}: {}) } };
 }
-
-const text = (n: ReactNode): string => (typeof n === "string" ? n : Array.isArray(n) ? n.map(text).join("") : "");
+const text = (n: ReactNode): string => typeof n === "string" ? n : Array.isArray(n) ? n.map(text).join("") : "";
 const components = {
-  h2: ({ children }: { children?: ReactNode }) => <h2 id={slugify(text(children))}>{children}</h2>,
-  h3: ({ children }: { children?: ReactNode }) => <h3 id={slugify(text(children))}>{children}</h3>,
+  h2: ({children}:{children?:ReactNode})=><h2 id={slugify(text(children))}>{children}</h2>,
+  h3: ({children}:{children?:ReactNode})=><h3 id={slugify(text(children))}>{children}</h3>,
 };
-const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
 export default async function PostPage({ params }: Params) {
-  const post = await getPost((await params).slug);
-  if (!post) notFound();
-  const all = await getPosts();
-  const others = all.filter((p) => p.slug !== post.slug);
-  const related = [...others.filter((p) => p.category === post.category), ...others.filter((p) => p.category !== post.category)].slice(0, 2);
-  const { content, headings, format, ...meta } = post;
-  const cfg = await getSettings();
-
-  return (
-    <>
-      <JsonLd data={siteGraphFromSettings(cfg)} />
-      <JsonLd data={articleLd(meta)} />
-      <JsonLd data={breadcrumb([["Home", "/"], ["Blog", "/blog"], [post.title, `/blog/${post.slug}`]])} />
-      <article className="mx-auto max-w-3xl px-5 pb-12 pt-32 md:px-8 md:pt-40">
-        <header>
-          <p className="text-sm text-muted">{post.category} · {fmt(post.date)} · {post.readingMinutes} min read</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">{post.title}</h1>
-          <p className="mt-4 text-lg text-muted">{post.description}</p>
-        </header>
-        {headings.length >= 2 && (
-          <nav aria-label="Table of contents" className="mt-8 rounded-card bg-card p-5">
-            <p className="text-sm font-semibold">In this article</p>
-            <ol className="mt-2 space-y-1 text-sm">
-              {headings.map((h) => (
-                <li key={h.id} className={h.level === 3 ? "pl-4" : ""}><a href={`#${h.id}`} className="text-muted hover:text-ink">{h.text}</a></li>
-              ))}
-            </ol>
-          </nav>
-        )}
-        <div className="prose-lite mt-6">{format === "md" ? <PlainMarkdown source={content} /> : <MDXRemote source={content} components={components} />}</div>
-        <aside aria-label="About the author" className="mt-12 rounded-panel bg-card p-6">
-          <p className="font-semibold">{site.name}</p>
-          <p className="mt-1 text-sm text-muted">{site.positioning}. Based in {site.location}.</p>
-          <Link href="/about" className="mt-3 inline-block text-sm underline">More about me</Link>
-        </aside>
-      </article>
-      {related.length > 0 && (
-        <section aria-labelledby="related" className="mx-auto max-w-3xl px-5 pb-8 md:px-8">
-          <h2 id="related" className="mb-4 text-xl font-semibold tracking-tight">Related articles</h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {related.map((p) => (
-              <li key={p.slug}><Link href={`/blog/${p.slug}`} className="block rounded-card bg-card p-5 hover:-translate-y-0.5"><p className="text-xs text-muted">{p.category}</p><p className="mt-1 font-medium leading-snug">{p.title}</p></Link></li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <CtaBand title="Want help applying this?" text="Book a free call and we'll look at your situation." cta={{ label: "Book Free Call", href: "/contact", id: "blog-post-band" }} />
-    </>
-  );
+  const [post,page,cfg] = await Promise.all([getPost((await params).slug),getPage("blog"),getSettings()]);
+  if (!post||page?.visible===false) notFound();
+  const others=(await getPosts()).filter(p=>p.slug!==post.slug);
+  const related=[...others.filter(p=>p.category===post.category),...others.filter(p=>p.category!==post.category)].slice(0,3);
+  const { content, headings, format, ...meta }=post;
+  const photo=photoSrc(cfg.storyImage)||photoSrc(cfg.heroImage);
+  const toc=headings.filter((h,i)=>h.id&&headings.findIndex(x=>x.id===h.id)===i);
+  const name=cfg.heroName||site.name;
+  return <div className={s.page}>
+    <JsonLd data={siteGraphFromSettings(cfg)}/><JsonLd data={articleLd(meta)}/><JsonLd data={breadcrumb([["Home","/"],["Blog","/blog"],[post.title,`/blog/${post.slug}`]])}/>
+    <article className={`${s.container} ${s.hero}`} aria-labelledby="post-title">
+      <nav className={s.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/blog">Blog</Link><span aria-hidden="true">/</span><span aria-current="page">Article</span></nav>
+      <header className={s.articleHero}><Link className={s.eyebrow} href={`${blogHref(post.category)}#articles`}>{post.category}</Link><h1 id="post-title">{post.title}</h1>{post.description&&<p className={s.intro}>{post.description}</p>}<div className={s.byline}><Link href="/about" className={s.bylineAuthor}>{photo?<img src={photo} alt=""/>:<span className={s.avatar}><UserRound size={19}/></span>}<span>{name}</span></Link><PostMetaLine post={post}/></div></header>
+      {post.image&&<figure className={s.cover}><img src={post.image} alt="" decoding="async"/></figure>}
+      <div className={`${s.readGrid} ${toc.length>=2?s.withToc:""}`}>
+        {toc.length>=2&&<aside className={s.toc}><nav aria-label="Table of contents"><p className={s.eyebrow}>In this article</p><ol>{toc.map(h=><li key={h.id} className={h.level===3?s.subHeading:undefined}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol></nav><Link href="/blog#articles" className={s.back}><ArrowLeft size={16}/> All articles</Link></aside>}
+        <div className={s.reading}><div className={`prose-lite ${s.prose}`}>{format==="md"?<PlainMarkdown source={content}/>:<MDXRemote source={content} components={components}/>}</div><aside className={s.author} aria-label="About the author">{photo?<img src={photo} alt="" loading="lazy"/>:<span className={s.authorAvatar}><UserRound size={30}/></span>}<div><p className={s.eyebrow}>About the author</p><h2>{name}</h2><p>{site.positioning}. Based in {site.location}.</p><Link className={s.readLink} href="/about">Explore my profile <ArrowUpRight size={17}/></Link></div></aside><Link href="/blog#articles" className={s.back}><ArrowLeft size={16}/> Back to articles</Link></div>
+      </div>
+    </article>
+    {related.length>0&&<section className={s.archive} aria-labelledby="related-heading"><div className={`${s.container} ${s.section}`}><header className={s.sectionHead}><div><p className={s.eyebrow}>Keep exploring</p><h2 id="related-heading">Related articles</h2></div><Link className={s.secondary} href="/blog#articles">All articles <ArrowUpRight size={16}/></Link></header><ul className={s.grid}>{related.map(p=><BlogCard key={p.slug} post={p}/>)}</ul></div></section>}
+    <section className={`${s.container} ${s.section}`}><div className={s.cta}><div><p className={s.lightLabel}>From insight to action</p><h2>Want help applying this?</h2><p>Book a free call and we'll look at your situation.</p></div><Link href="/contact" data-cta="blog-post-band" className={s.primary}>Book free call <ArrowUpRight size={17}/></Link></div></section>
+  </div>;
 }

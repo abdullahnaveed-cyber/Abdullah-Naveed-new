@@ -36,7 +36,7 @@ export const collections: Record<string, CollectionConfig> = {
       { name: "category", label: "Category", type: "text", required: true, max: 40 },
       { name: "date", label: "Date", type: "date", required: true },
       { name: "content", label: "Article", type: "longtext", required: true, max: 50000, help: "Write in Markdown. Use ## for headings, - for bullet points." },
-      { name: "image", label: "Homepage article cover (optional)", type: "image", maxImageChars: 350000 },
+      { name: "image", label: "Article cover — blog and homepage (optional)", type: "image", maxImageChars: 350000 },
       { name: "published", label: "Published (untick to keep as a draft)", type: "checkbox" },
     ],
   },

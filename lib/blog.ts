@@ -7,7 +7,7 @@ import { slugify } from "./slug";
 import { safeCardImage } from "./home-content";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 
-export type PostMeta = { slug: string; title: string; description: string; date: string; category: string; readingMinutes: number };
+export type PostMeta = { slug: string; title: string; description: string; date: string; category: string; readingMinutes: number; image?: string };
 export type Heading = { id: string; text: string; level: 2 | 3 };
 // "mdx" = the sample files in /content/blog. "md" = posts typed in admin or written by the blog agent.
 export type Post = PostMeta & { content: string; headings: Heading[]; format: "mdx" | "md" };
@@ -34,6 +34,7 @@ async function readPost(file: string): Promise<Post> {
     date: String(data.date ?? ""),
     category: String(data.category ?? "General"),
     readingMinutes: Math.max(1, Math.ceil(words / 200)),
+    image: safeCardImage(data.image),
     content,
     headings,
     format: "mdx",
@@ -59,7 +60,7 @@ const firestoreSource: BlogSource = {
   async getPosts() {
     const snap = await adminDb().collection("posts").get();
     return snap.docs
-      .filter((d) => d.data().published === true)
+      .filter((d) => d.data().published === true && /^[a-z0-9-]+$/.test(d.id) && typeof d.data().title === "string" && d.data().title.trim())
       .map((d) => toPost(d.id, d.data()))
       .map(({ content, headings, ...meta }) => meta)
       .sort((a, b) => b.date.localeCompare(a.date));
@@ -67,7 +68,7 @@ const firestoreSource: BlogSource = {
   async getPost(slug) {
     if (!/^[a-z0-9-]+$/.test(slug)) return null;
     const doc = await adminDb().collection("posts").doc(slug).get();
-    return doc.exists && doc.data()?.published === true ? toPost(doc.id, doc.data()!) : null;
+    return doc.exists && doc.data()?.published === true && typeof doc.data()?.title === "string" && String(doc.data()?.title).trim() ? toPost(doc.id, doc.data()!) : null;
   },
 };
 
@@ -79,15 +80,20 @@ function toPost(slug: string, d: Record<string, unknown>): Post {
   return {
     slug, title: String(d.title ?? ""), description: String(d.description ?? ""), date: String(d.date ?? ""),
     category: String(d.category ?? "General"), readingMinutes: Math.max(1, Math.ceil(content.trim().split(/\s+/).length / 200)),
+    image: safeCardImage(d.image),
     content, headings, format: "md",
   };
 }
 
-// Firestore wins as soon as it has a published post; until then the sample MDX files are used.
+// Once the admin has any records (including drafts), the database is authoritative.
+// Bundled sample articles remain available only in an empty or unconfigured database.
 const source: BlogSource = {
   async getPosts() {
     if (firebaseConfigured) {
-      try { const p = await firestoreSource.getPosts(); if (p.length) return p; } catch (err) { console.error("posts read failed", err); }
+      try {
+        const p = await firestoreSource.getPosts();
+        if (p.length || !(await adminDb().collection("posts").limit(1).get()).empty) return p;
+      } catch (err) { console.error("posts read failed", err); return []; }
     }
     return mdxSource.getPosts();
   },
@@ -96,8 +102,8 @@ const source: BlogSource = {
       try {
         const p = await firestoreSource.getPost(slug);
         if (p) return p;
-        if ((await firestoreSource.getPosts()).length) return null;
-      } catch (err) { console.error("post read failed", err); }
+        if (!(await adminDb().collection("posts").limit(1).get()).empty) return null;
+      } catch (err) { console.error("post read failed", err); return null; }
     }
     return mdxSource.getPost(slug);
   },
@@ -106,7 +112,7 @@ export const getPosts = () => source.getPosts();
 export const getPost = (slug: string) => source.getPost(slug);
 
 // Homepage never displays drafts or the bundled sample articles as real recent work.
-export type Insight = PostMeta & { image?: string };
+export type Insight = PostMeta;
 export async function getLatestPublishedPosts(): Promise<Insight[]> {
   if (!firebaseConfigured) return [];
   try {
