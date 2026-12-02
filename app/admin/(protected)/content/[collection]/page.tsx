@@ -7,6 +7,7 @@ import { FaqBulkUpload } from "@/components/admin/FaqBulkUpload";
 import { getHomeLayout } from "@/lib/home-layout";
 import { testimonialStatus } from "@/lib/testimonial-visibility";
 import { showHomeTestimonials } from "@/app/admin/(protected)/home/actions";
+import { ContentList } from "@/components/admin/ContentList";
 import { Badge, Card, Notice, PageHeader, btnDark, btnLight } from "@/components/admin/ui";
 
 export default async function ContentPage({ params, searchParams }: { params: Promise<{ collection: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
@@ -55,16 +56,17 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
         {items.length === 0 ? (
           <p className="p-8 text-center text-sm text-[#616161]">{collection === "testimonials" ? "No testimonials yet. Add real feedback to show this section on the homepage." : collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
         ) : (
-          <ul className="divide-y divide-[#ebebeb]">
-            {items.map(({ id, data }) => (
-              <li key={id}>
-                <Link href={`/admin/content/${collection}/${id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-[#f6f6f7]">
+          <ContentList key={collection} singular={cfg.singular} rows={items.map(({ id, data }) => ({
+            id, title: cfg.listLabel(data) || "(untitled)", meta: cfg.listMeta?.(data) || "",
+            status: collection === "posts" || collection === "activities" ? (data.published ? "Published" : "Draft") : collection === "testimonials" ? (testimonialStatus(data) === "hidden" ? "Hidden" : testimonialStatus(data) === "incomplete" ? "Incomplete" : testimonialSectionEnabled ? "Visible" : "Section hidden") : collection === "affiliations" || collection === "certifications" ? (data.hidden ? "Hidden" : "Visible") : collection === "pages" ? (data.visible === false ? "Hidden" : "Visible") : "",
+            detail: (
+                <Link href={`/admin/content/${collection}/${id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-[#f6f6f7] sm:gap-4">
                   {collection === "activityPhotos" && typeof data.image === "string" && data.image.startsWith("data:image/") && <img src={data.image} alt="" className="h-12 w-16 shrink-0 rounded object-cover" />}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{cfg.listLabel(data) || "(untitled)"}</p>
                     {cfg.listMeta && <p className="truncate text-xs text-[#616161]">{cfg.listMeta(data)}</p>}
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex max-w-full flex-wrap items-center gap-2">
                     {(collection === "posts" || collection === "activities") && <Badge tone={data.published ? "success" : "neutral"}>{data.published ? "Published" : "Draft"}</Badge>}
                     {collection === "activities" && data.featured === true && data.published === true && <Badge tone="success">Homepage</Badge>}
                     {collection === "affiliations" && <Badge tone={data.hidden ? "neutral" : "success"}>{data.hidden ? "Hidden" : "Visible"}</Badge>}
@@ -73,9 +75,8 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
                     {data.source === "ai-agent" && <Badge tone="info">AI draft</Badge>}
                   </div>
                 </Link>
-              </li>
-            ))}
-          </ul>
+            ),
+          }))} />
         )}
       </Card>
     </>

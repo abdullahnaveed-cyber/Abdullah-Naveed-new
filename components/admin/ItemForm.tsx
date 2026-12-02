@@ -3,9 +3,10 @@ import { iconCollections } from "@/lib/smart-icons";
 import type { CollectionConfig, Field } from "@/lib/admin-collections";
 import { saveItem, deleteItem } from "@/app/admin/(protected)/content/actions";
 import { ImageInput } from "./ImageInput";
-import { SaveForm } from "./SaveForm";
+import Link from "next/link";
+import { SaveForm, RecordSaveButtons } from "./SaveForm";
 import { ConfirmButton } from "./ConfirmButton";
-import { Card, CardHeader, Notice, PageHeader, btnDanger, btnDark, btnLight, input } from "./ui";
+import { Card, CardHeader, Notice, PageHeader, btnDanger, btnLight, input } from "./ui";
 import { slugify } from "@/lib/slug";
 import { ActivityGalleryUpload } from "./ActivityGalleryUpload";
 
@@ -17,7 +18,7 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
   certifications: { text: "Shown on About and CV unless hidden.", href: (v) => v.hidden ? null : "/about#certifications" },
   activityPhotos: { text: "Only visible on the associated published activity page.", href: () => null },
   posts: { text: "Published articles appear on the blog and the latest three on the homepage. Drafts stay hidden.", href: (v) => (v.published ? `/blog/${String(v.slug ?? "")}` : null) },
-  batches: { text: "Listed under Batch information on the Training page.", href: () => "/training" },
+  batches: { text: "Legacy batch records. Batch information is no longer displayed on the Training page.", href: () => "/training" },
   courses: { text: "Listed on the Training page.", href: () => "/training" },
   affiliations: { text: "Shown under Professional Affiliations on the homepage. Add a record with the same organization name to replace its built-in entry, upload a logo, or hide it. Additional names are appended.", href: () => "/#affiliations" },
   work: { text: "Projects appear on Work With Me with a case study page. The homepage previews the first three projects not excluded from it.", href: () => "/work-with-me" },
@@ -38,7 +39,7 @@ function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unk
     return (
       <div>
         <label htmlFor={fid} className={label}>{f.label}{f.required && " *"}</label>
-        <select id={fid} name={f.name} defaultValue={current} className={input}>
+        <select id={fid} name={f.name} defaultValue={current} required={f.required} className={input}>
           {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
         {f.help && <p className="mt-1.5 text-xs text-[#616161]">{f.help}</p>}
@@ -49,7 +50,7 @@ function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unk
     <div>
       <label htmlFor={fid} className={label}>{f.label}{f.required && " *"}</label>
       {f.type === "textarea" || f.type === "longtext" ? (
-        <textarea id={fid} name={f.name} rows={f.type === "longtext" ? 16 : 3} defaultValue={String(value ?? "")} maxLength={f.max} className={input} />
+        <textarea id={fid} name={f.name} rows={f.type === "longtext" ? 16 : 3} required={f.required} defaultValue={String(value ?? "")} maxLength={f.max} className={input} />
       ) : (
         <input
           id={fid}
@@ -58,6 +59,7 @@ function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unk
           defaultValue={value === undefined ? "" : String(value)}
           maxLength={f.max}
           readOnly={locked}
+          required={f.required && !locked}
           className={input + (locked ? " bg-[#f6f6f7] text-[#616161]" : "")}
         />
       )}
@@ -76,6 +78,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   error?: string;
 }) {
   const formId = "item-form";
+  const another = collectionKey !== "cv";
   const iconContext = iconCollections[collectionKey];
   const mainFields = cfg.fields.filter((f) => f.type !== "checkbox" && (!iconContext || !["iconMode", "iconName", "iconUrl"].includes(f.name)));
   const sideFields = cfg.fields.filter((f) => f.type === "checkbox");
@@ -83,30 +86,30 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   const liveHref = collectionKey === "work" && id ? `/work-with-me/${id}` : info ? info.href(values) : null;
   return (
     <>
+      <SaveForm id={formId} action={saveItem}>
       <PageHeader
         title={title}
         crumb={{ label: cfg.label, href: `/admin/content/${collectionKey}` }}
         actions={<>
           {liveHref && <a href={liveHref} target="_blank" rel="noopener noreferrer" className={btnLight}>View on site</a>}
-          <button form={formId} type="submit" className={btnDark}>Save</button>
+          <RecordSaveButtons another={another} />
         </>}
       />
       {error && <Notice kind="error">{error}</Notice>}
-      {saved && <Notice kind="success">{saved === "1" ? "Saved. The site updates within a minute." : saved}</Notice>}
-
-      <SaveForm id={formId} action={saveItem}>
+      {saved && <Notice kind="success"><div className="flex flex-wrap items-center justify-between gap-3"><span>{saved === "1" ? (id ? "Saved successfully." : "Saved successfully. You can now add another record.") : saved}</span><div className="flex flex-wrap gap-2">{another && id && <Link href={`/admin/content/${collectionKey}/new`} className={btnLight}>+ Add another {cfg.singular}</Link>}<Link href={`/admin/content/${collectionKey}`} className={btnLight}>View all {cfg.label.toLowerCase()}</Link></div></div></Notice>}
         <input type="hidden" name="collection" value={collectionKey} />
         {id && <input type="hidden" name="id" value={id} />}
-        <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-          <Card>
-            <div className="space-y-5 p-5">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <Card className="min-w-0">
+            <CardHeader title="Record details" />
+            <div className="space-y-5 p-4 sm:p-6">
               {mainFields.map((f) => (
                 <FieldInput key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
               ))}
               {iconContext && <SmartIconPicker context={iconContext} initialTitle={String(values.title || values.degree || values.institution || "")} initialSecondary={String(values.category || values.summary || values.text || "")} initialMode={typeof values.iconMode === "string" ? values.iconMode : undefined} initialName={typeof values.iconName === "string" ? values.iconName : undefined} initialUrl={typeof values.iconUrl === "string" ? values.iconUrl : undefined} legacyUrl={collectionKey === "services" && typeof values.icon === "string" ? values.icon : undefined} />}
             </div>
           </Card>
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-5">
             {sideFields.length > 0 && (
               <Card>
                 <CardHeader title="Visibility" />
@@ -128,6 +131,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
             )}
           </div>
         </div>
+        <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-[#e3e3e3] bg-white p-3"><Link href={`/admin/content/${collectionKey}`} className={btnLight}>Cancel</Link><RecordSaveButtons another={another}/></div>
       </SaveForm>
 
       {collectionKey === "activities" && id && <ActivityGalleryUpload slug={id} />}

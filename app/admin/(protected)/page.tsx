@@ -1,8 +1,17 @@
 import Link from "next/link";
+import { GraduationCap, Wrench, Briefcase, FileText, Quote, CalendarDays, ArrowUpRight, Paintbrush } from "@/components/icons/FilledIcons";
 import { adminDb } from "@/lib/firebase-admin";
 import { requireAdmin } from "@/lib/admin-auth";
 import { Badge, Card, CardHeader, PageHeader, Stat, btnDark, btnLight, type Tone } from "@/components/admin/ui";
 
+const quickActions = [
+  { label: "Add course", description: "Create a training course", href: "/admin/content/courses/new", icon: GraduationCap },
+  { label: "Add service", description: "Update your offerings", href: "/admin/content/services/new", icon: Wrench },
+  { label: "Add project", description: "Build your portfolio", href: "/admin/content/work/new", icon: Briefcase },
+  { label: "Write article", description: "Create a blog post", href: "/admin/content/posts/new", icon: FileText },
+  { label: "Add testimonial", description: "Share real feedback", href: "/admin/content/testimonials/new", icon: Quote },
+  { label: "Add activity", description: "Document an event", href: "/admin/content/activities/new", icon: CalendarDays },
+];
 const tone: Record<string, Tone> = { new: "highlight", contacted: "info", closed: "neutral" };
 
 export default async function Dashboard() {
@@ -40,30 +49,44 @@ export default async function Dashboard() {
   return (
     <>
       <PageHeader
-        title="Dashboard"
+        title="Overview"
         actions={<>
           <a href="/" target="_blank" rel="noopener noreferrer" className={btnLight}>View site</a>
           <Link href="/admin/content/posts/new" className={btnDark}>New blog post</Link>
         </>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#dedede] bg-white p-5 sm:p-6">
+        <div className="min-w-0"><p className="mb-1 text-xs font-medium text-[#616161]">YOUR WORKSPACE</p><h2 className="text-xl font-semibold tracking-tight">Manage your website</h2><p className="mt-1 text-sm text-[#616161]">Keep your professional profile, content and enquiries up to date.</p></div>
+        <Link href="/admin/editor" className={btnDark}><Paintbrush size={15}/> Edit website</Link>
+      </div>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#616161]">Content & enquiry overview · all time</p>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="New leads" value={fresh.data().count} />
         <Stat label="All leads" value={total.data().count} />
         <Stat label="Published posts" value={published.data().count} />
         <Stat label="Draft posts" value={drafts.data().count} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <Card className="mt-5">
+        <CardHeader title="Quick actions" />
+        <div className="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-3">
+          {quickActions.map(a => <Link key={a.href} href={a.href} className="group flex min-w-0 items-center gap-3 rounded-lg border border-[#e5e5e5] px-3 py-4 transition hover:bg-[#f4f4f4]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#f1f1f1] text-[#454545]"><a.icon size={18}/></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{a.label}</span><span className="block text-xs text-[#616161]">{a.description}</span></span><ArrowUpRight size={13} className="shrink-0 text-[#616161]"/>
+          </Link>)}
+        </div>
+      </Card>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card>
           <CardHeader title="Recent leads" action={<Link href="/admin/leads" className="text-sm text-[#005bd3] hover:underline">View all</Link>} />
           {rows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#616161]">No leads yet. Messages from the contact form will appear here.</p>
+            <div className="p-8 text-center text-sm text-[#616161]"><p className="font-medium text-[#303030]">You're all caught up</p><p className="mt-1">Messages from the contact form will appear here.</p></div>
           ) : (
             <ul className="divide-y divide-[#ebebeb]">
               {rows.map((l) => (
                 <li key={l.id}>
-                  <Link href={`/admin/leads?id=${l.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#f6f6f7]">
+                  <Link href={`/admin/leads?id=${l.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#f6f6f7]">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{l.name}</p>
                       <p className="truncate text-xs text-[#616161]">{l.email}</p>
@@ -81,13 +104,13 @@ export default async function Dashboard() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Automatic features" />
+            <CardHeader title="Integration configuration" />
             <ul className="divide-y divide-[#ebebeb]">
               {automations.map((a) => (
                 <li key={a.label} className="px-5 py-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm">{a.label}</span>
-                    <Badge tone={a.on ? "success" : "neutral"}>{a.on ? "On" : "Off"}</Badge>
+                    <Badge tone={a.on ? "success" : "neutral"}>{a.on ? "Configured" : "Not configured"}</Badge>
                   </div>
                   {!a.on && <p className="mt-1 text-xs text-[#616161]">{a.hint}</p>}
                 </li>

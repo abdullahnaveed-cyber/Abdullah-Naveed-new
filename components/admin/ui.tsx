@@ -1,19 +1,19 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const btn = "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-50";
-export const btnDark = `${btn} bg-[#1a1d21] text-white hover:bg-black`;
+export const btn = "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+export const btnDark = `${btn} bg-[#303030] text-white shadow-sm hover:bg-[#1a1a1a]`;
 export const btnLight = `${btn} border border-[#c9cccf] bg-white text-[#1a1d21] hover:bg-[#f6f6f7]`;
 export const btnDanger = `${btn} bg-[#d72c0d] text-white hover:bg-[#b52208]`;
 export const input = "w-full rounded-lg border border-[#c9cccf] bg-white px-3 py-2 text-sm text-[#1a1d21] focus:border-[#005bd3] focus:outline-none focus:ring-2 focus:ring-[#005bd3]/20";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-[#e3e3e3] bg-white shadow-sm ${className}`}>{children}</section>;
+  return <section className={`min-w-0 rounded-xl border border-[#e3e3e3] bg-white shadow-sm ${className}`}>{children}</section>;
 }
 
 export function CardHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#ebebeb] px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ebebeb] px-5 py-4">
       <h2 className="text-sm font-semibold text-[#1a1d21]">{title}</h2>
       {action}
     </div>
@@ -44,7 +44,7 @@ export function PageHeader({ title, crumb, actions, badges }: { title: string; c
       )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-[#1a1d21]">{title}</h1>
+          <h1 className="break-words text-2xl font-semibold tracking-tight text-[#1a1d21]">{title}</h1>
           {badges}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -55,9 +55,9 @@ export function PageHeader({ title, crumb, actions, badges }: { title: string; c
 
 export function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <Card className="p-5">
+    <Card className="p-3 sm:p-5">
       <p className="text-sm text-[#616161]">{label}</p>
-      <p className="mt-2 text-3xl font-semibold text-[#1a1d21]">{value}</p>
+      <p className="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-[#1a1d21]">{value}</p>
     </Card>
   );
 }

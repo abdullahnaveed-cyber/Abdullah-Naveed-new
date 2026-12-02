@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 
 // Shrinks the picture so it fits inside a Firestore document. Photos become JPEG; with keepAlpha (logo, icon)
 // the picture stays PNG/WebP so transparent backgrounds survive.
@@ -52,6 +52,7 @@ export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, ma
   keepAlpha?: boolean;
   onValueChange?: (value: string) => void;
 }) {
+  const root = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -72,13 +73,13 @@ export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, ma
   }
 
   return (
-    <div>
+    <div ref={root} data-image-processing={busy ? "true" : undefined}>
       <p className="mb-1.5 block text-sm font-medium text-[#1a1d21]">{label}</p>
       {value && <img src={value} alt="" className="mb-2 h-32 w-auto rounded-lg border border-[#e3e3e3] bg-white object-contain p-1" />}
-      <input type="file" accept="image/*" onChange={onFile} className="block w-full text-sm" />
+      <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="block w-full text-sm" />
       <input type="hidden" name={name} value={value} />
       {value && (
-        <button type="button" onClick={() => { setValue(""); onValueChange?.(""); }} className="mt-2 text-sm text-[#d72c0d] underline">Remove</button>
+        <button type="button" onClick={() => { setValue(""); onValueChange?.(""); root.current?.dispatchEvent(new Event("change", { bubbles: true })); }} className="mt-2 text-sm text-[#d72c0d] underline">Remove</button>
       )}
       {busy && <p className="mt-1 text-xs text-[#616161]">Processing image…</p>}
       {error && <p role="alert" className="mt-1 text-xs text-[#d72c0d]">{error}</p>}

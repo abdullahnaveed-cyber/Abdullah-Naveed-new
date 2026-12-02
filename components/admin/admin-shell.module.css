@@ -1,0 +1,16 @@
+.shell { min-height:100svh; background:#f1f1f1; color:#303030; font-family:var(--font-f-inter), system-ui, sans-serif; font-size:14px; }
+.topbar { position:sticky; top:0; z-index:35; height:60px; display:flex; align-items:center; gap:12px; padding:0 18px; background:#1a1a1a; color:white; }
+.mark { width:32px;height:32px; display:grid;place-items:center; background:#e5e1d6; color:#242424; border-radius:9px; font-weight:750; flex-shrink:0; }
+.searchBox { position:relative; display:flex; align-items:center; gap:10px; min-width:0; flex:1; max-width:560px; margin-inline:auto; background:#303030; border:1px solid #505050; border-radius:9px; padding:8px 10px; }
+.searchBox:focus-within { border-color:#b7b7b7; }
+.searchResults { position:absolute; inset:calc(100% + 10px) 0 auto; max-height:min(65vh,490px); overflow:auto; padding:5px; background:white; color:#303030; border:1px solid #ddd; border-radius:12px; box-shadow:0 12px 32px #0002; }
+.account {position:relative;flex-shrink:0;}
+.avatar { width:31px;height:31px;display:grid;place-items:center;border-radius:8px;background:#d9ebde;color:#20543d;font-weight:650; }
+.accountMenu { position:absolute;right:0;top:calc(100% + 10px);width:min(250px,80vw); background:white;color:#303030;border:1px solid #ddd;border-radius:12px;padding:12px;box-shadow:0 12px 32px #0002; }
+.body {display:flex;align-items:flex-start; min-height:calc(100svh - 60px);}
+.sidebar {position:sticky; top:60px; height:calc(100svh - 60px); width:240px;flex:0 0 240px;display:flex;flex-direction:column;overflow-y:auto; padding:16px 12px 8px; background:#ebebeb; border-right:1px solid #ddd; scrollbar-width:thin; }
+.navLink { display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.4;font-weight:500;color:#454545; }
+.navLink:hover {background:#dedede;}
+.active,.active:hover {background:white;color:#222;font-weight:650;box-shadow:0 1px 2px #0001;}
+.shell :where(a,button,input,select,textarea,summary):focus-visible {outline:2px solid #005bd3;outline-offset:2px;}
+@media(max-width:767px){.topbar{gap:8px;padding:0 10px;}.sidebar{display:none;position:fixed;z-index:50;inset:0 auto 0 0;height:100svh;width:min(290px,88vw);box-shadow:0 0 24px #0002;}.sidebarOpen{display:flex;}.searchBox{padding:8px;}.searchResults{position:fixed;inset:60px 8px auto;}.accountMenu{right:0;}}

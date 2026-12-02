@@ -19,9 +19,9 @@ export async function saveItem(formData: FormData): Promise<Result> {
   await requireAdmin();
   const key = String(formData.get("collection") ?? "");
   const cfg = collections[key];
-  if (!cfg) return;
+  if (!cfg || !Object.prototype.hasOwnProperty.call(collections, key)) return { error: "Unknown content type." };
   const editId = String(formData.get("id") ?? "");
-  if (editId && !ID.test(editId)) return;
+  if (editId && !ID.test(editId)) return { error: "Invalid record ID." };
 
   const data: Record<string, string | number | boolean> = {};
   const existingIcon = editId && cfg.fields.some(f => f.name === "iconUrl") ? (await adminDb().collection(key).doc(editId).get()).data()?.iconUrl : undefined;
@@ -77,26 +77,35 @@ export async function saveItem(formData: FormData): Promise<Result> {
     data.slug = slug;
   }
   let dest: string;
-  if (editId) {
-    await col.doc(editId).set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    dest = `/admin/content/${key}/${editId}`;
-  } else if (cfg.idField) {
-    const id = String(data[cfg.idField]);
-    if (!ID.test(id)) return { error: "Invalid slug. Use lowercase letters, numbers and hyphens." };
-    const ref = col.doc(id);
-    if ((await ref.get()).exists) return { error: `A ${cfg.singular} with "${id}" already exists. Change the slug.` };
-    try {
-      await ref.create({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-    } catch (err) {
-      if ((err as { code?: number }).code === 6) return { error: `A ${cfg.singular} with "${id}" already exists. Change the slug.` };
-      throw err;
+  try {
+    if (editId) {
+      await col.doc(editId).set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      dest = `/admin/content/${key}/${editId}`;
+    } else if (cfg.idField) {
+      const id = String(data[cfg.idField]);
+      if (!ID.test(id)) return { error: "Invalid slug. Use lowercase letters, numbers and hyphens." };
+      const ref = col.doc(id);
+      if ((await ref.get()).exists) return { error: `A ${cfg.singular} with "${id}" already exists. Change the slug.` };
+      try {
+        await ref.create({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+      } catch (err) {
+        if ((err as { code?: number }).code === 6) return { error: `A ${cfg.singular} with "${id}" already exists. Change the slug.` };
+        throw err;
+      }
+      dest = `/admin/content/${key}/${id}`;
+    } else {
+      const ref = await col.add({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+      dest = `/admin/content/${key}/${ref.id}`;
     }
-    dest = `/admin/content/${key}/${id}`;
-  } else {
-    const ref = await col.add({ ...data, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-    dest = `/admin/content/${key}/${ref.id}`;
+  } catch (error) {
+    console.error("Content save failed", error);
+    return { error: "Could not save this record. Please check your connection and try again." };
   }
   revalidatePath("/", "layout");
+  // Navigate only after the write and revalidation have succeeded.
+  if (key !== "cv" && formData.get("saveIntent") === "another") {
+    redirect(`/admin/content/${key}/new?saved=1&fresh=${encodeURIComponent(dest.split("/").pop() || "")}`);
+  }
   redirect(`${dest}?saved=1`);
 }
 

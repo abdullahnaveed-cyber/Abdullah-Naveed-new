@@ -1,6 +1,15 @@
 "use client";
-import { useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { Notice } from "./ui";
+import { createContext, useContext, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { Notice, btnDark, btnLight } from "./ui";
+
+const PendingContext = createContext(false);
+export function RecordSaveButtons({ another }: { another: boolean }) {
+  const pending = useContext(PendingContext);
+  return <div className="flex flex-wrap items-center gap-2">
+    <button type="submit" name="saveIntent" value="save" disabled={pending} className={btnDark}>{pending ? "Saving…" : "Save"}</button>
+    {another && <button type="submit" name="saveIntent" value="another" disabled={pending} className={btnLight}>Save &amp; add another</button>}
+  </div>;
+}
 
 type Result = { error?: string } | void;
 
@@ -10,6 +19,9 @@ export function SaveForm({ id, action, children, onSaved }: { id: string; action
   const [error, setError] = useState("");
   const [dirty, setDirty] = useState(false);
   const [pending, startTransition] = useTransition();
+  const submitting = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -30,20 +42,27 @@ export function SaveForm({ id, action, children, onSaved }: { id: string; action
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current) return;
+    if (e.currentTarget.querySelector('[data-image-processing="true"]')) { setError("Please finish processing the image before saving."); return; }
     const fd = new FormData(e.currentTarget);
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    if (submitter instanceof HTMLButtonElement && submitter.name === "saveIntent") fd.set("saveIntent", submitter.value);
+    submitting.current = true;
     setError("");
     startTransition(async () => {
-      const res = await action(fd);
-      if (res && res.error) setError(res.error);
-      else { setDirty(false); onSaved?.(); }
+      try {
+        const res = await action(fd);
+        if (res && res.error) setError(res.error);
+        else { setDirty(false); onSaved?.(); }
+      } finally { submitting.current = false; }
     });
   }
 
   return (
     <form id={id} onSubmit={onSubmit} onChange={() => setDirty(true)} onInput={() => setDirty(true)} aria-busy={pending} className="space-y-6">
-      {error && <Notice kind="error">{error}</Notice>}
+      {error && <div ref={errorRef} tabIndex={-1} className="scroll-mt-24"><Notice kind="error">{error}</Notice></div>}
       {dirty && !pending && !error && <p className="text-xs text-[#8a6100]">You have unsaved changes.</p>}
-      {children}
+      <PendingContext.Provider value={pending}>{children}</PendingContext.Provider>
     </form>
   );
 }
