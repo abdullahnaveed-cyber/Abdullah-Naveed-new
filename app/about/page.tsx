@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
 import { CtaBand } from "@/components/layout/PageParts";
 import { Button } from "@/components/ui/button";
+import { CountUp } from "@/components/ui/CountUp";
 import { getSettings, type SettingsKey } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
 import { getRoles, type RoleItem } from "@/lib/roles";
@@ -112,7 +113,7 @@ export default async function AboutPage() {
             <ol>{links.map((link, i) => <li key={link.id}><a href={`#${link.id}`}><span className={styles.chapterNumber}>{String(i + 1).padStart(2, "0")}</span><span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" /></a></li>)}</ol>
           </nav>}
         </div>
-        {stats.length > 0 && <dl className={styles.stats} data-count={stats.length}>{stats.map((s, i) => <div key={`${s.label}-${i}`}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
+        {stats.length > 0 && <dl className={styles.stats} data-count={stats.length}>{stats.map((s, i) => <div key={`${s.label}-${i}`}><dt>{s.label}</dt><dd><CountUp value={s.value} /></dd></div>)}</dl>}
       </section>
     </EditableSection>
 
