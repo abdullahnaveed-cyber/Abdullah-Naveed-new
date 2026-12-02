@@ -48,7 +48,7 @@ export function WorkCourses({
                 ))}
               </ul>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button href="/contact" data-cta="home-services"><SiteText name="copy_home_work_book_free_call" /></Button>
+                <Button href="/contact#book" data-cta="home-services"><SiteText name="copy_home_work_book_free_call" /></Button>
                 <Button href="/work-with-me" data-cta="home-work-all"><SiteText name="copy_home_work_view_all_work" /></Button>
               </div>
             </>

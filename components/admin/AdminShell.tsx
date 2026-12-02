@@ -9,6 +9,7 @@ const groups = [
   { title: "", items: [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { label: "Leads", href: "/admin/leads", icon: Inbox },
+    { label: "Appointments", href: "/admin/appointments", icon: CalendarDays },
   ] },
   { title: "Professional profile", items: [
     { label: "Work experience", href: "/admin/content/roles", icon: UserRound },

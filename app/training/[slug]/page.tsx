@@ -48,6 +48,7 @@ export default async function CoursePage({ params }: Props) {
           <aside id="enquire" aria-labelledby="enquire-heading" className="h-fit scroll-mt-28 rounded-panel bg-card p-6 lg:sticky lg:top-28">
             <h2 id="enquire-heading" className="text-xl font-semibold"><SiteText name="copy_training_detail_template_enquire_about_this_course" /></h2>
             <p className="mb-5 mt-2 text-sm text-muted"><SiteText name="copy_training_detail_template_share_your_details_and_we_will_get_back_to_you" /></p>
+            {course.admissionOpen === true && <Link href={`/training?course=${encodeURIComponent(course.slug)}#enroll`} className="mb-5 inline-flex w-full justify-center rounded-full bg-brand px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-dark hover:text-white">Enroll now</Link>}
             <CourseEnquiryForm course={{ slug: course.slug, title: course.title }} />
           </aside>
         </div>

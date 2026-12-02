@@ -1,9 +1,11 @@
+import { enrollmentOpen, enrollmentEmailRequired } from "@/lib/enrollment";
 import { getIntegrationOptions } from "@/lib/integrations";
 import { enabled } from "@/lib/integration-config";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { FieldValue, type DocumentReference } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "@/lib/firebase-admin";
+import { getPage } from "@/lib/pages";
 import { getCourse } from "@/lib/content";
 import { sendWhatsAppLeadAlert } from "@/lib/whatsapp-lead-alert";
 
@@ -12,6 +14,7 @@ export const runtime = "nodejs";
 const schema = z
   .object({
     source: z.enum(["contact", "guide", "footer", "course"]),
+    intent: z.enum(["enrollment", "enquiry"]).optional().default("enquiry"),
     name: z.string().trim().max(80).optional().default(""),
     email: z.union([z.string().trim().email().max(120), z.literal("")]).optional().default(""),
     topic: z.string().trim().max(40).optional().default(""),
@@ -21,7 +24,8 @@ const schema = z
     website: z.string().max(200).optional().default(""), // honeypot
   })
   .superRefine((v, ctx) => {
-    if (v.source !== "course" && !v.email) ctx.addIssue({ code: "custom", path: ["email"], message: "Please enter your email." });
+    if (v.intent === "enrollment" && v.source !== "course") ctx.addIssue({ code: "custom", path: ["intent"], message: "Invalid enrollment request." });
+    if (enrollmentEmailRequired(v.source,v.intent) && !v.email) ctx.addIssue({ code: "custom", path: ["email"], message: "Please enter your email." });
     if (v.source === "contact" || v.source === "course") {
       if (v.name.length < 2) ctx.addIssue({ code: "custom", path: ["name"], message: "Please enter your name." });
     }
@@ -60,6 +64,7 @@ export async function POST(req: Request) {
   // Resolve the title on the server instead of trusting a submitted course name.
   const course = d.source === "course" ? await getCourse(d.courseSlug) : undefined;
   if (d.source === "course" && !course) return NextResponse.json({ error: "That course is no longer available." }, { status: 400 });
+  if (d.intent === "enrollment" && !enrollmentOpen(course, await getPage("training"))) return NextResponse.json({ error: "Admissions for this course are currently closed. Please contact us for future availability." }, { status: 409 });
   const topic = d.source === "course" ? "Training" : d.topic;
 
   // 1) Save the lead (best effort), 2) email me (best effort). Succeed if either worked.
@@ -68,7 +73,7 @@ export async function POST(req: Request) {
   if (firebaseConfigured) {
     try {
       leadRef = await adminDb().collection("leads").add({
-        source: d.source, name: d.name, email: d.email, topic, message: d.message,
+        source: d.source, ...(course ? { intent: d.intent } : {}), name: d.name, email: d.email, topic, message: d.message,
         phone: d.phone, courseSlug: course?.slug ?? "", courseTitle: course?.title ?? "",
         ...(course ? { whatsappAlertStatus: "pending" } : {}),
         status: "new", createdAt: FieldValue.serverTimestamp(),
@@ -97,8 +102,8 @@ export async function POST(req: Request) {
         signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
           from, to, ...(d.email ? { reply_to: d.email } : {}),
-          subject: clean(`New ${d.source} message${d.name ? ` from ${d.name}` : ""}`),
-          text: `Source: ${d.source}\nName: ${d.name || "-"}\nEmail: ${d.email || "-"}\nWhatsApp: ${d.phone || "-"}\nTopic: ${topic || "-"}\nCourse: ${course?.title || "-"}\nCourse link: ${course ? `/training/${course.slug}` : "-"}\n\n${d.message || "(no message)"}`,
+          subject: clean(`New ${d.intent === "enrollment" ? "enrollment request" : d.source + " message"}${d.name ? ` from ${d.name}` : ""}`),
+          text: `Source: ${d.source}\nRequest type: ${d.intent}\nName: ${d.name || "-"}\nEmail: ${d.email || "-"}\nWhatsApp: ${d.phone || "-"}\nTopic: ${topic || "-"}\nCourse: ${course?.title || "-"}\nCourse link: ${course ? `/training/${course.slug}` : "-"}\n\n${d.message || "(no message)"}`,
         }),
       });
       emailed = res.ok;

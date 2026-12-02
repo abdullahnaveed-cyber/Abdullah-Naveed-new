@@ -24,7 +24,7 @@ const container = "mx-auto max-w-7xl px-5 md:px-8";
 const number = (i: number) => String(i + 1).padStart(2, "0");
 
 function BookCall({ id, dark = false }: { id: string; dark?: boolean }) {
-  return <Link href={contact} data-cta={id} className={`${styles.button} ${dark ? styles.darkButton : styles.primary}`}><SiteText name="copy_consulting_hero_and_navigation_book_free_call" />{" "}<ArrowUpRight size={18} aria-hidden="true" />
+  return <Link href={`${contact}#book`} data-cta={id} className={`${styles.button} ${dark ? styles.darkButton : styles.primary}`}><SiteText name="copy_consulting_hero_and_navigation_book_free_call" />{" "}<ArrowUpRight size={18} aria-hidden="true" />
   </Link>;
 }
 

@@ -1,3 +1,6 @@
+import { getPublicAppointmentSchedule } from "@/lib/appointments";
+import { dateAt } from "@/lib/appointment-config";
+import { AppointmentForm } from "@/components/appointments/AppointmentForm";
 import { getIntegrationOptions } from "@/lib/integrations";
 import { enabled } from "@/lib/integration-config";
 import { SiteText } from "@/components/edit/SiteText";
@@ -19,10 +22,10 @@ export async function generateMetadata() { return buildPageMetadata("contact"); 
 export const revalidate = 60;
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
-  const [params, cfg, page, integrations] = await Promise.all([searchParams, getSettings(), getPage("contact"),getIntegrationOptions()]);
+  const [params, cfg, page, integrations, schedule] = await Promise.all([searchParams, getSettings(), getPage("contact"),getIntegrationOptions(), getPublicAppointmentSchedule()]);
   if (page?.visible === false) notFound();
   const defaultTopic = contactTopic(params.topic);
-  const cal = enabled(integrations,"calendar") ? httpsLink(integrations.calendarUrl ?? process.env.NEXT_PUBLIC_CAL_URL) : undefined;
+  const cal = schedule && !schedule.enabled && enabled(integrations,"calendar") ? httpsLink(integrations.calendarUrl ?? process.env.NEXT_PUBLIC_CAL_URL) : undefined;
   const embed = enabled(integrations,"maps") ? (googleMapEmbed(cfg.contactMapEmbed) ?? googleMapEmbed(process.env.NEXT_PUBLIC_MAP_EMBED_URL)) : undefined;
   const address = enabled(integrations,"maps") ? cfg.contactMapAddress.trim() : "";
   const directions = mapDirections(address);
@@ -86,7 +89,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <div className={styles.formCard}><div className={styles.cardHeading}><span className={styles.badgeIcon}><Send size={23}/></span><div><h3><SiteText name="copy_contact_message_send_a_message" /></h3><p><SiteText name="copy_contact_message_fill_in_the_details_below" /></p></div></div><ContactForm key={defaultTopic} defaultTopic={defaultTopic}/></div>
             <aside className={styles.booking} aria-labelledby="book">
               <div className={styles.cardHeading}><span className={styles.badgeIcon}><CalendarDays size={23}/></span><div><h3 id="book"><SiteText name="copy_contact_message_book_a_free_call" /></h3><p><SiteText name="copy_contact_message_talk_through_your_needs_and_next_steps" /></p></div></div>
-              {cal ? <><iframe src={cal} title="Book a free consultation" loading="lazy" className={styles.calendar}/><a className={styles.textLink} href={cal} target="_blank" rel="noopener noreferrer"><SiteText name="copy_contact_message_open_booking_calendar" />{" "}<ArrowUpRight size={16}/></a></> : <div className={styles.bookingFallback}><h3><SiteText name="copy_contact_message_prefer_to_talk" /></h3><p><SiteText name="copy_contact_message_send_a_message_and_we_ll_arrange_a_suitable_time" /></p><a href="#message" className={styles.primary}><SiteText name="copy_contact_message_request_a_call" />{" "}<ArrowUpRight size={16}/></a></div>}
+              {schedule?.enabled ? <AppointmentForm first={dateAt()} last={dateAt(Date.now(),schedule.horizon)} duration={schedule.duration}/> : cal ? <><iframe src={cal} title="Book a free consultation" loading="lazy" className={styles.calendar}/><a className={styles.textLink} href={cal} target="_blank" rel="noopener noreferrer"><SiteText name="copy_contact_message_open_booking_calendar" />{" "}<ArrowUpRight size={16}/></a></> : <div className={styles.bookingFallback}><h3><SiteText name="copy_contact_message_prefer_to_talk" /></h3><p><SiteText name="copy_contact_message_send_a_message_and_we_ll_arrange_a_suitable_time" /></p><a href="#message" className={styles.primary}><SiteText name="copy_contact_message_request_a_call" />{" "}<ArrowUpRight size={16}/></a></div>}
               <div className={styles.note}><p className={styles.eyebrow}><SiteText name="copy_contact_message_before_you_get_in_touch" /></p><p><SiteText name="copy_contact_message_a_short_overview_of_your_goals_questions_or_project_re" /></p></div>
             </aside>
           </div>

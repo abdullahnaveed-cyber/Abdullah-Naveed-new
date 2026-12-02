@@ -5,7 +5,7 @@ import { getSettings, type SettingsKey } from "@/lib/settings";
 
 const hrefs = [
   { href: "/contact?topic=consulting", cta: "path-consulting" },
-  { href: "/contact?topic=enroll", cta: "path-training" },
+  { href: "/training#enroll", cta: "path-training" },
   { href: "/contact?topic=hiring", cta: "path-hire" },
 ];
 

@@ -1,0 +1,15 @@
+'use server';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/lib/admin-auth';
+import { adminDb } from '@/lib/firebase-admin';
+import { validDate, validSchedule, minutes, type Schedule, type AppointmentStatus } from '@/lib/appointment-config';
+import { BookingError, updateAppointment, rescheduleAppointment } from '@/lib/appointments';
+export async function saveSchedule(fd:FormData){await requireAdmin();const str=(key:string)=>String(fd.get(key)??'');const s:Schedule={enabled:fd.get('enabled')==='on',days:[...new Set(fd.getAll('days').map(Number))],start:str('start'),end:str('end'),duration:Number(str('duration')),horizon:Number(str('horizon')),blocked:[...new Set(str('blocked').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean))]};if(!validSchedule(s))return {error:'Choose working days, valid hours, duration and valid blocked dates (YYYY-MM-DD).'};try{await adminDb().collection('settings').doc('appointments').set(s);}catch{return {error:'Could not save availability. Please try again.'};}revalidatePath('/contact');revalidatePath('/admin/appointments');redirect('/admin/appointments?saved=1');}
+import { notifyAppointment } from '@/lib/appointment-notifications';
+function fields(fd:FormData){return {id:String(fd.get('id')??''),date:String(fd.get('date')??''),expected:String(fd.get('revision')??''),note:String(fd.get('note')??'').trim()};}
+const validId=(id:string)=>/^[A-Za-z0-9]{20}$/.test(id);
+function refresh(date:string){revalidatePath('/admin/appointments');redirect(`/admin/appointments?${validDate(date)?`date=${date}&`:''}updated=1`);}
+export async function changeAppointment(fd:FormData){await requireAdmin();const {id,date,expected,note}=fields(fd),status=String(fd.get('status')??'') as AppointmentStatus;if(!validId(id)||!expected||note.length>1000||!['confirmed','cancelled','completed'].includes(status))return {error:'Invalid appointment action.'};let a;try{a=await updateAppointment(id,status,Date.now(),expected,note,fd.get('clientAgreed')==='on');}catch(e){return {error:e instanceof BookingError?e.message:'Could not update appointment. Please try again.'};}if(status!=='completed'&&a.notification)await notifyAppointment(id,a.notification.version);refresh(date);}
+export async function proposeAppointment(fd:FormData){await requireAdmin();const {id,expected,note}=fields(fd),date=String(fd.get('newDate')??''),start=minutes(String(fd.get('newTime')??''));if(!validId(id)||!expected||note.length>1000||!validDate(date)||start<0)return {error:'Choose a valid date and time.'};let a;try{a=await rescheduleAppointment(id,date,start,expected,note);}catch(e){return {error:e instanceof BookingError?e.message:'Could not reschedule. The previous time remains unchanged.'};}if(a.notification)await notifyAppointment(id,a.notification.version);refresh(date);}
+export async function retryAppointmentEmail(fd:FormData){await requireAdmin();const {id,date}=fields(fd),version=String(fd.get('version')??'');if(!validId(id)||!/^[-a-f0-9]{36}$/.test(version))return {error:'Invalid notification.'};await notifyAppointment(id,version);refresh(date);}

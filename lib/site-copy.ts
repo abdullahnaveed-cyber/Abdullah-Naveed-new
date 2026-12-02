@@ -1,5 +1,31 @@
 // Public interface copy. Stable keys are stored in settings/site.
 export const COPY_DEFAULTS = {
+  "copy_contact_appointment_date": "Choose a date",
+  "copy_contact_appointment_times": "Available times",
+  "copy_contact_appointment_name": "Full name",
+  "copy_contact_appointment_email": "Email address",
+  "copy_contact_appointment_phone": "Phone / WhatsApp (optional)",
+  "copy_contact_appointment_notes": "What would you like to discuss? (optional)",
+  "copy_contact_appointment_submit": "Request free appointment",
+  "copy_contact_appointment_success": "Request received",
+  "copy_contact_appointment_no_slots": "No available times. Try another date.",
+
+  "copy_training_enrollment_eyebrow": "Admissions",
+  "copy_training_enrollment_heading": "Enroll in a course",
+  "copy_training_enrollment_intro": "Choose an available course and share your details. We will contact you about admission, course timings and next steps.",
+  "copy_training_enrollment_choose": "Select course",
+  "copy_training_enrollment_placeholder": "Choose a course",
+  "copy_training_enrollment_name": "Full name",
+  "copy_training_enrollment_email": "Email address",
+  "copy_training_enrollment_phone": "WhatsApp number",
+  "copy_training_enrollment_notes": "Anything we should know? (optional)",
+  "copy_training_enrollment_submit": "Submit enrollment request",
+  "copy_training_enrollment_success": "Enrollment request received",
+  "copy_training_enrollment_closed": "Admissions are currently closed",
+  "copy_training_enrollment_closed_help": "You can still enquire about future training opportunities.",
+  "copy_training_enrollment_contact": "Contact us about training",
+  "copy_training_enrollment_explore": "Explore courses",
+
   "copy_home_paths_what_brings_you_here": "What brings you here?",
   "copy_home_about_about_us": "About Us",
   "copy_home_affiliations_professional_affiliations": "Professional Affiliations",
@@ -1442,5 +1468,43 @@ export const COPY_GROUPS = [
       "copy_global_lead_placeholder_guide",
       "copy_global_lead_placeholder_footer"
     ]
-  }
+  },
+  {
+  "id": "copy-training-enrollment",
+  "page": "training",
+  "title": "Enrollment form",
+  "keys": [
+    "copy_training_enrollment_eyebrow",
+    "copy_training_enrollment_heading",
+    "copy_training_enrollment_intro",
+    "copy_training_enrollment_choose",
+    "copy_training_enrollment_placeholder",
+    "copy_training_enrollment_name",
+    "copy_training_enrollment_email",
+    "copy_training_enrollment_phone",
+    "copy_training_enrollment_notes",
+    "copy_training_enrollment_submit",
+    "copy_training_enrollment_success",
+    "copy_training_enrollment_closed",
+    "copy_training_enrollment_closed_help",
+    "copy_training_enrollment_contact",
+    "copy_training_enrollment_explore"
+  ]
+},
+  {
+  "id": "copy-contact-appointment",
+  "page": "contact",
+  "title": "Appointment form",
+  "keys": [
+    "copy_contact_appointment_date",
+    "copy_contact_appointment_times",
+    "copy_contact_appointment_name",
+    "copy_contact_appointment_email",
+    "copy_contact_appointment_phone",
+    "copy_contact_appointment_notes",
+    "copy_contact_appointment_submit",
+    "copy_contact_appointment_success",
+    "copy_contact_appointment_no_slots"
+  ]
+}
 ] as const;

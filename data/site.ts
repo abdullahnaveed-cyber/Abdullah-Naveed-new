@@ -17,7 +17,7 @@ export const site = {
   description:
     "Abdullah Naveed is a brand strategy and AI marketing consultant and e-commerce trainer based in Karachi, Pakistan.",
   valueStatement: "",
-  bookCall: { label: "Book Free Call", href: "/contact" },
+  bookCall: { label: "Book Free Call", href: "/contact#book" },
   portrait: { src: "/portrait.png", alt: "Portrait of Abdullah Naveed" },
 } as const;
 

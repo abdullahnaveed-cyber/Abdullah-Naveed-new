@@ -1,3 +1,4 @@
+import { EnrollmentForm } from "@/components/training/EnrollmentForm";
 import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,11 +22,12 @@ export async function generateMetadata() { return buildPageMetadata("training");
 export const revalidate = 60;
 const container = `${styles.container} mx-auto max-w-7xl px-5 md:px-8`;
 const section = `${styles.section} py-12 md:py-16`;
-const enroll = "/contact?topic=enroll";
+const enroll = "#enroll";
 const learningCategories = new Set(["Workshops", "Guest Sessions", "Alumni Meetups", "Academic Activities", "Corporate Training"]);
 
 
-export default async function TrainingPage() {
+export default async function TrainingPage({searchParams}: {searchParams?: Promise<{course?:string | string[]}>} = {}) {
+  const requested = (await searchParams)?.course;
   const [courseRecords, faqRecords, cfg, page, problemRecords, feedback, activityRecords] = await Promise.all([
     getCourses(), getFaqs("training"), getSettings(), getPage("training"), getProblems(), getAudienceTestimonials(), getActivities(),
   ]);
@@ -86,7 +88,8 @@ export default async function TrainingPage() {
     <section id="learning-journey" className={`${container} ${section}`} aria-labelledby="training-journey"><header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_training_learning_journey_your_next_steps" /></p><h2 id="training-journey"><SiteText name="copy_training_learning_journey_your_learning_journey" /></h2></div><p><SiteText name="copy_training_learning_journey_a_simple_path_from_choosing_a_course_to_getting_starte" /></p></header><ol className={styles.journey}>{journey.map((s,i) => <li key={s.title}><div className={styles.journeyTop}><span>{String(i+1).padStart(2,"0")}</span><span className={styles.icon}><SmartIcon title={s.title} context="method" fields={{iconMode:"manual",iconName:s.icon}} size={24} /></span></div><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol></section>
     {activities.length > 0 && <section id="training-activities" className={`${container} ${section}`} aria-labelledby="training-events"><header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_training_training_activities_beyond_the_classroom" /></p><h2 id="training-events"><SiteText name="copy_training_training_activities_learning_in_action" /></h2></div><Link href="/activities" className={styles.textLink}><SiteText name="copy_training_training_activities_view_all_activities" />{" "}<ArrowUpRight size={17} aria-hidden="true" /></Link></header><ActivityCards items={activities} /></section>}
     {reviews.length > 0 && <Testimonials items={reviews} />}
-    {faqs.length > 0 && <section id="faq" className={`${container} ${section} ${styles.split}`} aria-labelledby="training-faq"><div className={styles.splitIntro}><p className={styles.eyebrow}><SiteText name="copy_training_faq_good_to_know" /></p><h2 id="training-faq"><SiteText name="copy_training_faq_questions_about_training" /></h2><p><SiteText name="copy_training_faq_have_another_question_about_a_course_or_admission" /></p><Link href={enroll} className={styles.secondary}><SiteText name="copy_training_faq_ask_me_directly" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Link></div><div className={styles.faqList}>{faqs.map((f,i) => <details key={`${f.q}-${i}`}><summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div></section>}
+    {faqs.length > 0 && <section id="faq" className={`${container} ${section} ${styles.split}`} aria-labelledby="training-faq"><div className={styles.splitIntro}><p className={styles.eyebrow}><SiteText name="copy_training_faq_good_to_know" /></p><h2 id="training-faq"><SiteText name="copy_training_faq_questions_about_training" /></h2><p><SiteText name="copy_training_faq_have_another_question_about_a_course_or_admission" /></p><Link href="/contact?topic=training#message" className={styles.secondary}><SiteText name="copy_training_faq_ask_me_directly" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Link></div><div className={styles.faqList}>{faqs.map((f,i) => <details key={`${f.q}-${i}`}><summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div></section>}
     <section className={`${container} ${section}`} aria-labelledby="training-cta"><div className={styles.finalCta}><div><p className={styles.eyebrow}><SiteText name="copy_training_training_cta_take_the_next_step" /></p><h2 id="training-cta"><SiteText name="copy_training_training_cta_ready_to_start_learning" /></h2><p><SiteText name="copy_training_training_cta_send_a_short_message_and_i_ll_reply_with_the_next_step" /></p></div><Link href={enroll} data-cta="training-band" className={styles.primary}><SiteText name="copy_training_training_cta_enroll_now" />{" "}<ArrowUpRight size={18} aria-hidden="true" /></Link></div></section>
+    <section id="enroll" className={`${container} ${section} scroll-mt-28`} aria-labelledby="enroll-heading"><div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"><div className={styles.splitIntro}><p className={styles.eyebrow}><SiteText name="copy_training_enrollment_eyebrow"/></p><h2 id="enroll-heading"><SiteText name="copy_training_enrollment_heading"/></h2><p><SiteText name="copy_training_enrollment_intro"/></p><a href="#courses" className={styles.textLink}><SiteText name="copy_training_enrollment_explore"/> <ArrowUpRight size={16}/></a></div><div className="min-w-0 rounded-panel bg-card p-5 sm:p-8"><EnrollmentForm key={typeof requested==='string'?requested:''} courses={open.map(({slug,title})=>({slug,title}))} initialCourse={typeof requested==='string'?requested:''}/></div></div></section>
   </div>;
 }
