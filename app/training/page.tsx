@@ -26,11 +26,7 @@ const enroll = "#enroll";
 const learningCategories = new Set(["Workshops", "Guest Sessions", "Alumni Meetups", "Academic Activities", "Corporate Training"]);
 
 
-export default async function TrainingPage(
-  { searchParams }: {
-    searchParams: Promise<{ course?: string | string[] }>
-  }
-) {
+export default async function TrainingPage({ searchParams }: { searchParams: Promise<{ course?: string | string[] }> }) {
   const requested = (await searchParams)?.course;
   const [courseRecords, faqRecords, cfg, page, problemRecords, feedback, activityRecords] = await Promise.all([
     getCourses(), getFaqs("training"), getSettings(), getPage("training"), getProblems(), getAudienceTestimonials(), getActivities(),
