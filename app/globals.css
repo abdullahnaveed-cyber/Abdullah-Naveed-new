@@ -47,7 +47,7 @@ body { background: var(--page); color: var(--ink); -webkit-font-smoothing: antia
 }
 
 .footer-marquee {
-  animation: footer-marquee-ltr 30s linear infinite;
+  animation: footer-marquee-ltr 22s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -64,24 +64,6 @@ body { background: var(--page); color: var(--ink); -webkit-font-smoothing: antia
 .prose-lite ol { list-style: decimal; padding-left: 1.25rem; margin: 1rem 0; }
 .prose-lite a { color: var(--brand-dark); text-decoration: underline; }
 .prose-lite blockquote { border-left: 3px solid var(--brand); padding-left: 1rem; color: var(--muted); }
-@keyframes footer-marquee-ltr {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.footer-marquee {
-  animation: footer-marquee-ltr 30s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-marquee {
-    animation: none;
-  }
-}
 
 /* Filled social glyphs inherit the footer's configurable accent. */
 .site-footer-social { color: var(--social-accent, var(--brand)); background: color-mix(in srgb, var(--social-accent, var(--brand)) 16%, transparent); }

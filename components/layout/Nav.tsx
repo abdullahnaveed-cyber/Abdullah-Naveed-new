@@ -61,7 +61,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
       "block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200",
       isActive(href)
         ? "bg-ink text-white"
-        : "text-ink/80 hover:bg-[#C9A227]/15 hover:text-[#B8860B]",
+        : "text-ink/80 hover:bg-brand/15 hover:text-brand-dark",
     );
 
   return (
@@ -71,14 +71,14 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
         hidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
-      <nav aria-label="Main" className="mx-auto max-w-7xl px-5 md:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="relative top-5 shrink-0 text-base font-semibold tracking-tight">
-            {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="max-w-[240px] object-contain" /> : site.wordmark}
+      <nav aria-label="Main" className="mx-auto max-w-7xl px-3 sm:px-5 md:px-8">
+        <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <Link href="/" className="flex min-w-0 flex-1 items-center self-center text-base font-semibold tracking-tight xl:w-full xl:max-w-[240px] xl:justify-self-start">
+            {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-h-12 max-w-full object-contain object-left md:max-h-16 xl:max-h-20" /> : <span className="truncate">{site.wordmark}</span>}
           </Link>
 
           {/* Desktop: rounded glass pill with the links */}
-          <ul className={cn("hidden items-center gap-1 p-1 xl:flex", glass)}>
+          <ul className={cn("hidden items-center justify-center gap-1 p-1 xl:flex xl:justify-self-center", glass)}>
             {navLinks.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={item(l.href)}>
@@ -88,8 +88,8 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
             ))}
           </ul>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Button href={site.bookCall.href} data-cta="nav-book-call" className="shrink-0 px-4 py-2">
+          <div className="flex shrink-0 items-center justify-end gap-2 xl:justify-self-end">
+            <Button href={site.bookCall.href} data-cta="nav-book-call" className="h-10 shrink-0 whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm">
               {site.bookCall.label}
             </Button>
 
@@ -100,7 +100,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((v) => !v)}
-              className={cn("flex h-10 w-10 items-center justify-center text-ink xl:hidden", glass)}
+              className={cn("flex h-10 w-10 shrink-0 items-center justify-center text-ink xl:hidden", glass)}
             >
               {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
@@ -111,7 +111,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
         {open && (
           <ul
             id="mobile-menu"
-            className="mb-2 flex flex-col gap-1 rounded-3xl border border-white/50 bg-white/90 p-2 shadow-[0_8px_30px_-18px_rgba(15,17,21,0.3)] backdrop-blur-xl xl:hidden"
+            className="mb-2 flex max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-y-auto rounded-3xl border border-white/50 bg-white/90 p-2 shadow-[0_8px_30px_-18px_rgba(15,17,21,0.3)] backdrop-blur-xl xl:hidden"
           >
             {navLinks.map((l) => (
               <li key={l.href}>
