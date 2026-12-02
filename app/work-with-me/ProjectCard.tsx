@@ -1,0 +1,19 @@
+import Link from "next/link";
+import { ArrowUpRight, Briefcase } from "lucide-react";
+import type { WorkItem } from "@/data/work";
+import { safeCardImage, safeLink, workPath } from "@/lib/home-content";
+import s from "./work.module.css";
+
+export function ProjectVisual({ project, eager = false }: { project: WorkItem; eager?: boolean }) {
+  const image = safeCardImage(project.image);
+  return <div className={s.projectImage}>{image ? <img src={image} alt={project.title} loading={eager?"eager":"lazy"} decoding="async"/> : <div className={s.imageFallback} aria-hidden="true"><Briefcase size={38} strokeWidth={1.5}/><span>Selected work</span></div>}</div>;
+}
+export function WorkProjectCard({ project:w }: { project:WorkItem }) {
+  const detail=workPath(w.id), external=safeLink(w.href);
+  return <li className={s.projectCard}>
+    {detail?<Link href={detail} aria-label={`View ${w.title}`} className={s.projectMedia}><ProjectVisual project={w}/></Link>:<ProjectVisual project={w}/>}
+    <div className={s.projectCopy}>{w.category&&<p className={s.eyebrow}>{w.category}</p>}<h3>{w.title}</h3>{w.client&&<p className={s.projectClient}>{w.client}</p>}{w.summary&&<p className={s.summary}>{w.summary}</p>}
+      {detail?<Link href={detail} className={s.textLink}>View Case Study <ArrowUpRight size={17} aria-hidden="true"/></Link>:external?<a href={external} className={s.textLink}>View Project <ArrowUpRight size={17} aria-hidden="true"/></a>:null}
+    </div>
+  </li>;
+}
