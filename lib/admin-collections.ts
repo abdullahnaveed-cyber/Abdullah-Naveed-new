@@ -1,3 +1,4 @@
+import type { DatePrecision } from "./admin-dates";
 import { iconCollections, iconNames } from "./smart-icons";
 export type Field = {
   name: string;
@@ -11,6 +12,9 @@ export type Field = {
   maxImageChars?: number;
   help?: string;
   options?: string[];
+  datePicker?: DatePrecision;
+  allowDateRange?: boolean;
+  presentAsEmpty?: boolean;
 };
 export type CollectionConfig = {
   label: string;
@@ -141,7 +145,7 @@ export const collections: Record<string, CollectionConfig> = {
     listLabel: (d) => s(d.course), listMeta: (d) => [s(d.start), s(d.notes)].filter(Boolean).join(" · "),
     fields: [
       { name: "course", label: "Course", type: "text", required: true, max: 100 },
-      { name: "start", label: "Start date", type: "text", required: true, max: 60, help: "For example: 5 January 2027" },
+      { name: "start", label: "Start date", type: "text", datePicker: "day", required: true, max: 60, help: "For example: 5 January 2027" },
       { name: "notes", label: "Notes (optional)", type: "textarea", max: 300 },
       order,
     ],
@@ -167,8 +171,8 @@ export const collections: Record<string, CollectionConfig> = {
       { name: "org", label: "Organisation", type: "text", required: true, max: 120 },
       { name: "role", label: "Role", type: "text", max: 120 },
       { name: "group", label: "Where it shows (type: current or past)", type: "text", required: true, max: 10, help: "Type current (What I do now) or past (Past experience)." },
-      { name: "start", label: "Start date", type: "text", max: 30, help: "For example: Jan 2023" },
-      { name: "end", label: "End date", type: "text", max: 30, help: "Leave empty if still working there (shows 'Present')." },
+      { name: "start", label: "Start date", type: "text", datePicker: "month", max: 30, help: "For example: Jan 2023" },
+      { name: "end", label: "End date", type: "text", datePicker: "month", presentAsEmpty: true, max: 30, help: "Leave empty if still working there (shows 'Present')." },
       { name: "note", label: "Short note (optional)", type: "textarea", max: 300 },
       { name: "details", label: "Bullet points (one per line)", type: "textarea", max: 3000, help: "Each line becomes one bullet point. Example: Course Delivery: Delivered training..." },
       order,
@@ -180,7 +184,7 @@ export const collections: Record<string, CollectionConfig> = {
     fields: [
       { name: "institution", label: "Institution", type: "text", required: true, max: 150 },
       { name: "degree", label: "Degree or program", type: "text", max: 150 },
-      { name: "years", label: "Years", type: "text", max: 40, help: "For example: 2018 – 2022" },
+      { name: "years", label: "Years", type: "text", datePicker: "range", allowDateRange: true, max: 40, help: "For example: 2018 – 2022" },
       { name: "note", label: "Short note (optional)", type: "textarea", max: 300 },
       order,
     ],
@@ -192,7 +196,7 @@ export const collections: Record<string, CollectionConfig> = {
     fields: [
       { name: "title", label: "Certification name", type: "text", required: true, max: 150 },
       { name: "issuer", label: "Issued by", type: "text", max: 150 },
-      { name: "year", label: "Year", type: "text", max: 20 },
+      { name: "year", label: "Year", type: "text", datePicker: "year", allowDateRange: true, max: 20 },
       { name: "details", label: "Courses (one per line, optional)", type: "textarea", max: 2000, help: "Each line becomes one course under this certification." },
       { name: "link", label: "Credential verification link (optional)", type: "text", max: 500, pattern: /^https:\/\//, patternMessage: "Link must start with https://" },
       { name: "issueDate", label: "Issue date (optional)", type: "date" },
@@ -241,7 +245,7 @@ export const collections: Record<string, CollectionConfig> = {
     listLabel: (d) => s(d.title), listMeta: (d) => s(d.year),
     fields: [
       { name: "title", label: "Achievement", type: "text", required: true, max: 150 },
-      { name: "year", label: "Year", type: "text", max: 40 },
+      { name: "year", label: "Year", type: "text", datePicker: "year", allowDateRange: true, max: 40 },
       { name: "text", label: "Details (optional)", type: "textarea", max: 600 },
       order,
     ],

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { FieldValue } from "firebase-admin/firestore";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
+import { isCalendarDate } from "@/lib/admin-dates";
 import { collections } from "@/lib/admin-collections";
 import { publicHttps } from "@/lib/activities";
 import { slugify } from "@/lib/slug";
@@ -43,13 +44,9 @@ export async function saveItem(formData: FormData): Promise<Result> {
     if (f.type === "number") { const n = Number(v); data[f.name] = v && Number.isFinite(n) ? n : 0; continue; }
     if (f.required && !v) return { error: `${f.label} is required.` };
     if (f.max && v.length > f.max) return { error: `${f.label} is too long (max ${f.max} characters).` };
-    if (f.type === "date" && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { error: `${f.label} must be a valid date.` };
+    if (f.type === "date" && v && !isCalendarDate(v)) return { error: `${f.label} must be a valid date.` };
     if (f.pattern && v && !f.pattern.test(v)) return { error: f.patternMessage ?? `${f.label} is not valid.` };
     if ((key === "activities" || key === "certifications") && v && (f.name === "link" || f.name === "videoUrl") && !publicHttps(v)) return { error: `${f.label} must be a valid HTTPS URL.` };
-    if ((key === "activities" || key === "certifications") && f.type === "date" && v) {
-      const date = new Date(`${v}T00:00:00Z`);
-      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== v) return { error: `${f.label} must be a real calendar date.` };
-    }
     if ((key === "affiliations" || key === "testimonials") && v && (f.name === "href" || f.name === "videoUrl") && !publicHttps(v)) return { error: `${f.label} must be a valid HTTPS URL.` };
     if (key === "work" && f.name === "href" && v && !safeLink(v)) return { error: "Project website must be a safe link." };
     data[f.name] = v;

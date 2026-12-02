@@ -1,3 +1,4 @@
+import { DateInput } from "./DateInput";
 import { SmartIconPicker } from "./SmartIconPicker";
 import { iconCollections } from "@/lib/smart-icons";
 import type { CollectionConfig, Field } from "@/lib/admin-collections";
@@ -31,6 +32,9 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
 
 function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unknown; locked: boolean }) {
   const fid = `${id}-${f.name}`;
+  if (f.type === "date" || f.datePicker) {
+    return <DateInput id={fid} name={f.name} label={f.label} defaultValue={String(value ?? "")} required={f.required} max={f.max} help={f.help} locked={locked} precision={f.datePicker ?? "day"} iso={f.type === "date"} allowRange={f.allowDateRange} presentAsEmpty={f.presentAsEmpty}/>;
+  }
   if (f.type === "image") {
     return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} maxSide={f.name === "iconUrl" ? 256 : undefined} keepAlpha={f.name === "issuerLogo" || f.name === "iconUrl" || f.name === "logo"} />;
   }
