@@ -17,6 +17,8 @@ export default async function EditorPage() {
     id: s.id,
     title: s.title,
     help: s.help,
+    page: s.page,
+    manage: s.manage,
     fields: s.keys.map((k) => {
       initial[k] = typeof cfg[k] === "string" ? (cfg[k] as string) : cfg[k] == null ? "" : String(cfg[k]);
       return { key: k, label: labels[k] ?? k };

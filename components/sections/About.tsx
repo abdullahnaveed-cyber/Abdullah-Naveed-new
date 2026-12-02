@@ -1,3 +1,4 @@
+import { SiteText } from "@/components/edit/SiteText";
 import { getSettings, type SettingsKey } from "@/lib/settings";
 import { Reveal } from "@/components/ui/Reveal";
 import { CountUp } from "@/components/ui/CountUp";
@@ -20,11 +21,9 @@ export async function About() {
           <h2
             id="about-heading"
             className="text-2xl font-semibold tracking-tight md:text-3xl"
-          >
-            About Us
-          </h2>
+          ><SiteText name="copy_home_about_about_us" /></h2>
 
-          <p className="mt-4 text-base font-medium leading-relaxed">
+          <p className="mt-4 text-base leading-relaxed">
             {lead}
             {lead && rest ? " " : null}
             {rest && <span className="text-[#cc991d]">{rest}</span>}
@@ -34,7 +33,7 @@ export async function About() {
             <dl className="mt-6 grid w-full grid-cols-2 gap-6 md:flex md:justify-between md:gap-10">
               {stats.map((s) => (
                 <div key={s.label}>
-                  <dd className="text-xl font-semibold tracking-tight md:text-2xl lg:text-3xl">
+                  <dd className="text-xl font-medium tracking-tight md:text-2xl lg:text-3xl">
                     <CountUp value={s.value} />
                   </dd>
                   <dt className="mt-1 text-xs text-muted md:text-sm">{s.label}</dt>

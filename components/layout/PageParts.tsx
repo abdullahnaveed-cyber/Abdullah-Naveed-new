@@ -16,7 +16,7 @@ export function PageHero({ title, answer, cta, editId }: { title: string; answer
   return <EditableSection id={editId} label={`${title}: heading`}>{hero}</EditableSection>;
 }
 
-export function PageSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function PageSection({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
       <h2 id={id} className="mb-6 text-2xl font-semibold tracking-tight md:text-3xl">{title}</h2>

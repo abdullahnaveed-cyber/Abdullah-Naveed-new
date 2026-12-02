@@ -1,3 +1,4 @@
+import { SiteText } from "@/components/edit/SiteText";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/icons/FilledIcons";
@@ -14,7 +15,7 @@ export function ActivityCards({ items }: { items: Activity[] }) {
       <h3 className="text-lg font-semibold tracking-tight"><Link href={`/activities/${a.slug}`} className="hover:underline">{a.title}</Link></h3>
       <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{a.summary}</p>
       <p className="mt-4 text-xs text-muted">{[activityDate(a.date), a.organization, a.location].filter(Boolean).join(" · ")}</p>
-      <div className="mt-auto pt-4"><Link href={`/activities/${a.slug}`} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-medium hover:bg-brand-dark hover:text-white">View Activity <ArrowUpRight size={15} aria-hidden="true" /></Link></div>
+      <div className="mt-auto pt-4"><Link href={`/activities/${a.slug}`} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-medium hover:bg-brand-dark hover:text-white"><SiteText name="copy_activities_activity_cards_view_activity" />{" "}<ArrowUpRight size={15} aria-hidden="true" /></Link></div>
     </li>;
   })}</ul>;
 }

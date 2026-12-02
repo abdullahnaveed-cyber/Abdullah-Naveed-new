@@ -1,3 +1,4 @@
+import { NavigationLabel, SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube, FaFacebookF } from "react-icons/fa";
@@ -13,16 +14,17 @@ const DEFAULTS = {
 };
 
 export async function Footer() {
-  const cfg = (await getSettings()) as Record<string, string | undefined>;
+  const cfg = await getSettings();
+  const legacy = cfg as Record<string, string | undefined>;
 
   // Prefer the dedicated footer logo; fall back to the header logo.
   const logo = cfg.footerLogoImage || cfg.logoImage || "";
   const logoHeight = Math.min(80, Math.max(20, Number(cfg.footerLogoHeight) || 48));
 
-  const bg = cfg.footerBgColor || DEFAULTS.bg;
-  const text = cfg.footerTextColor || DEFAULTS.text;
-  const accent = cfg.footerAccentColor || DEFAULTS.accent;
-  const glow = cfg.footerGlowColor || DEFAULTS.glow;
+  const bg = legacy.footerBgColor || DEFAULTS.bg;
+  const text = legacy.footerTextColor || DEFAULTS.text;
+  const accent = legacy.footerAccentColor || DEFAULTS.accent;
+  const glow = legacy.footerGlowColor || DEFAULTS.glow;
 
   const socials = [
     { label: "YouTube", href: cfg.youtube, Icon: FaYoutube },
@@ -37,9 +39,7 @@ export async function Footer() {
       <div className="overflow-hidden py-6">
         <div className="footer-marquee flex w-max whitespace-nowrap text-6xl font-semibold tracking-tight md:text-8xl">
           {[0, 1].map((k) => (
-            <span key={k} className="flex items-center gap-12 pr-12">
-              Contact Me
-              <span style={{ color: accent }}>•</span>
+            <span key={k} className="flex items-center gap-12 pr-12"><SiteText name="copy_global_footer_contact_me" /><span style={{ color: accent }}>•</span>
             </span>
           ))}
         </div>
@@ -65,12 +65,12 @@ export async function Footer() {
 
         {/* Column 2: Quick Links */}
         <nav aria-label="Footer navigation" className="min-w-0">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60">Quick Links</p>
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_quick_links" /></p>
           <ul className="flex flex-col gap-2 text-sm">
             {navLinks.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className="opacity-80 transition hover:opacity-100">
-                  {p.label}
+                  <NavigationLabel href={p.href} fallback={p.label} />
                 </Link>
               </li>
             ))}
@@ -81,13 +81,13 @@ export async function Footer() {
         <div className="min-w-0 space-y-2">
           {cfg.email && (
             <div>
-              <p className="mb-1 text-xs uppercase tracking-wider opacity-60">Email</p>
+              <p className="mb-1 text-xs uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_email" /></p>
               <a href={`mailto:${cfg.email}`} className="block break-words text-sm hover:opacity-80">{cfg.email}</a>
             </div>
           )}
           {cfg.phone && (
             <div>
-              <p className="mb-1 text-xs uppercase tracking-wider opacity-60">Phone</p>
+              <p className="mb-1 text-xs uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_phone" /></p>
               <a href={`tel:${cfg.phone}`} className="block break-words text-sm hover:opacity-80">{cfg.phone}</a>
             </div>
           )}
@@ -98,13 +98,13 @@ export async function Footer() {
           <LeadForm
             source="footer"
             variant="footer"
-            label="Ready to Transform Your Mindset?"
-            cta="Subscribe"
-            success="Thanks for signing up!"
+            label={cfg.copy_global_footer_ready_to_transform_your_mindset}
+            cta={cfg.copy_global_footer_subscribe}
+            success={cfg.copy_global_footer_thanks_for_signing_up}
           />
           {socials.length > 0 && (
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60">Follow Me</p>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_follow_me" /></p>
               <ul className="flex flex-wrap gap-2">
                 {socials.map(({ label, href, Icon }) => (
                   <li key={label}>
@@ -130,7 +130,7 @@ export async function Footer() {
         className="flex items-center justify-center px-5 pb-24 pt-4 text-xs opacity-80 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
-        <p>© {new Date().getFullYear()} Abdullah Naveed. All rights reserved. <a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a></p>
+        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a></p>
       </div>
 
       <div

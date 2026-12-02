@@ -1,3 +1,4 @@
+import { SiteText } from "@/components/edit/SiteText";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -27,7 +28,7 @@ export const dynamic = "force-dynamic";
 const FALLBACK_INTRO = "I'm a brand strategy and AI marketing consultant, e-commerce specialist and trainer based in Karachi, Pakistan.";
 const container = "mx-auto max-w-7xl px-5 md:px-8";
 
-function Section({ id, title, children, label }: { id: string; title: string; children: ReactNode; label?: string }) {
+function Section({ id, title, children, label }: { id: string; title: ReactNode; children: ReactNode; label?: ReactNode }) {
   return <section id={id} aria-labelledby={`${id}-heading`} className={`${container} ${styles.section} py-12 md:py-14`}>
     <div className={styles.sectionHeader}>
       {label && <p className={styles.eyebrow}>{label}</p>}
@@ -45,14 +46,14 @@ function Timeline({ roles, current }: { roles: RoleItem[]; current: boolean }) {
         <div className={styles.timelineMeta}>
           <span className={styles.timelineDot} aria-hidden="true" />
           {period && <span className={styles.period}>{period}</span>}
-          {current && <span className={styles.currentTag}>Current role</span>}
+          {current && <span className={styles.currentTag}><SiteText name="copy_about_hero_and_navigation_current_role" /></span>}
         </div>
         <article className={styles.roleCard}>
           <h3>{r.role || r.org}</h3>
           {r.role && <p className={styles.organization}>{r.org}</p>}
           {r.note && <p className={styles.bodyText}>{r.note}</p>}
           {r.details.length > 0 && <details className={styles.roleDetails}>
-            <summary>Responsibilities & impact</summary>
+            <summary><SiteText name="copy_about_hero_and_navigation_responsibilities_impact" /></summary>
             <ul>{r.details.map((b, n) => <li key={n}>{b}</li>)}</ul>
           </details>}
         </article>
@@ -77,37 +78,37 @@ export default async function AboutPage() {
   const hasStory = paragraphs.length > 0 || Boolean(photoSrc(cfg.storyImage));
   const stats = [1, 2, 3, 4].map(i => ({ value: cfg[`stat${i}Value` as SettingsKey].trim(), label: cfg[`stat${i}Label` as SettingsKey].trim() })).filter(s => s.value && s.label);
   const links = [
-    { id: "story", label: "My story", show: hasStory },
-    { id: "statement", label: "Professional statement", show: !!profile.statement },
-    { id: "current", label: "Current roles", show: roles.current.length > 0 },
-    { id: "past", label: "Past experience", show: roles.past.length > 0 },
-    { id: "expertise", label: "Expertise", show: profile.expertise.length > 0 },
-    { id: "education", label: "Education", show: profile.education.length > 0 },
-    { id: "certifications", label: "Credentials", show: profile.certifications.length > 0 },
-    { id: "achievements", label: "Achievements", show: profile.achievements.length > 0 },
-    { id: "skills", label: "Technical skills", show: profile.skills.length > 0 },
-    { id: "cv", label: "Curriculum vitae", show: !!cvConfig?.publicEnabled },
+    { id: "story", label: cfg.copy_about_links_my_story, show: hasStory },
+    { id: "statement", label: cfg.copy_about_links_professional_statement, show: !!profile.statement },
+    { id: "current", label: cfg.copy_about_links_current_roles, show: roles.current.length > 0 },
+    { id: "past", label: cfg.copy_about_links_past_experience, show: roles.past.length > 0 },
+    { id: "expertise", label: cfg.copy_about_links_expertise, show: profile.expertise.length > 0 },
+    { id: "education", label: cfg.copy_about_links_education, show: profile.education.length > 0 },
+    { id: "certifications", label: cfg.copy_about_links_credentials, show: profile.certifications.length > 0 },
+    { id: "achievements", label: cfg.copy_about_links_achievements, show: profile.achievements.length > 0 },
+    { id: "skills", label: cfg.copy_about_links_technical_skills, show: profile.skills.length > 0 },
+    { id: "cv", label: cfg.copy_about_links_curriculum_vitae, show: !!cvConfig?.publicEnabled },
   ].filter(x => x.show);
 
   return <div className={styles.page}>
     <JsonLd data={siteGraphFromSettings(cfg)} />
     <JsonLd data={breadcrumb([["Home", "/"], ["About", "/about"]])} />
 
-    <EditableSection id="about" label="About page: heading">
+    <EditableSection id="copy-about-about-title" label="About page: heading">
       <section className={`${container} ${styles.hero}`} aria-labelledby="about-title">
         <div className={styles.heroGrid}>
           <div className={styles.heroMain}>
-            <p className={styles.eyebrow}>About me</p>
-            <h1 id="about-title">About <span>{name}</span></h1>
+            <p className={styles.eyebrow}><SiteText name="copy_about_about_title_about_me" /></p>
+            <h1 id="about-title"><SiteText name="copy_about_about_title_about" />{" "}<span>{name}</span></h1>
             {profile.title && <p className={styles.heroTitle}>{profile.title}</p>}
             <p className={styles.intro}>{intro}</p>
             <div className={styles.actions}>
-              <Button href="/contact" data-cta="about-hero">Book Free Call <ArrowUpRight size={16} aria-hidden="true" /></Button>
-              {hasStory && <a href="#story" className={styles.textLink}>Read my story <ArrowDown size={16} aria-hidden="true" /></a>}
+              <Button href="/contact" data-cta="about-hero"><SiteText name="copy_about_about_title_book_free_call" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Button>
+              {hasStory && <a href="#story" className={styles.textLink}><SiteText name="copy_about_about_title_read_my_story" />{" "}<ArrowDown size={16} aria-hidden="true" /></a>}
             </div>
           </div>
           {links.length > 0 && <nav aria-label="On this page" className={styles.chapterNav}>
-            <p className={styles.eyebrow}>Explore my profile</p>
+            <p className={styles.eyebrow}><SiteText name="copy_about_about_title_explore_my_profile" /></p>
             <ol>{links.map((link, i) => <li key={link.id}><a href={`#${link.id}`}><span className={styles.chapterNumber}>{String(i + 1).padStart(2, "0")}</span><span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" /></a></li>)}</ol>
           </nav>}
         </div>
@@ -116,7 +117,7 @@ export default async function AboutPage() {
     </EditableSection>
 
     {hasStory && <EditableSection id="story" label="About page: My story">
-      <Section id="story" title="My story" label="The person behind the work">
+      <Section id="story" title={<SiteText name="copy_about_story_my_story" />} label={<SiteText name="copy_about_story_the_person_behind_the_work" />}>
         <div className={`${styles.storyGrid} ${photos.length === 0 ? styles.storyNoImage : ""}`}>
           {photos.length > 0 && <StoryPortrait sources={photos} name={name} />}
           <div className={styles.storyText}>
@@ -126,41 +127,41 @@ export default async function AboutPage() {
       </Section>
     </EditableSection>}
 
-    {profile.statement && <Section id="statement" title="Professional statement">
+    {profile.statement && <Section id="statement" title={<SiteText name="copy_about_statement_professional_statement" />}>
       <div className={styles.statement}><span aria-hidden="true">“</span><p>{profile.statement}</p></div>
     </Section>}
 
-    {roles.current.length > 0 && <Section id="current" title="What I do now" label="Professional journey"><Timeline roles={roles.current} current /></Section>}
-    {roles.past.length > 0 && <Section id="past" title="Past experience" label="Professional journey"><Timeline roles={roles.past} current={false} /></Section>}
+    {roles.current.length > 0 && <Section id="current" title={<SiteText name="copy_about_current_what_i_do_now" />} label={<SiteText name="copy_about_current_professional_journey" />}><Timeline roles={roles.current} current /></Section>}
+    {roles.past.length > 0 && <Section id="past" title={<SiteText name="copy_about_past_past_experience" />} label={<SiteText name="copy_about_past_professional_journey" />}><Timeline roles={roles.past} current={false} /></Section>}
 
-    {profile.expertise.length > 0 && <Section id="expertise" title="Areas of expertise">
+    {profile.expertise.length > 0 && <Section id="expertise" title={<SiteText name="copy_about_expertise_areas_of_expertise" />}>
       <ul className={styles.expertise}>{profile.expertise.map((x, i) => <li key={i}><SmartIcon title={x.title} context="expertise" secondary={x.text} fields={x} size={21} className="text-brand"/><div><h3>{x.title}</h3>{x.text && <p>{x.text}</p>}</div></li>)}</ul>
     </Section>}
 
-    {profile.education.length > 0 && <Section id="education" title="Education">
+    {profile.education.length > 0 && <Section id="education" title={<SiteText name="copy_about_education_education" />}>
       <ul className={styles.recordGrid}>{profile.education.map((e, i) => <li className={styles.record} key={i}>
         <span className={styles.recordIcon}><SmartIcon title={e.degree || e.institution} context="education" fields={e} size={20}/></span>
         <div><h3>{e.degree || e.institution}</h3>{e.degree && <p className={styles.organization}>{e.institution}</p>}{e.years && <p className={styles.recordDate}>{e.years}</p>}{e.note && <p className={styles.bodyText}>{e.note}</p>}</div>
       </li>)}</ul>
     </Section>}
 
-    {profile.certifications.length > 0 && <Section id="certifications" title="Certifications & Credentials" label="Continuous learning">
+    {profile.certifications.length > 0 && <Section id="certifications" title={<SiteText name="copy_about_certifications_certifications_credentials" />} label={<SiteText name="copy_about_certifications_continuous_learning" />}>
       <ul className={styles.credentials}>{profile.certifications.map((c, i) => <CertificationCard key={i} item={c} />)}</ul>
     </Section>}
 
-    {profile.achievements.length > 0 && <Section id="achievements" title="Achievements & Recognition">
+    {profile.achievements.length > 0 && <Section id="achievements" title={<SiteText name="copy_about_achievements_achievements_recognition" />}>
       <ul className={styles.recordGrid}>{profile.achievements.map((a, i) => <li className={styles.record} key={i}>
         <span className={styles.recordIcon}><SmartIcon title={a.title} secondary={a.text} context="achievement" fields={a} size={20}/></span>
         <div>{a.year && <p className={styles.recordDate}>{a.year}</p>}<h3>{a.title}</h3>{a.text && <p className={styles.bodyText}>{a.text}</p>}</div>
       </li>)}</ul>
     </Section>}
 
-    {profile.skills.length > 0 && <Section id="skills" title="Technical skills">
+    {profile.skills.length > 0 && <Section id="skills" title={<SiteText name="copy_about_skills_technical_skills" />}>
       <div className={styles.skillsGrid}>{profile.skills.map((g, i) => <article className={styles.skillGroup} key={i}><h3 className="flex items-center gap-2"><SmartIcon title={g.title} context="skills" fields={g} size={20} className="text-brand"/>{g.title}</h3><Chips items={g.items} /></article>)}</div>
     </Section>}
 
-    {cvConfig?.publicEnabled && <Section id="cv" title="Curriculum vitae">
-      <div className={styles.cvBand}><span className={styles.recordIcon}><BriefcaseBusiness size={24} aria-hidden="true" /></span><div><h3>My professional profile</h3><p>View my full CV or download the latest PDF.</p></div><Button href="/cv" data-cta="about-cv">View and download CV <ArrowDownToLine size={16} aria-hidden="true" /></Button></div>
+    {cvConfig?.publicEnabled && <Section id="cv" title={<SiteText name="copy_about_cv_curriculum_vitae" />}>
+      <div className={styles.cvBand}><span className={styles.recordIcon}><BriefcaseBusiness size={24} aria-hidden="true" /></span><div><h3><SiteText name="copy_about_cv_my_professional_profile" /></h3><p><SiteText name="copy_about_cv_view_my_full_cv_or_download_the_latest_pdf" /></p></div><Button href="/cv" data-cta="about-cv"><SiteText name="copy_about_cv_view_and_download_cv" />{" "}<ArrowDownToLine size={16} aria-hidden="true" /></Button></div>
     </Section>}
 
     <CtaBand title={cfg.workTitle || "Want to work together?"} text={cfg.workIntro || "Tell me what you're working on and I'll suggest a next step."} cta={{ label: "Book Free Call", href: "/contact", id: "about-band" }} />

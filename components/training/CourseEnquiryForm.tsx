@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteText } from "@/components/edit/SiteText";
 import { useId, useState, type FormEvent } from "react";
 import { Honeypot } from "@/components/forms/Honeypot";
 import { send, type Status } from "@/components/forms/send";
@@ -35,8 +36,8 @@ export function CourseEnquiryForm({ course }: Props) {
   if (status === "done") {
     return (
       <div role="status" className="space-y-3 rounded-card bg-white p-5 text-sm">
-        <p className="font-semibold">Thank you! Your enquiry has been received.</p>
-        <p className="text-muted">We will contact you about {course.title}.</p>
+        <p className="font-semibold"><SiteText name="copy_training_course_enquiry_form_thank_you_your_enquiry_has_been_received" /></p>
+        <p className="text-muted"><SiteText name="copy_training_course_enquiry_form_we_will_contact_you_about" />{" "}{course.title}.</p>
       </div>
     );
   }
@@ -45,20 +46,20 @@ export function CourseEnquiryForm({ course }: Props) {
     <form onSubmit={onSubmit} className="relative space-y-4">
       <Honeypot />
       <div>
-        <label htmlFor={id + "-course"} className="mb-1 block text-sm font-medium">Selected course</label>
+        <label htmlFor={id + "-course"} className="mb-1 block text-sm font-medium"><SiteText name="copy_training_course_enquiry_form_selected_course" /></label>
         <input id={id + "-course"} value={course.title} readOnly className={field + " bg-page text-muted"} />
       </div>
       <div>
-        <label htmlFor={id + "-name"} className="mb-1 block text-sm font-medium">Your name</label>
+        <label htmlFor={id + "-name"} className="mb-1 block text-sm font-medium"><SiteText name="copy_training_course_enquiry_form_your_name" /></label>
         <input id={id + "-name"} name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
       </div>
       <div>
-        <label htmlFor={id + "-phone"} className="mb-1 block text-sm font-medium">WhatsApp number</label>
+        <label htmlFor={id + "-phone"} className="mb-1 block text-sm font-medium"><SiteText name="copy_training_course_enquiry_form_whats_app_number" /></label>
         <input id={id + "-phone"} name="phone" type="tel" required maxLength={32} autoComplete="tel" placeholder="03XX XXXXXXX" className={field} />
       </div>
-      <p className="text-xs leading-relaxed text-muted">We will use these details to contact you about this course.</p>
+      <p className="text-xs leading-relaxed text-muted"><SiteText name="copy_training_course_enquiry_form_we_will_use_these_details_to_contact_you_about_this_co" /></p>
       <button type="submit" disabled={status === "sending"} data-cta={"course-enquiry-submit-" + course.slug} className="inline-flex rounded-full bg-brand px-6 py-3 text-sm font-medium text-ink hover:bg-brand-dark hover:text-white disabled:opacity-60">
-        {status === "sending" ? "Sending…" : "Send enquiry"}
+        {status === "sending" ? "Sending…" : <SiteText name="copy_training_course_enquiry_form_send_enquiry" />}
       </button>
       <p aria-live="polite" className="min-h-5 text-sm text-red-700">{status === "error" ? error : ""}</p>
     </form>

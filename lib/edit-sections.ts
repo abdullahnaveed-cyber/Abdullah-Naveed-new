@@ -1,15 +1,16 @@
-// Sections shown in the on-site editor. Keys match Site settings.
-export type EditSection = { id: string; title: string; help: string; keys: string[] };
+import { COPY_GROUPS } from "./site-copy";
 
-export const editSections: EditSection[] = [
+// Sections shown in the on-site editor. Keys match Site settings.
+export type EditSection = { id: string; title: string; help: string; keys: string[]; page?: string; manage?: { label: string; href: string }[] };
+
+const existing: EditSection[] = [
   { id: "hero", title: "Hero (top of home page)", help: "Photo, name, greeting, the line under the name, the roles and the faded name behind the photo.", keys: ["heroImage", "heroImageAlt", "heroName", "heroGreeting", "heroZoom", "heroPosX", "heroPosY", "valueStatement", "heroRoles", "heroBgColor", "heroBgOpacity"] },
   { id: "paths", title: "Three cards under the hero", help: "The cards that ask what brings the visitor here.", keys: ["path1Title", "path1Hint", "path2Title", "path2Hint", "path3Title", "path3Hint"] },
   { id: "about", title: "About (home page)", help: "The big paragraph under the hero.", keys: ["aboutLead", "aboutRest"] },
   { id: "numbers", title: "Numbers", help: "Up to four numbers. Leave a pair empty to hide it.", keys: ["stat1Value", "stat1Label", "stat2Value", "stat2Label", "stat3Value", "stat3Label", "stat4Value", "stat4Label"] },
-  { id: "method", title: "How I work", help: "Your three steps.", keys: ["methodName", "step1Title", "step1Text", "step2Title", "step2Text", "step3Title", "step3Text"] },
   { id: "guide", title: "Email signup box", help: "The guide sign-up box near the bottom of the home page.", keys: ["guideSpacing"] },
-  { id: "contact", title: "Contact and social", help: "Shown in the footer and on the contact page.", keys: ["email", "phone", "whatsapp", "instagram", "linkedin", "youtube", "facebook"] },
-  { id: "brand", title: "Logo, font and colours", help: "Used across the whole site.", keys: ["logoImage", "logoHeight", "faviconImage", "fontChoice", "colorBrand", "colorBrandDark", "colorNavy", "colorInk", "colorPage"] },
+  { id: "contact", title: "Contact and social", help: "Shown in the footer and on the contact page.", keys: ["email", "phone", "whatsapp", "instagram", "linkedin", "youtube", "facebook", "contactMapAddress", "contactMapEmbed"] },
+  { id: "brand", title: "Logo, font and colours", help: "Used across the whole site.", keys: ["logoImage", "logoHeight", "footerLogoImage", "footerLogoHeight", "faviconImage", "fontChoice", "colorBrand", "colorBrandDark", "colorNavy", "colorInk", "colorPage"] },
   { id: "consulting", title: "Consulting page", help: "Heading and intro at the top of the page.", keys: ["consultingTitle", "consultingIntro"] },
   { id: "training", title: "Training page", help: "Heading and intro at the top of the page.", keys: ["trainingTitle", "trainingIntro"] },
   { id: "work", title: "Work With Me page", help: "Heading and intro at the top of the page.", keys: ["workTitle", "workIntro"] },
@@ -21,3 +22,62 @@ export const editSections: EditSection[] = [
   { id: "faq", title: "FAQ (home page)", help: "Heading, the line under it and the button. The questions themselves are edited in the FAQ list in the admin.", keys: ["faqHeading", "faqSubheading", "faqCta"] },
   { id: "method", title: "How I work", help: "Your three steps, each with an optional image.", keys: ["methodName", "step1Title", "step1Text", "step1Image", "step2Title", "step2Text", "step2Image", "step3Title", "step3Text", "step3Image"] },
 ];
+
+export const EDIT_PAGES = [
+  { id: "home", label: "Home", path: "/" },
+  { id: "about", label: "About", path: "/about" },
+  { id: "consulting", label: "Consulting", path: "/consulting" },
+  { id: "training", label: "Training", path: "/training" },
+  { id: "activities", label: "Events & Activities", path: "/activities" },
+  { id: "work", label: "Work with me", path: "/work-with-me" },
+  { id: "blog", label: "Blog", path: "/blog" },
+  { id: "contact", label: "Contact", path: "/contact" },
+  { id: "cv", label: "CV", path: "/cv" },
+  { id: "faq", label: "SEO FAQs", path: "/faq" },
+  { id: "global", label: "Whole site", path: "/" },
+] as const;
+const originalPages: Record<string, string> = { hero: "home", paths: "home", about: "home", numbers: "home", method: "home", guide: "home", problems: "home", workCourses: "home", faq: "home", story: "about", consulting: "consulting", training: "training", work: "work", contact: "contact", brand: "global", spacing: "global", seo: "global" };
+const collections: Record<string, { label: string; href: string }[]> = {
+  home: [{label:"Homepage order / visibility",href:"/admin/home"}, ...records("affiliations","problems","work","courses","services","testimonials","activities","posts","faqs")],
+  about: [...records("roles","education","expertise","certifications","achievements","skills"), {label:"CV Manager / professional statement",href:"/admin/cv"}],
+  consulting: records("services","problems","work","testimonials","faqs"),
+  training: records("courses","problems","activities","testimonials","faqs"),
+  activities: records("activities","activityPhotos"),
+  work: records("work","services","testimonials"),
+  blog: records("posts"),
+  contact: [{label:"Contact leads",href:"/admin/leads"},{label:"Booking and integrations",href:"/admin/integrations"}],
+  cv: [{label:"CV Manager",href:"/admin/cv"},...records("roles","education","certifications","expertise","achievements","skills","work")],
+  faq: records("faqs","seoFaqs"),
+  global: [{label:"Page visibility",href:"/admin/content/pages"},{label:"Full site settings",href:"/admin/settings"}],
+};
+function records(...ids: string[]) { const names: Record<string,string> = { roles:"Experience",activityPhotos:"Activity galleries",seoFaqs:"SEO FAQs / bulk upload",posts:"Blog posts",work:"Selected work / case studies",faqs:"FAQs",problems:"Problem cards",affiliations:"Professional affiliations" };return ids.map(id=>({label:names[id] || id.charAt(0).toUpperCase()+id.slice(1),href:`/admin/content/${id}`})); }
+const allSections: EditSection[] = [
+  ...existing.map(s => ({ ...s, page: originalPages[s.id] || "global" })),
+  ...COPY_GROUPS.map(s => ({ id: s.id, title: s.title, page: s.page, help: "Edit the visible text and labels for this section. Save to update the website.", keys: [...s.keys] })),
+  { id: "about-shared", page: "about", title: "Profile introduction and statistics", help: "Shared homepage profile and statistics. The work title and introduction are also used in the About final CTA.", keys: ["heroName", "heroImage", "aboutLead", "aboutRest", "workTitle", "workIntro", "stat1Value", "stat1Label", "stat2Value", "stat2Label", "stat3Value", "stat3Label", "stat4Value", "stat4Label"] },
+  { id: "consulting-process-shared", page: "consulting", title: "Consulting process steps", help: "Shared with the homepage How I work section.", keys: ["methodName", "step1Title", "step1Text", "step2Title", "step2Text", "step3Title", "step3Text"] },
+  { id: "training-testimonials-shared", page: "training", title: "Student testimonials heading and labels", help: "Shared with the homepage testimonials carousel.", keys: ["copy_home_testimonials_testimonials", "copy_home_testimonials_what_people_say_about_me", "copy_home_testimonials_student"], manage: records("testimonials") },
+  { id: "faq-shared", page: "faq", title: "FAQ page heading and introduction", help: "Shared FAQ labels; manage questions in the content module.", keys: ["faqHeading", "faqSubheading", "faqCta"] },
+  ...Object.entries(collections).map(([page, manage]) => ({ id: `records-${page}`, page, title: "Manage content & records", help: "Add, edit, remove and reorder database records in their existing admin module.", keys: [], manage })),
+];
+// Combine legacy settings and new copy for the same visible section. Preserve IDs used by the existing preview.
+const mergeInto: Record<string, string> = {
+  "copy-home-paths": "paths", "copy-home-about": "about", "copy-home-method": "method", "copy-home-guide": "guide", "copy-home-courses": "workCourses",
+  "copy-about-story": "story", "copy-consulting-consulting": "consulting", "copy-training-training": "training", "copy-work-work": "work", "copy-contact-contact": "contact",
+};
+const byId = new Map(allSections.map(s => [s.id, s]));
+for (const [source, target] of Object.entries(mergeInto)) {
+  const a = byId.get(source), b = byId.get(target);
+  if (a && b) { b.keys = [...new Set([...b.keys, ...a.keys])]; byId.delete(source); }
+}
+// Contextual links open the existing validated record editors instead of copying database data.
+const sectionRecords: Record<string, string[]> = {
+  "problems": ["problems"], "workCourses": ["courses", "work"], "faq": ["faqs"], "copy-home-affiliations": ["affiliations"], "copy-home-work": ["work", "services"], "copy-home-testimonials": ["testimonials"], "copy-home-activities": ["activities"], "copy-home-insights": ["posts"],
+  "copy-about-current": ["roles"], "copy-about-past": ["roles"], "copy-about-expertise": ["expertise"], "copy-about-education": ["education"], "copy-about-certifications": ["certifications"], "copy-about-achievements": ["achievements"], "copy-about-skills": ["skills"],
+  "copy-consulting-services": ["services"], "copy-consulting-problems": ["problems"], "copy-consulting-selected-work": ["work"], "copy-consulting-client-feedback": ["testimonials"], "copy-consulting-faq": ["faqs"],
+  "copy-training-courses": ["courses"], "copy-training-course-card": ["courses"], "copy-training-detail-template": ["courses"], "copy-training-learning-challenges": ["problems"], "copy-training-training-activities": ["activities"], "copy-training-faq": ["faqs"],
+  "copy-activities-activity-archive": ["activities"], "copy-activities-activity-title": ["activities"], "copy-activities-activity-details": ["activities"], "copy-activities-activity-gallery": ["activities", "activityPhotos"],
+  "copy-work-services": ["services"], "copy-work-detail-template": ["work"], "copy-work-client-feedback": ["testimonials"], "copy-blog-articles": ["posts"], "copy-blog-detail-template": ["posts"], "faq-shared": ["seoFaqs", "faqs"],
+};
+export const editSections = [...byId.values()].map(s => ({...s, ...(sectionRecords[s.id] ? { manage: records(...sectionRecords[s.id]) } : {}) }));
+export function editorPageForPath(path: string): string { return EDIT_PAGES.find(p => p.id !== "home" && p.id !== "global" && (path === p.path || path.startsWith(p.path + "/")))?.id || "home"; }

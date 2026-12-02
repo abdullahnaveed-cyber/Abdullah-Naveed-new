@@ -88,7 +88,7 @@ export async function Hero() {
 
       {/* Intro line, top-left */}
       <p className="absolute left-5 top-24 z-40 max-w-[15rem] text-left text-sm leading-snug text-ink/80 md:left-10 md:top-28 md:max-w-xs">
-        <span className="block text-base italic text-ink">Hi, I&rsquo;m {first}.</span>
+        <span className="block text-base italic text-ink">{(cfg.heroGreeting || "Hi, I’m {name}.").replaceAll("{name}", first)}</span>
         {cfg.valueStatement}
       </p>
 

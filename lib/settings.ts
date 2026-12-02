@@ -7,7 +7,10 @@ import { about } from "@/data/home";
 import { heroRoles, site } from "@/data/site";
 import { PRIVACY_DEFAULT, TERMS_DEFAULT } from "@/lib/legal";
 
+import { COPY_DEFAULTS, COPY_KEYS } from "./site-copy";
+
 export const SETTINGS_FIELDS = [
+  ...COPY_KEYS,
   "heroImage", "valueStatement", "heroRoles",
   "email", "phone", "whatsapp", "instagram", "linkedin", "youtube", "facebook",
   "contactMapAddress", "contactMapEmbed",
@@ -40,6 +43,7 @@ export type SettingsKey = (typeof SETTINGS_FIELDS)[number];
 export type Settings = Record<SettingsKey, string>;
 
 export const SETTINGS_LABELS: Record<SettingsKey, string> = {
+  ...COPY_DEFAULTS,
   heroImage: "Hero photo",
   valueStatement: "Line under \"Hi, I'm Abdullah\"",
   heroRoles: "Roles under your name (one per line)",
@@ -154,6 +158,7 @@ export const SETTINGS_LABELS: Record<SettingsKey, string> = {
 function defaults(): Settings {
   const link = (label: string) => socials.find((s) => s.label === label)?.href ?? "";
   return {
+    ...COPY_DEFAULTS,
     heroImage: "",
     valueStatement: site.valueStatement,
     heroRoles: heroRoles.join("\n"),

@@ -25,6 +25,8 @@ export async function savePart(formData: FormData): Promise<{ error?: string } |
     console.error("image save failed", err);
     return { error: "Could not save the picture. Please try again with a smaller image." };
   }
-  await adminDb().collection("settings").doc("site").set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  try {
+    await adminDb().collection("settings").doc("site").set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  } catch (err) { console.error("editor save failed", err); return { error: "Could not save. Please try again." }; }
   revalidatePath("/", "layout");
 }

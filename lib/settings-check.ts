@@ -14,6 +14,7 @@ const COLOR_KEYS = ["colorBrand", "colorBrandDark", "colorNavy", "colorInk", "co
 
 // Returns an error message, or null when the value is fine. Empty is allowed (it hides the item).
 export function checkSetting(k: SettingsKey, v: string): string | null {
+  if (k.startsWith("copy_")) return v.length > 500 ? "Text is too long (max 500 characters)." : null;
   if (k === "contactMapEmbed") return !v || googleMapEmbed(v) ? null : "Paste the Google Maps Share > Embed a map iframe code or its HTTPS embed URL (max 6000 characters).";
   if (k === "heroImage") {
     if (v && !IMAGE.test(v) && !MEDIA.test(v)) return "Hero photo must be a JPG, PNG or WebP image.";

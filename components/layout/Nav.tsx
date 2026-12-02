@@ -1,4 +1,5 @@
 "use client";
+import { NavigationLabel, SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -82,7 +83,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
             {navLinks.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={item(l.href)}>
-                  {l.label}
+                  <NavigationLabel href={l.href} fallback={l.label} />
                 </Link>
               </li>
             ))}
@@ -90,7 +91,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
 
           <div className="flex shrink-0 items-center justify-end gap-2 xl:justify-self-end">
             <Button href={site.bookCall.href} data-cta="nav-book-call" className="h-10 shrink-0 whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm">
-              {site.bookCall.label}
+              <SiteText name="copy_global_nav_book" />
             </Button>
 
             {/* Mobile: hamburger button */}
@@ -121,7 +122,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
                   onClick={() => setOpen(false)}
                   className={cn(item(l.href), "py-3 text-base")}
                 >
-                  {l.label}
+                  <NavigationLabel href={l.href} fallback={l.label} />
                 </Link>
               </li>
             ))}

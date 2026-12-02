@@ -1,3 +1,5 @@
+import { SiteText } from "@/components/edit/SiteText";
+import { getSettings } from "@/lib/settings";
 import { getAffiliations } from "@/lib/content";
 import type { Affiliation } from "@/lib/home-content";
 
@@ -13,12 +15,12 @@ function OrgCard({ org }: { org: Affiliation }) {
   </li>;
 }
 export async function ProofStrip() {
-  const orgs = await getAffiliations();
+  const [orgs, cfg] = await Promise.all([getAffiliations(), getSettings()]);
   if (!orgs.length) return null;
-  const groups = [{ title: "Currently associated with", items: orgs.filter(a => a.status === "current") }, { title: "Previously associated with", items: orgs.filter(a => a.status === "past") }];
+  const groups = [{ title: cfg.copy_home_affiliations_current, items: orgs.filter(a => a.status === "current") }, { title: cfg.copy_home_affiliations_past, items: orgs.filter(a => a.status === "past") }];
   return <section id="affiliations" aria-labelledby="affiliations-heading" className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-10">
-    <h2 id="affiliations-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">Professional Affiliations</h2>
-    <p className="mt-2 text-sm text-muted">Organizations I have worked with throughout my professional journey.</p>
+    <h2 id="affiliations-heading" className="text-2xl font-semibold tracking-tight md:text-3xl"><SiteText name="copy_home_affiliations_professional_affiliations" /></h2>
+    <p className="mt-2 text-sm text-muted"><SiteText name="copy_home_affiliations_organizations_i_have_worked_with_throughout_my_profess" /></p>
     {groups.filter(g => g.items.length).map(g => <div key={g.title} className="mt-5">
       <h3 className="mb-2.5 text-sm font-medium text-muted">{g.title}</h3>
       <ul className="flex flex-wrap gap-2 sm:gap-3">{g.items.map((org, i) => <OrgCard key={`${org.name}-${i}`} org={org} />)}</ul>

@@ -1,3 +1,4 @@
+import { SiteText } from "@/components/edit/SiteText";
 import { Reveal } from "@/components/ui/Reveal";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { getSettings } from "@/lib/settings";
@@ -15,10 +16,10 @@ export async function GuideCta() {
     <section aria-labelledby="guide-heading" className={`mx-auto max-w-7xl px-5 md:px-8 ${pad}`}>
       <Reveal className="grid items-center gap-8 rounded-panel bg-navy p-8 text-white md:grid-cols-2 md:p-12">
         <div>
-          <h2 id="guide-heading" className="text-3xl font-semibold tracking-tight md:text-4xl">Get the AI Marketing Starter Guide</h2>
-          <p className="mt-3 max-w-md text-white/70">A short guide to using AI in your marketing. Enter your email and I&rsquo;ll send it over.</p>
+          <h2 id="guide-heading" className="text-3xl font-semibold tracking-tight md:text-4xl"><SiteText name="copy_home_guide_get_the_ai_marketing_starter_guide" /></h2>
+          <p className="mt-3 max-w-md text-white/70"><SiteText name="copy_home_guide_a_short_guide_to_using_ai_in_your_marketing_enter_your" /></p>
         </div>
-        <LeadForm source="guide" variant="guide" label="Email address" cta="Send me the guide" success="Thanks. I'll send the guide to your email." />
+        <LeadForm source="guide" variant="guide" label={cfg.copy_home_guide_email_address} cta={cfg.copy_home_guide_send_me_the_guide} success={cfg.copy_home_guide_thanks_i_ll_send_the_guide_to_your_email} />
       </Reveal>
     </section>
   );

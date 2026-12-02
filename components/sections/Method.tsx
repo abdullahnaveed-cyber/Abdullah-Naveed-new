@@ -1,3 +1,4 @@
+import { SiteText } from "@/components/edit/SiteText";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import { getSettings, type SettingsKey } from "@/lib/settings";
 import { Reveal } from "@/components/ui/Reveal";
@@ -18,9 +19,7 @@ export async function Method() {
         <h2 id="method-heading" className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
           {cfg.methodName || "How I work"}
         </h2>
-        <p className="mt-3 max-w-md text-muted">
-          A simple three-step approach, from clear positioning to measurable growth.
-        </p>
+        <p className="mt-3 max-w-md text-muted"><SiteText name="copy_home_method_a_simple_three_step_approach_from_clear_positioning_to" /></p>
       </Reveal>
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         {steps.map((s, i) => (

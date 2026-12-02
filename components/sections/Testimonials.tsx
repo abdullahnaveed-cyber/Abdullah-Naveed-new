@@ -1,4 +1,5 @@
 "use client";
+import { useSiteCopy, SiteText } from "@/components/edit/SiteText";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Star, UserRound } from "@/components/icons/FilledIcons";
 
@@ -21,7 +22,7 @@ function TestimonialCard({ item }: { item: Testimonial }) {
       {hasRating && <span role="img" aria-label={`${rating} out of 5 stars`} className="flex items-center gap-1 text-brand-dark">
         {[1,2,3,4,5].map(n => <Star key={n} size={16} fill={n <= rating! ? "currentColor" : "none"} className={n <= rating! ? "text-brand" : "opacity-40"} aria-hidden="true" />)}
       </span>}
-      {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-dark hover:underline">Watch testimonial <ArrowUpRight size={15} aria-hidden="true" /></a>}
+      {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-dark hover:underline"><SiteText name="copy_home_testimonials_watch_testimonial" />{" "}<ArrowUpRight size={15} aria-hidden="true" /></a>}
     </div>}
   </li>;
 }
@@ -83,6 +84,7 @@ function TestimonialCarousel({ items }: { items: Testimonial[] }) {
 }
 
 export default function Testimonials({ items }: { items: Testimonial[] }) {
+  const copy = useSiteCopy();
   const available = tabs.filter(t => items.some(i => i.kind === t.key));
   const [selected, setSelected] = useState<"client" | "student">("client");
   const active = available.some(t => t.key === selected) ? selected : available[0]?.key;
@@ -91,10 +93,10 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
   return <section id="testimonials" aria-labelledby="testimonials-heading" className="bg-page py-10 md:py-14" style={{ backgroundImage: "radial-gradient(ellipse at 80% 35%, rgb(var(--brand-rgb) / 0.09), transparent 60%)" }}>
     <div className="mx-auto max-w-7xl px-5 md:px-8">
       <header className="text-center">
-        <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark">Testimonials</p>
-        <h2 id="testimonials-heading" className="mt-2 text-2xl font-semibold tracking-tight text-ink md:text-3xl">What People Say About Me</h2>
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark"><SiteText name="copy_home_testimonials_testimonials" /></p>
+        <h2 id="testimonials-heading" className="mt-2 text-2xl font-semibold tracking-tight text-ink md:text-3xl"><SiteText name="copy_home_testimonials_what_people_say_about_me" /></h2>
         {available.length > 1 && <div role="group" aria-label="Testimonial audience" className="mt-5 inline-flex max-w-full flex-wrap justify-center rounded-full bg-card p-1">
-          {available.map(t => <button key={t.key} type="button" aria-pressed={active === t.key} onMouseEnter={() => setSelected(t.key)} onFocus={() => setSelected(t.key)} onClick={() => setSelected(t.key)} className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${active === t.key ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{t.label}</button>)}
+          {available.map(t => <button key={t.key} type="button" aria-pressed={active === t.key} onMouseEnter={() => setSelected(t.key)} onFocus={() => setSelected(t.key)} onClick={() => setSelected(t.key)} className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${active === t.key ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{copy[t.key === "client" ? "copy_home_testimonials_client" : "copy_home_testimonials_student"]}</button>)}
         </div>}
       </header>
       <TestimonialCarousel key={active} items={current} />

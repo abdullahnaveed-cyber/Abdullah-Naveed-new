@@ -1,3 +1,4 @@
+import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import { getSettings, type SettingsKey } from "@/lib/settings";
@@ -17,9 +18,7 @@ export async function PathSelector() {
   }));
   return (
     <section aria-labelledby="paths-heading" className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-22">
-      <h2 id="paths-heading" className="mb-8 text-2xl font-semibold tracking-tight md:text-3xl">
-        What brings you here?
-      </h2>
+      <h2 id="paths-heading" className="mb-8 text-2xl font-semibold tracking-tight md:text-3xl"><SiteText name="copy_home_paths_what_brings_you_here" /></h2>
       <ul className="grid gap-4 md:grid-cols-3">
         {paths.map((p) => (
           <li key={p.href}>

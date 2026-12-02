@@ -13,6 +13,8 @@ import { ChatWidget } from "@/components/chat/ChatWidget";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { EditPanel } from "@/components/edit/EditPanel";
 import { ConsentTracking } from "@/components/tracking/ConsentTracking";
+import { SiteCopyProvider } from "@/components/edit/SiteText";
+import { COPY_KEYS, type CopyKey } from "@/lib/site-copy";
 import "./globals.css";
 
 // Every font the admin can choose is loaded here. The choice sets --font-sans on <html>.
@@ -55,6 +57,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           Skip to content
         </a>
+        <SiteCopyProvider values={Object.fromEntries(COPY_KEYS.map(key => [key, cfg[key]])) as Record<CopyKey, string>}>
         <Nav logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} />
         <main id="main">{children}</main>
         <HideOnAdmin><Footer /></HideOnAdmin>
@@ -65,6 +68,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <HideOnAdmin>
           <ConsentTracking gtmId={cfg.gtmId} ga4Id={cfg.ga4Id || process.env.NEXT_PUBLIC_GA_ID || ""} metaPixelId={cfg.metaPixelId} />
         </HideOnAdmin>
+        </SiteCopyProvider>
       </body>
     </html>
   );

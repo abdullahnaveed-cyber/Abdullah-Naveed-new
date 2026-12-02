@@ -2,22 +2,15 @@
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, ExternalLink, Monitor, Smartphone } from "@/components/icons/FilledIcons";
+import { EDIT_PAGES } from "@/lib/edit-sections";
 import { saveEditor } from "@/app/admin/editor/actions";
 
 type Field = { key: string; label: string };
-type Section = { id: string; title: string; help: string; fields: Field[] };
+type Section = { id: string; title: string; help: string; fields: Field[]; page?: string; manage?: { label: string; href: string }[] };
 type Props = { sections: Section[]; initial: Record<string, string>; fontOptions: { value: string; label: string }[] };
 
 // Which sections belong to which page. Sections not listed here for a page stay under "Whole site".
-const PAGES = [
-  { id: "home", label: "Home", path: "/", sections: ["hero", "paths", "about", "numbers", "method", "guide", "spacing"] },
-  { id: "about", label: "About", path: "/about", sections: ["story"] },
-  { id: "consulting", label: "Consulting", path: "/consulting", sections: ["consulting"] },
-  { id: "training", label: "Training", path: "/training", sections: ["training"] },
-  { id: "work", label: "Work with me", path: "/work-with-me", sections: ["work"] },
-  { id: "contact", label: "Contact", path: "/contact", sections: ["contact"] },
-];
-const GLOBAL = ["brand", "contact", "seo"];
+const PAGES = EDIT_PAGES;
 
 const IMAGE_LIMITS: Record<string, { max: number; chars: number }> = {
   heroImage: { max: 1600, chars: 650_000 },
@@ -30,9 +23,9 @@ const IMAGE_LIMITS: Record<string, { max: number; chars: number }> = {
   step3Image: { max: 1000, chars: 400_000 },
 };
 const RANGES: Record<string, [number, number]> = {
-  heroZoom: [50, 200], heroPosX: [0, 100], heroPosY: [0, 100], sectionPad: [0, 120], sectionGap: [0, 120], logoHeight: [20, 80],
+  heroZoom: [50, 200], heroPosX: [0, 100], heroPosY: [0, 100], sectionPad: [0, 120], sectionGap: [0, 120], logoHeight: [20, 80], footerLogoHeight: [20, 80], heroBgOpacity: [0,100], pageWidth: [960,1600], sideSpaceMobile: [8,48], sideSpaceDesktop: [8,120], sectionScale: [40,200], gapScale: [40,200],
 };
-const COLORS = new Set(["colorBrand", "colorBrandDark", "colorNavy", "colorInk", "colorPage"]);
+const COLORS = new Set(["colorBrand", "colorBrandDark", "colorNavy", "colorInk", "colorPage", "heroBgColor"]);
 const AREAS: Record<string, number> = {
   valueStatement: 2, heroRoles: 3, aboutLead: 4, aboutRest: 3, consultingIntro: 3, trainingIntro: 3, workIntro: 3,
   step1Text: 3, step2Text: 3, step3Text: 3, storyText: 10, seoDescription: 3,
@@ -152,12 +145,12 @@ function FieldInput({ f, value, onChange, fontOptions }: { f: Field; value: stri
       </div>
     );
   }
-  const rows = AREAS[f.key];
+  const rows = f.key.startsWith("copy_") ? 3 : f.key === "contactMapEmbed" ? 6 : AREAS[f.key];
   return (
     <div>
       <Label htmlFor={id}>{f.label}</Label>
       {rows ? (
-        <textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls} />
+        <textarea id={id} rows={rows} maxLength={f.key.startsWith("copy_") ? 500 : f.key === "contactMapEmbed" ? 6000 : undefined} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls} />
       ) : (
         <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls} />
       )}
@@ -169,6 +162,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
   const [values, setValues] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [pageId, setPageId] = useState("home");
+  const [sectionQuery, setSectionQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [tab, setTab] = useState<"edit" | "preview">("edit");
@@ -178,9 +172,9 @@ export function Editor({ sections, initial, fontOptions }: Props) {
 
   const byId = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
   const page = PAGES.find((p) => p.id === pageId) ?? PAGES[0];
-  const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((s): s is Section => !!s);
-  const pageSections = pick(page.sections);
-  const globalSections = pick(GLOBAL.filter((id) => !page.sections.includes(id)));
+  const matches = (s: Section) => !sectionQuery.trim() || `${s.title} ${s.fields.map(f => f.label).join(" ")}`.toLowerCase().includes(sectionQuery.trim().toLowerCase());
+  const pageSections = sections.filter(s => s.page === page.id && matches(s));
+  const globalSections = page.id === "global" ? [] : sections.filter(s => s.page === "global" && matches(s));
   const open = openId ? byId.get(openId) ?? null : null;
   const isDirty = (s: Section) => s.fields.some((f) => values[f.key] !== saved[f.key]);
   const anyDirty = sections.some(isDirty);
@@ -201,7 +195,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
       if (e.data?.type !== "edit-section") return;
       const id = String(e.data.section ?? "");
       if (!byId.has(id)) return;
-      const owner = PAGES.find((p) => p.sections.includes(id));
+      const owner = PAGES.find((p) => p.id === byId.get(id)?.page);
       if (owner) setPageId(owner.id);
       setOpenId(id);
       setMsg(null);
@@ -215,7 +209,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
     if (!open) return;
     setMsg(null);
     const fd = new FormData();
-    for (const f of open.fields) fd.set(f.key, values[f.key] ?? "");
+    for (const f of open.fields) if (values[f.key] !== saved[f.key]) fd.set(f.key, values[f.key] ?? "");
     start(async () => {
       try {
         const res = await saveEditor(fd);
@@ -249,7 +243,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
       <header className="flex flex-wrap items-center gap-2 border-b border-[#e3e3e3] bg-white px-3 py-2">
         <Link href="/admin" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm hover:bg-[#f1f2f4]"><ArrowLeft size={16} aria-hidden="true" /><span className="hidden sm:inline">Admin</span></Link>
         <span className="text-sm font-semibold">Editor</span>
-        <select aria-label="Page to edit" value={pageId} onChange={(e) => setPageId(e.target.value)} className="rounded-lg border border-[#c9cccf] bg-white px-2.5 py-1.5 text-sm">
+        <select aria-label="Page to edit" value={pageId} onChange={(e) => { setPageId(e.target.value); setSectionQuery(""); setOpenId(null); setMsg(null); }} className="rounded-lg border border-[#c9cccf] bg-white px-2.5 py-1.5 text-sm">
           {PAGES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
         <div className="ml-auto flex items-center gap-2">
@@ -266,6 +260,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
         <aside className={`${tab === "edit" ? "flex" : "hidden"} w-full flex-col border-r border-[#e3e3e3] bg-[#fafafa] lg:flex lg:w-[380px] lg:shrink-0`}>
           {!open ? (
             <div className="flex-1 space-y-6 overflow-y-auto p-4">
+              <input aria-label="Search sections" placeholder="Search sections" value={sectionQuery} onChange={e => setSectionQuery(e.target.value)} className={inputCls}/>
               <div>
                 <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#616161]">{page.label} page</h2>
                 <ul className="space-y-2">{pageSections.map((s) => <SectionRow key={s.id} s={s} />)}</ul>
@@ -286,6 +281,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
                 <p className="text-xs text-[#616161]">{open.help}</p>
               </div>
               <div className="flex-1 space-y-5 overflow-y-auto p-4">
+                {open.manage?.map(link => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="block rounded-lg border bg-white p-3 text-sm font-medium text-[#005bd3]">{link.label} ↗</a>)}
                 {open.fields.map((f) => (
                   <FieldInput key={f.key} f={f} value={values[f.key] ?? ""} fontOptions={fontOptions} onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))} />
                 ))}

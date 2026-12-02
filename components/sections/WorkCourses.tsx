@@ -1,3 +1,4 @@
+import { SiteText } from "@/components/edit/SiteText";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import type { WorkItem } from "@/data/work";
 import type { CourseCardData } from "@/components/training/CourseCard";
@@ -29,12 +30,12 @@ export function WorkCourses({
     <>
       {/* Section 1: For businesses (work, or services if no work yet) */}
       <section id="work" aria-labelledby="work-heading" className="mx-auto max-w-7xl px-5 pb-0 pt-16 md:px-8 md:pb-0 md:pt-22">
-        <h2 id="work-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">{projects.length && labels.work === "Work for businesses" ? "Selected Work & Case Studies" : labels.work}</h2>
+        <h2 id="work-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">{projects.length && labels.work === "Work for businesses" ? <SiteText name="copy_home_work_case_heading" /> : labels.work}</h2>
         <div className="mt-8">
           {projects.length > 0 ? (
             <>
               <WorkCards items={projects} />
-              <div className="mt-8"><Button href="/work-with-me" data-cta="home-work-all">View All Projects</Button></div>
+              <div className="mt-8"><Button href="/work-with-me" data-cta="home-work-all"><SiteText name="copy_home_work_view_all_projects" /></Button></div>
             </>
           ) : services.length > 0 ? (
             <>
@@ -47,12 +48,12 @@ export function WorkCourses({
                 ))}
               </ul>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button href="/contact" data-cta="home-services">Book Free Call</Button>
-                <Button href="/work-with-me" data-cta="home-work-all">View all work</Button>
+                <Button href="/contact" data-cta="home-services"><SiteText name="copy_home_work_book_free_call" /></Button>
+                <Button href="/work-with-me" data-cta="home-work-all"><SiteText name="copy_home_work_view_all_work" /></Button>
               </div>
             </>
           ) : (
-            <EmptyState>Selected projects are coming soon.</EmptyState>
+            <EmptyState><SiteText name="copy_home_work_selected_projects_are_coming_soon" /></EmptyState>
           )}
         </div>
       </section>
@@ -67,7 +68,7 @@ export function WorkCourses({
               <div className="mt-8"><Button href="/training" data-cta="home-courses">{labels.cta}</Button></div>
             </>
           ) : (
-            <EmptyState>Courses are coming soon.</EmptyState>
+            <EmptyState><SiteText name="copy_home_courses_courses_are_coming_soon" /></EmptyState>
           )}
         </div>
       </section>
