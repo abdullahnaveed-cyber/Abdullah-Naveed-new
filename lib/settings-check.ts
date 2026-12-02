@@ -1,5 +1,6 @@
 import { SETTINGS_LABELS, type SettingsKey } from "./settings";
 import { FONT_OPTIONS } from "./theme";
+import { googleMapEmbed } from "./contact-map";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[0-9 ()-]{7,25}$/;
@@ -13,6 +14,7 @@ const COLOR_KEYS = ["colorBrand", "colorBrandDark", "colorNavy", "colorInk", "co
 
 // Returns an error message, or null when the value is fine. Empty is allowed (it hides the item).
 export function checkSetting(k: SettingsKey, v: string): string | null {
+  if (k === "contactMapEmbed") return !v || googleMapEmbed(v) ? null : "Paste the Google Maps Share > Embed a map iframe code or its HTTPS embed URL (max 6000 characters).";
   if (k === "heroImage") {
     if (v && !IMAGE.test(v) && !MEDIA.test(v)) return "Hero photo must be a JPG, PNG or WebP image.";
     if (v.length > 700_000) return "Hero photo is too large. Please use a smaller picture.";

@@ -27,6 +27,7 @@ const groups: { tab: TabId; title: string; help: string; keys: SettingsKey[] }[]
   { tab: "home", title: "Numbers", help: "Up to four numbers under the About text. Leave a pair empty to hide it.", keys: ["stat1Value", "stat1Label", "stat2Value", "stat2Label", "stat3Value", "stat3Label", "stat4Value", "stat4Label"] },
   { tab: "home", title: "How I work", help: "Your three steps.", keys: ["methodName", "step1Title", "step1Text", "step2Title", "step2Text", "step3Title", "step3Text"] },
   { tab: "contact", title: "Contact details", help: "Shown in the footer and on the contact page. Clear a box to hide it.", keys: ["email", "phone", "whatsapp"] },
+  { tab: "contact", title: "Google Maps & office location", help: "Only enter a public business location. In Google Maps, open your location, choose Share > Embed a map > Copy HTML, then paste the code below. The address is used for the directions button. Leave both blank if you do not want to publish a location (an existing environment map URL is still used).", keys: ["contactMapAddress", "contactMapEmbed"] },
   { tab: "contact", title: "Social links", help: "Full web addresses starting with https://. Clear a box to hide the icon.", keys: ["instagram", "linkedin", "youtube", "facebook"] },
   { tab: "pages", title: "Privacy policy and terms", help: "Use ## before a heading. Leave a blank line between paragraphs. Start a line with - for a bullet point.", keys: ["privacyText", "termsText"] },
   { tab: "pages", title: "About page: My story", help: "A photo and the story text on the About page.", keys: ["storyImage", "storyText"] },
@@ -84,6 +85,13 @@ function Field({ k, value, custom }: { k: SettingsKey; value: string; custom: bo
   const id = `s-${k}`;
   const title = plain[k] ?? SETTINGS_LABELS[k];
   const badge = <Badge tone={custom ? "info" : "neutral"}>{custom ? "Custom" : "Default"}</Badge>;
+  if (k === "contactMapEmbed") return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{title}</label>
+      <textarea id={id} name={k} rows={5} maxLength={6000} defaultValue={value} className={`${input} break-all`} spellCheck={false} />
+      <p className="mt-1.5 text-xs text-[#616161]">Paste the full iframe or only its src URL. Do not paste a normal Maps share link.</p>
+    </div>
+  );
   if (k === "heroImage") return <ImageInput name={k} label={title} defaultValue={value} help="Best with a tall photo on a plain background. Large photos are shrunk automatically." />;
   if (k === "privacyText" || k === "termsText") return (
     <div key={k}>
