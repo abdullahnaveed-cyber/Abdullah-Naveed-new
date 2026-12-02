@@ -42,7 +42,7 @@ async function page(data) {
  const reader = {getServices:async p=>{assert.equal(p,'consulting');return data.services;},getFaqs:async p=>{assert.equal(p,'consulting');return data.faqs;},getProblems:async()=>data.problems,getWork:async()=>data.work,getAudienceTestimonials:async()=>data.feedback};
  const fakeIcons = Object.fromEntries(['ArrowDown','ArrowRight','ArrowUpRight','Briefcase','ChevronDown','Quote','Star','UserRound'].map(k=>[k,icon]));
  const route = load('app/consulting/page.tsx',{
-  'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:fragment},'next/link':{default:({children,...p})=>el('a',{...p,children})},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},'lucide-react':fakeIcons,
+  'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:fragment},'next/link':{default:({children,...p})=>el('a',{...p,children})},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},'@/components/icons/FilledIcons':fakeIcons,
   '@/lib/seo':{buildMetadata:x=>x},'@/lib/jsonld':{breadcrumb:x=>x,faqLd:x=>x},'@/components/JsonLd':{JsonLd:({data})=>el('script',{type:'application/ld+json',children:JSON.stringify(data)})},'@/components/EditableSection':{EditableSection:({children,id})=>el('div',{'data-edit-section':id,children})},
   '@/components/icons/SmartIcon':{SmartIcon:({title,context='service',secondary='',fields={},legacyUrl,size})=>el('span',{'data-test-icon':icons.resolveIcon(fields,title,context,secondary,legacyUrl).name,children:icon({size})})},'@/lib/content':reader,'@/lib/settings':{getSettings:async()=>data.cfg},'@/lib/problems':problems,'@/lib/pages':{getPage:async()=>data.page},'@/lib/home-content':home,'./consulting.module.css':{default:Object.fromEntries([...classes].map(c=>[c,c]))}
  });

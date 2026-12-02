@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search } from "@/components/icons/FilledIcons";
 import type { PostMeta } from "@/lib/blog";
 import { blogArchive, blogHref, type BlogQuery } from "@/lib/blog-view";
 import { BlogCard } from "./BlogCard";

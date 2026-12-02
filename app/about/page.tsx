@@ -1,7 +1,7 @@
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness } from "@/components/icons/FilledIcons";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb, siteGraphFromSettings } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";

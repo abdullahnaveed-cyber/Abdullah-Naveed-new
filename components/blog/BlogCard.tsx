@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen } from "@/components/icons/FilledIcons";
 import type { PostMeta } from "@/lib/blog";
 import { blogDate } from "@/lib/blog-view";
 import s from "@/app/blog/blog.module.css";
 
 export function BlogVisual({ post, eager = false }: { post: PostMeta; eager?: boolean }) {
-  return <div className={s.visual}>{post.image ? <img src={post.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" /> : <span className={s.fallback} aria-hidden="true"><BookOpen size={44} strokeWidth={1.5}/><span>{post.category || "Insights"}</span></span>}</div>;
+  return <div className={s.visual}>{post.image ? <img src={post.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" /> : <span className={s.fallback} aria-hidden="true"><BookOpen size={44}/><span>{post.category || "Insights"}</span></span>}</div>;
 }
 export function PostMetaLine({ post }: { post: PostMeta }) {
   const date = blogDate(post.date);

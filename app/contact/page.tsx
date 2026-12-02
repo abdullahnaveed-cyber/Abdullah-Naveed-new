@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowUpRight, Mail, Phone, MapPin, CalendarDays, MessageCircle, Send, Navigation } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Mail, Phone, MapPin, CalendarDays, WhatsApp, Send, Navigation } from "@/components/icons/FilledIcons";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb } from "@/lib/jsonld";
@@ -40,7 +40,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const channels = [
     ...(email ? [{ name: "Email", detail: email, href: `mailto:${email}`, Icon: Mail, external: false }] : []),
     ...(phoneHref ? [{ name: "Phone", detail: phone, href: phoneHref, Icon: Phone, external: false }] : []),
-    ...(whatsapp ? [{ name: "WhatsApp", detail: "Start a conversation", href: whatsapp, Icon: MessageCircle, external: true }] : []),
+    ...(whatsapp ? [{ name: "WhatsApp", detail: "Start a conversation", href: whatsapp, Icon: WhatsApp, external: true }] : []),
   ];
   const interests = [
     { title: "Consulting", text: "Brand strategy, AI marketing and business direction.", href: "/consulting" },
@@ -70,7 +70,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               <h2 id="direct-heading">Let's connect.</h2>
               <div className={styles.channelList}>
                 {channels.map(({name, detail, href, Icon, external}) => <a key={name} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className={styles.channel}>
-                  <span className={styles.iconBox}><Icon size={21} strokeWidth={1.65} aria-hidden="true"/></span><span className={styles.channelText}><span>{name}</span><strong>{detail}</strong></span><ArrowUpRight size={16} aria-hidden="true"/>
+                  <span className={styles.iconBox}><Icon size={21} aria-hidden="true"/></span><span className={styles.channelText}><span>{name}</span><strong>{detail}</strong></span><ArrowUpRight size={16} aria-hidden="true"/>
                 </a>)}
                 {!channels.length && <p className={styles.softText}>Use the contact form below to get in touch.</p>}
               </div>
@@ -84,9 +84,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className={styles.sectionHead}><p className={styles.eyebrow}>TELL ME WHAT YOU NEED</p><h2 id="message">How can I help?</h2><p>Choose an enquiry topic and share a few details about your goals.</p></div>
           <div className={styles.contactGrid}>
-            <div className={styles.formCard}><div className={styles.cardHeading}><span className={styles.badgeIcon}><Send size={23} strokeWidth={1.65}/></span><div><h3>Send a message</h3><p>Fill in the details below.</p></div></div><ContactForm key={defaultTopic} defaultTopic={defaultTopic}/></div>
+            <div className={styles.formCard}><div className={styles.cardHeading}><span className={styles.badgeIcon}><Send size={23}/></span><div><h3>Send a message</h3><p>Fill in the details below.</p></div></div><ContactForm key={defaultTopic} defaultTopic={defaultTopic}/></div>
             <aside className={styles.booking} aria-labelledby="book">
-              <div className={styles.cardHeading}><span className={styles.badgeIcon}><CalendarDays size={23} strokeWidth={1.65}/></span><div><h3 id="book">Book a free call</h3><p>Talk through your needs and next steps.</p></div></div>
+              <div className={styles.cardHeading}><span className={styles.badgeIcon}><CalendarDays size={23}/></span><div><h3 id="book">Book a free call</h3><p>Talk through your needs and next steps.</p></div></div>
               {cal ? <><iframe src={cal} title="Book a free consultation" loading="lazy" className={styles.calendar}/><a className={styles.textLink} href={cal} target="_blank" rel="noopener noreferrer">Open booking calendar <ArrowUpRight size={16}/></a></> : <div className={styles.bookingFallback}><h3>Prefer to talk?</h3><p>Send a message and we'll arrange a suitable time.</p><a href="#message" className={styles.primary}>Request a call <ArrowUpRight size={16}/></a></div>}
               <div className={styles.note}><p className={styles.eyebrow}>BEFORE YOU GET IN TOUCH</p><p>A short overview of your goals, questions or project requirements will help us make the conversation more productive.</p></div>
             </aside>
@@ -96,7 +96,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       {(embed || address) && <section id="location" className={`${styles.section} mx-auto max-w-7xl px-5 md:px-8`} aria-labelledby="location-heading">
         <div className={styles.sectionHead}><p className={styles.eyebrow}>LOCATION</p><h2 id="location-heading">Find us</h2></div>
         <div className={styles.mapCard}>
-          <div className={styles.mapInfo}><span className={styles.badgeIcon}><MapPin size={25} strokeWidth={1.65}/></span><h3>Office location</h3>{address && <address>{address}</address>}<p>Planning a visit? Please get in touch to arrange a meeting.</p>{directions && <a href={directions} target="_blank" rel="noopener noreferrer" className={styles.primary}><Navigation size={16}/> Get directions <ArrowUpRight size={16}/></a>}</div>
+          <div className={styles.mapInfo}><span className={styles.badgeIcon}><MapPin size={25}/></span><h3>Office location</h3>{address && <address>{address}</address>}<p>Planning a visit? Please get in touch to arrange a meeting.</p>{directions && <a href={directions} target="_blank" rel="noopener noreferrer" className={styles.primary}><Navigation size={16}/> Get directions <ArrowUpRight size={16}/></a>}</div>
           {embed && <iframe className={styles.map} src={embed} title="Office location on Google Maps" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>}
         </div>
       </section>}

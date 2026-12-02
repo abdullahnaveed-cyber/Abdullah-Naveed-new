@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/icons/FilledIcons";
 import { CourseCards } from "@/components/sections/CourseCards";
 import type { CourseCardData } from "./CourseCard";
 import styles from "@/app/training/training.module.css";

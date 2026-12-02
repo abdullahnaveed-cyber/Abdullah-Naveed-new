@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, ExternalLink, Monitor, Smartphone } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, Monitor, Smartphone } from "@/components/icons/FilledIcons";
 import { saveEditor } from "@/app/admin/editor/actions";
 
 type Field = { key: string; label: string };

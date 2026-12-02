@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Search, Users } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Search, Users } from "@/components/icons/FilledIcons";
 import { NOINDEX } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb } from "@/lib/jsonld";
@@ -48,7 +48,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
           <div className={s.actions}><a href="#activity-archive" className={s.primary}>Explore activities <ArrowDown size={17} aria-hidden="true" /></a><Link href="/contact?topic=event-invitation" className={s.secondary} data-cta="activity-hero-invite">Invite me <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
           <dl className={s.stats}><div><dt>Published activities</dt><dd>{items.length}</dd></div><div><dt>Activity categories</dt><dd>{categories.length}</dd></div></dl>
         </div>
-        {latest ? <article className={s.spotlight}><ActivityImage activity={latest} eager /><div className={s.spotlightCopy}><p className={s.spotlightLabel}><span /> Latest published activity</p><p className={s.spotlightMeta}>{[latest.category,activityDate(latest.date)].filter(Boolean).join(" · ")}</p><h2>{latest.title}</h2><Link href={`/activities/${latest.slug}`} className={s.spotlightLink}>View activity <ArrowUpRight size={18} aria-hidden="true" /></Link></div></article> : <aside className={`${s.spotlight} ${s.emptySpotlight}`}><Users size={42} strokeWidth={1.65} aria-hidden="true" /><p className={s.spotlightLabel}>Professional engagements</p><p className={s.emptyHeadline}>Learning happens beyond the classroom.</p><p>Explore activities as they are published, or get in touch to plan your next event.</p></aside>}
+        {latest ? <article className={s.spotlight}><ActivityImage activity={latest} eager /><div className={s.spotlightCopy}><p className={s.spotlightLabel}><span /> Latest published activity</p><p className={s.spotlightMeta}>{[latest.category,activityDate(latest.date)].filter(Boolean).join(" · ")}</p><h2>{latest.title}</h2><Link href={`/activities/${latest.slug}`} className={s.spotlightLink}>View activity <ArrowUpRight size={18} aria-hidden="true" /></Link></div></article> : <aside className={`${s.spotlight} ${s.emptySpotlight}`}><Users size={42} aria-hidden="true" /><p className={s.spotlightLabel}>Professional engagements</p><p className={s.emptyHeadline}>Learning happens beyond the classroom.</p><p>Explore activities as they are published, or get in touch to plan your next event.</p></aside>}
       </div>
     </section>
     <section id="activity-archive" className={`${s.container} ${s.section}`} aria-labelledby="archive-heading">

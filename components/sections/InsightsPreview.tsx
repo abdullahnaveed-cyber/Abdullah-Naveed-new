@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Newspaper } from "lucide-react";
+import { ArrowUpRight, Newspaper } from "@/components/icons/FilledIcons";
 import { getLatestPublishedPosts } from "@/lib/blog";
 import { getPage } from "@/lib/pages";
 import { Button } from "@/components/ui/button";

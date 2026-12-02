@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Briefcase } from "lucide-react";
+import { ArrowUpRight, Briefcase } from "@/components/icons/FilledIcons";
 import type { WorkItem } from "@/data/work";
 import { workPath } from "@/lib/home-content";
 

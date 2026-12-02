@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, Send, X } from "lucide-react";
+import { Bot, Send, X } from "@/components/icons/FilledIcons";
 
 type Msg = { role: "user" | "assistant"; content: string };
 const greeting: Msg = {

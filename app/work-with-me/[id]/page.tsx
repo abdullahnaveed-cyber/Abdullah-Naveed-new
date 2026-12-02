@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ArrowRight } from "@/components/icons/FilledIcons";
 import { getWork, getWorkItem } from "@/lib/content";
 import { getPage } from "@/lib/pages";
 import { buildMetadata } from "@/lib/seo";

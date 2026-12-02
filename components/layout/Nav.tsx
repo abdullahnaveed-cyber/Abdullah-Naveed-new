@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { navLinks, site } from "@/data/site";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Menu, X } from "@/components/icons/FilledIcons";
 
 export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: number }) {
   const [scrolled, setScrolled] = useState(false);
@@ -101,15 +102,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
               onClick={() => setOpen((v) => !v)}
               className={cn("flex h-10 w-10 items-center justify-center text-ink xl:hidden", glass)}
             >
-              {open ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M4 7h16M4 12h16M4 17h16" />
-                </svg>
-              )}
+              {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>

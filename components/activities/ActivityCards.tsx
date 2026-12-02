@@ -1,6 +1,6 @@
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/FilledIcons";
 import { activityDate, publicImage, type Activity } from "@/lib/activities";
 
 export function ActivityCards({ items }: { items: Activity[] }) {

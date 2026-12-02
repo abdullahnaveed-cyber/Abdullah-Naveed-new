@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Star, UserRound } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Star, UserRound } from "@/components/icons/FilledIcons";
 
 export type Testimonial = { id: string; quote: string; name: string; role?: string; kind: "client" | "student"; order?: number; image?: string; videoUrl?: string; rating?: number };
 const tabs = [{ key: "client", label: "For Businesses" }, { key: "student", label: "For Students" }] as const;
@@ -19,7 +19,7 @@ function TestimonialCard({ item }: { item: Testimonial }) {
     <blockquote className="mt-5 whitespace-pre-line break-words text-sm leading-relaxed text-ink">“{item.quote}”</blockquote>
     {(hasRating || item.videoUrl) && <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
       {hasRating && <span role="img" aria-label={`${rating} out of 5 stars`} className="flex items-center gap-1 text-brand-dark">
-        {[1,2,3,4,5].map(n => <Star key={n} size={16} className={n <= rating! ? "fill-brand stroke-brand" : "stroke-current opacity-40"} aria-hidden="true" />)}
+        {[1,2,3,4,5].map(n => <Star key={n} size={16} fill={n <= rating! ? "currentColor" : "none"} className={n <= rating! ? "text-brand" : "opacity-40"} aria-hidden="true" />)}
       </span>}
       {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-dark hover:underline">Watch testimonial <ArrowUpRight size={15} aria-hidden="true" /></a>}
     </div>}

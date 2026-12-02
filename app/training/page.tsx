@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, GraduationCap } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, GraduationCap } from "@/components/icons/FilledIcons";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb, coursesLd, faqLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";

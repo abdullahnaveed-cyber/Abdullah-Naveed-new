@@ -82,3 +82,7 @@ body { background: var(--page); color: var(--ink); -webkit-font-smoothing: antia
     animation: none;
   }
 }
+
+/* Filled social glyphs inherit the footer's configurable accent. */
+.site-footer-social { color: var(--social-accent, var(--brand)); background: color-mix(in srgb, var(--social-accent, var(--brand)) 16%, transparent); }
+.site-footer-social:hover, .site-footer-social:focus-visible { background: var(--brand-dark); color: #fff; }

@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/FilledIcons";
 import type { Faq } from "@/data/faqs";
 
 export function FaqList({ items }: { items: Faq[] }) {

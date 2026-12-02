@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons/FilledIcons";
 import { send, type Status } from "./send";
 import { Honeypot } from "./Honeypot";
 

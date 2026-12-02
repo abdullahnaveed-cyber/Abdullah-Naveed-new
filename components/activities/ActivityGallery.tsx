@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Maximize2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, X } from "@/components/icons/FilledIcons";
 import s from "@/app/activities/activities.module.css";
 
 type Photo = { id: string; src: string; caption: string };

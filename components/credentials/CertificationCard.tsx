@@ -1,5 +1,5 @@
 import { SmartIcon } from "@/components/icons/SmartIcon";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/FilledIcons";
 import type { Certification } from "@/lib/profile-data";
 import { activityDate, publicHttps, publicImage } from "@/lib/activities";
 

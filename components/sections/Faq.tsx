@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/FilledIcons";
 import type { Faq as FaqItem } from "@/data/faqs";
 import { Button } from "@/components/ui/button";
 

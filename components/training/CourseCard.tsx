@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import type { SmartIconFields } from "@/lib/smart-icons";
-import { X } from "lucide-react";
+import { X } from "@/components/icons/FilledIcons";
 import type { Course } from "@/data/courses";
 import { CourseEnquiryForm } from "./CourseEnquiryForm";
 

@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Inbox, FileText, GraduationCap, Briefcase, Quote, HelpCircle, Wrench, CalendarDays, LayoutTemplate, Settings, LogOut, Menu, X, Plug, Paintbrush, UserRound, Award, Trophy, Target, Code2, Download, BookOpen, Lightbulb, EyeOff } from "lucide-react";
+import { LayoutDashboard, Inbox, FileText, GraduationCap, Briefcase, Quote, HelpCircle, Wrench, CalendarDays, LayoutTemplate, Settings, LogOut, Menu, X, Plug, Paintbrush, UserRound, Award, Trophy, Target, Code2, Download, BookOpen, Lightbulb, EyeOff } from "@/components/icons/FilledIcons";
 
 const groups = [
   { title: "", items: [

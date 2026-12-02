@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Users, Briefcase, Play, Images } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Users, Briefcase, Play, Images } from "@/components/icons/FilledIcons";
 import { getActivity, getActivityPhotos, publicImage, publicHttps, activityDate } from "@/lib/activities";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb } from "@/lib/jsonld";
@@ -33,7 +33,7 @@ export default async function ActivityPage({ params }: Props) {
         <div className={s.heroCopy}><p className={s.detailCategory}><SmartIcon title={a.title} secondary={a.category} fields={a} context="activity" size={20} />{a.category || "Professional activity"}</p><h1 id="activity-title">{a.title}</h1>{a.summary && <p className={s.intro}>{a.summary}</p>}<div className={s.actions}>{photos.length > 0 && <a className={s.primary} href="#activity-gallery"><Images size={17} aria-hidden="true" /> View photo gallery</a>}{video && <a className={s.secondary} href={video} target="_blank" rel="noopener noreferrer"><Play size={17} aria-hidden="true" /> Watch video <ArrowUpRight size={16} aria-hidden="true" /></a>}</div></div>
         {image && <figure className={s.detailImage}><img src={image} alt={a.title} decoding="async" /></figure>}
       </div>
-      {facts.length > 0 && <dl className={s.facts}>{facts.map(({label,value,Icon}) => <div key={label}><span className={s.factIcon}><Icon size={21} strokeWidth={1.65} aria-hidden="true" /></span><div><dt>{label}</dt><dd>{value}</dd></div></div>)}</dl>}
+      {facts.length > 0 && <dl className={s.facts}>{facts.map(({label,value,Icon}) => <div key={label}><span className={s.factIcon}><Icon size={21} aria-hidden="true" /></span><div><dt>{label}</dt><dd>{value}</dd></div></div>)}</dl>}
     </section>
     {a.description && <section className={`${s.container} ${s.section} ${s.storyGrid}`} id="activity-details" aria-labelledby="story-heading"><div><p className={s.eyebrow}>The experience</p><h2 id="story-heading">About this activity</h2></div><article className={s.story}>{a.description.split(/\n+/).filter(p => p.trim()).map((p,i) => <p key={i}>{p}</p>)}</article></section>}
     {photos.length > 0 && <section id="activity-gallery" className={`${s.container} ${s.section}`} aria-labelledby="gallery-heading"><div className={s.sectionHead}><div><p className={s.eyebrow}>Moments from the event</p><h2 id="gallery-heading">Photo gallery</h2></div><p>{photos.length} {photos.length === 1 ? "photo" : "photos"} · Select an image to view it in full.</p></div><ActivityGallery photos={photos} title={a.title} /></section>}

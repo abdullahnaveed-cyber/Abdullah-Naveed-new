@@ -1,8 +1,8 @@
 "use client";
 import { useId } from "react";
-import { Target, Bot, Workflow, ShoppingBag, Palette, Film, Code, Megaphone, Search, LineChart, Briefcase, GraduationCap, BookOpen, Users, Award, Trophy, CalendarDays, Presentation, Globe, Clock, Rocket, Layers, Package, Calculator, Receipt, Handshake, ClipboardCheck, MousePointerClick, Eye, Sparkles, Mail, Phone, MapPin, MessageCircleQuestion, type LucideIcon } from "lucide-react";
+import { Target, Bot, Workflow, ShoppingBag, Palette, Film, Code, Megaphone, Search, LineChart, Briefcase, GraduationCap, BookOpen, Users, Award, Trophy, CalendarDays, Presentation, Globe, Clock, Rocket, Layers, Package, Calculator, Receipt, Handshake, ClipboardCheck, MousePointerClick, Eye, Sparkles, Mail, Phone, MapPin, MessageCircleQuestion, type FilledIcon } from "@/components/icons/FilledIcons";
 import { resolveIcon, type IconContext, type IconName, type SmartIconFields } from "@/lib/smart-icons";
-const icons: Record<IconName, LucideIcon> = {target:Target,bot:Bot,workflow:Workflow,shopping:ShoppingBag,palette:Palette,film:Film,code:Code,megaphone:Megaphone,search:Search,chart:LineChart,briefcase:Briefcase,education:GraduationCap,book:BookOpen,users:Users,award:Award,trophy:Trophy,calendar:CalendarDays,presentation:Presentation,globe:Globe,clock:Clock,rocket:Rocket,layers:Layers,package:Package,calculator:Calculator,receipt:Receipt,handshake:Handshake,checklist:ClipboardCheck,mouse:MousePointerClick,eye:Eye,sparkles:Sparkles,mail:Mail,phone:Phone,location:MapPin,question:MessageCircleQuestion};
+const icons: Record<IconName, FilledIcon> = {target:Target,bot:Bot,workflow:Workflow,shopping:ShoppingBag,palette:Palette,film:Film,code:Code,megaphone:Megaphone,search:Search,chart:LineChart,briefcase:Briefcase,education:GraduationCap,book:BookOpen,users:Users,award:Award,trophy:Trophy,calendar:CalendarDays,presentation:Presentation,globe:Globe,clock:Clock,rocket:Rocket,layers:Layers,package:Package,calculator:Calculator,receipt:Receipt,handshake:Handshake,checklist:ClipboardCheck,mouse:MousePointerClick,eye:Eye,sparkles:Sparkles,mail:Mail,phone:Phone,location:MapPin,question:MessageCircleQuestion};
 // Inverse luminance removes old white backgrounds and keeps transparent PNG edges.
 function TintedImage({src,size}: {src:string;size:number}) {
   const id = `smart-icon-${useId().replace(/[^\w-]/g, "")}`;
@@ -18,5 +18,5 @@ function TintedImage({src,size}: {src:string;size:number}) {
 export function SmartIcon({title,context="service",secondary="",fields={},legacyUrl,size=24,className=""}: {title:string;context?:IconContext;secondary?:string;fields?:SmartIconFields;legacyUrl?:string|null;size?:number;className?:string}) {
   const {name,url}=resolveIcon(fields,title,context,secondary,legacyUrl);
   const Icon=icons[name];
-  return <span className={`inline-flex shrink-0 items-center justify-center ${className}`} aria-hidden="true">{url ? <TintedImage src={url} size={size}/> : <Icon size={size} strokeWidth={1.65} focusable="false"/>}</span>;
+  return <span className={`inline-flex shrink-0 items-center justify-center ${className}`} aria-hidden="true">{url ? <TintedImage src={url} size={size}/> : <Icon size={size} focusable="false"/>}</span>;
 }

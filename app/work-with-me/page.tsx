@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowRight, ArrowUpRight, Search, Star, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Search, Star, UserRound } from "@/components/icons/FilledIcons";
 import { NOINDEX } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumb } from "@/lib/jsonld";

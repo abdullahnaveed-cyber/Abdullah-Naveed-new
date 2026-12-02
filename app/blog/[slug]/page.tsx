@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { ArrowLeft, ArrowUpRight, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, UserRound } from "@/components/icons/FilledIcons";
 import { buildMetadata } from "@/lib/seo";
 import { articleLd, breadcrumb, siteGraphFromSettings } from "@/lib/jsonld";
 import { getSettings } from "@/lib/settings";

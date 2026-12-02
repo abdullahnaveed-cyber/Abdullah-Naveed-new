@@ -1,0 +1,8 @@
+Icon credits
+
+Font Awesome Free 5 icons by Fonticons, Inc.
+https://fontawesome.com/
+Icon artwork licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Delivered through React Icons: https://github.com/react-icons/react-icons
+The site applies custom sizing, coloring and, for the north-east arrow, rotation.
+Brand marks belong to their respective owners and are used to identify their services.

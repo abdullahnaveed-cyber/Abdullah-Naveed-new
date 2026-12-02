@@ -52,13 +52,13 @@ async function main() {
   const org = await proof.ProofStrip();assert.match(text(org),/Currently associated with Current Previously associated with Past/);
   assert.equal(select(org,'li').length,2);assert.ok(select(org,'li').every(n=>n.props.className.includes('max-w-[160px]')));
   const icon = ()=>null;
-  const tsx = load('components/sections/Testimonials.tsx',{'react':{useState:()=>['client',()=>{}]},'lucide-react':{Quote:icon,UserRound:icon,ArrowUpRight:icon}}).default;
+  const tsx = load('components/sections/Testimonials.tsx',{'react':{useState:()=>['client',()=>{}]},'@/components/icons/FilledIcons':{Quote:icon,UserRound:icon,ArrowUpRight:icon}}).default;
   const onlyStudent = tsx({items:[{id:'1',name:'Student',quote:'Actual feedback',kind:'student'}]});
   assert.match(text(onlyStudent),/Actual feedback/);assert.equal(select(onlyStudent,'section')[0].props.id,'testimonials');assert.equal(tsx({items:[]}),null);
   let project = {id:'a',title:'Example project',summary:'Overview',client:'Client',challenge:'Challenge text',results:'',image:'/project.png'};
   let visible=true;
   const page = load('app/work-with-me/[id]/page.tsx',{
-    'next/link':p=>element('a',p),'next/navigation':{notFound:()=>{throw Error('404');}},'lucide-react':{ArrowLeft:icon,ArrowUpRight:icon},
+    'next/link':p=>element('a',p),'next/navigation':{notFound:()=>{throw Error('404');}},'@/components/icons/FilledIcons':{ArrowLeft:icon,ArrowUpRight:icon},
     '@/lib/content':{getWorkItem:async()=>project},'@/lib/pages':{getPage:async()=>({visible})},'@/lib/seo':{buildMetadata:p=>p},'@/lib/jsonld':{breadcrumb:()=>({})},'@/components/JsonLd':{JsonLd:()=>null},'@/components/layout/PageParts':{CtaBand:p=>element('div',{children:p.title})},'@/components/ui/button':{Button:p=>element('a',p)}
   });
   const params = {params:Promise.resolve({id:'a'})};

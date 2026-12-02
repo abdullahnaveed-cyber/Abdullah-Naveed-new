@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, Pencil, X } from "lucide-react";
+import { ChevronLeft, Pencil, X } from "@/components/icons/FilledIcons";
 import { editSections, type EditSection } from "@/lib/edit-sections";
 import { FONT_OPTIONS } from "@/lib/theme";
 import { ImageInput } from "@/components/admin/ImageInput";

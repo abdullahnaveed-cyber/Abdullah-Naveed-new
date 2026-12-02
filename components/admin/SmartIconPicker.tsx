@@ -22,7 +22,7 @@ export function SmartIconPicker({ context, initialTitle, initialSecondary, initi
   const matched=autoIcon(title,context,secondary);
   const results=(Object.keys(iconNames) as IconName[]).filter(k=>k===name || `${k} ${iconNames[k]}`.toLowerCase().includes(query.toLowerCase().trim()));
   return <div ref={root} className="space-y-4 rounded-xl border border-[#e3e3e3] p-4">
-    <div><h3 className="font-semibold">Smart icon</h3><p className="mt-1 text-xs text-[#616161]">Rounded interface icons. Automatically matched to the title, or choose your own.</p></div>
+    <div><h3 className="font-semibold">Smart icon</h3><p className="mt-1 text-xs text-[#616161]">Filled interface icons. Automatically matched to the title, or choose your own.</p></div>
     <label className="block text-sm font-medium">Icon mode<select name="iconMode" value={mode} onChange={e=>setMode(e.target.value as IconMode)} className="mt-1 block w-full rounded-lg border border-[#ddd] p-2"><option value="auto">Automatic</option><option value="manual">Choose from library</option><option value="custom">Custom upload</option></select></label>
     <div className="flex min-w-0 items-center gap-3 rounded-lg bg-[#f5f5f5] p-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand/10 text-brand"><SmartIcon title={title} secondary={secondary} context={context} fields={{iconMode:mode,iconName:name,iconUrl:url}} legacyUrl={legacyUrl}/></span><div className="min-w-0"><p className="break-words text-sm font-medium">{title || "Icon preview"}</p><p className="text-xs text-[#616161]">{mode==="custom" && (url||legacyUrl) ? "Uploaded icon" : iconNames[mode==="manual"?name:matched]}</p></div></div>
     <input type="hidden" name="iconName" value={name}/>

@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { MessageCircle, Send, X } from "lucide-react";
+import { WhatsApp, Send, X } from "@/components/icons/FilledIcons";
 
 // Click the button: a small chat box opens. The visitor types, and the message opens in WhatsApp.
 export function WhatsAppFloat({ href }: { href: string }) {
@@ -24,7 +24,7 @@ export function WhatsAppFloat({ href }: { href: string }) {
         data-cta="whatsapp-float"
         className="fixed bottom-5 left-5 z-50 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-medium text-white shadow-lg hover:brightness-95"
       >
-        <MessageCircle size={20} aria-hidden="true" />
+        <WhatsApp size={20} aria-hidden="true" />
         <span className="hidden sm:inline">WhatsApp</span>
       </button>
     );

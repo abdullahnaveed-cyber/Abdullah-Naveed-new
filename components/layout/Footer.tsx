@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube, FaFacebookF } from "react-icons/fa";
 import { getSettings } from "@/lib/settings";
 import { LeadForm } from "@/components/forms/LeadForm";
@@ -112,10 +113,10 @@ export async function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="flex h-8 w-8 items-center justify-center rounded-full transition hover:scale-110 hover:opacity-90"
-                      style={{ backgroundColor: glow, color: bg }}
+                      className="site-footer-social flex h-8 w-8 items-center justify-center rounded-full transition hover:scale-110"
+                      style={{ "--social-accent": accent } as CSSProperties}
                     >
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
@@ -129,7 +130,7 @@ export async function Footer() {
         className="flex items-center justify-center px-5 pb-24 pt-4 text-xs opacity-80 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
-        <p>© {new Date().getFullYear()} Abdullah Naveed. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Abdullah Naveed. All rights reserved. <a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a></p>
       </div>
 
       <div
