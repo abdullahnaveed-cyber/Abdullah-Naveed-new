@@ -40,7 +40,7 @@ function fd(key, intent='another', values={}) {
 async function location(f) { try {const result=await saveItem(f);assert.fail(`Expected redirect, got ${JSON.stringify(result)}`);}catch(e){if(e.url)return e.url;throw e;} }
 (async()=>{
  for(const key of Object.keys(collections).filter(k=>!['cv','activityPhotos','pages'].includes(k))){
-  const target=await location(fd(key));assert.match(target,new RegExp(`^/admin/content/${key}/new\\?saved=1&fresh=`));assert.equal(tables(key).size,1,key);
+  const target=await location(fd(key, "another", key === "testimonials" ? {quote:"Real feedback fixture"} : {}));assert.match(target,new RegExp(`^/admin/content/${key}/new\\?saved=1&fresh=`));assert.equal(tables(key).size,1,key);
  }
  const regular=await location(fd('services','save',{title:'Second service'}));assert.match(regular,/^\/admin\/content\/services\/record-\d+\?saved=1$/);
  const id=regular.split('/').pop().split('?')[0];const count=tables('services').size;

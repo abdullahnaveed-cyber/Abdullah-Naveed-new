@@ -43,7 +43,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {collection === "activities" && <p className="mb-4 text-sm text-[#616161]">Tick both Published and Show on homepage on an activity to display it in the latest three homepage activities.</p>}
       {collection === "testimonials" && <Card className="mb-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-sm font-semibold">Homepage testimonial status</h2><p className="mt-1 text-sm text-[#616161]">{readyTestimonials} of {items.length} records ready to display. A name and testimonial text are required.</p></div>
+          <div><h2 className="text-sm font-semibold">Homepage testimonial status</h2><p className="mt-1 text-sm text-[#616161]">{readyTestimonials} of {items.length} records ready to display. A name and either testimonial text or a valid video URL are required.</p></div>
           <Badge tone={testimonialSectionEnabled ? "success" : "warning"}>{testimonialSectionEnabled ? "Section enabled" : "Section hidden"}</Badge>
         </div>
         <p className="mt-3 text-sm text-[#616161]">{!testimonialSectionEnabled ? "The entire testimonial section is hidden by the home page layout settings." : readyTestimonials === 0 ? "Add a real testimonial or unhide and complete an existing record to display this section." : "Eligible testimonials appear in their matching audience tab on the homepage."}</p>

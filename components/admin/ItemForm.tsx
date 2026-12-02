@@ -26,7 +26,7 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
   courses: { text: "Listed on the Training page.", href: () => "/training" },
   affiliations: { text: "Shown under Professional Affiliations on the homepage. Add a record with the same organization name to replace its built-in entry, upload a logo, or hide it. Additional names are appended.", href: () => "/#affiliations" },
   work: { text: "Projects appear on Work With Me with a case study page. The homepage previews the first three projects not excluded from it.", href: () => "/work-with-me" },
-  testimonials: { text: "Shown in the matching client/student tab on the homepage unless hidden.", href: () => "/" },
+  testimonials: { text: "Shown on the homepage and matching Training or Consulting / Work With Me page unless hidden.", href: () => "/" },
   seoFaqs: { text: "Appears only on the public FAQ page, not in homepage or training FAQs.", href: () => "/faq" },
   faqs: { text: "Each question appears only on the pages you tick under Visibility.", href: () => "/" },
   services: { text: "Shown on the Consulting and Work With Me pages, based on the ticks under Visibility.", href: () => "/consulting" },
@@ -87,7 +87,8 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   const formId = "item-form";
   const another = collectionKey !== "cv";
   const iconContext = iconCollections[collectionKey];
-  const mainFields = cfg.fields.filter((f) => f.type !== "checkbox" && !["seoTitle", "seoDescription"].includes(f.name) && (!iconContext || !["iconMode", "iconName", "iconUrl"].includes(f.name)));
+  const videoFields = collectionKey === "testimonials" ? cfg.fields.filter(f => ["videoUrl", "videoLayout", "videoShape", "videoPoster"].includes(f.name)) : [];
+  const mainFields = cfg.fields.filter((f) => f.type !== "checkbox" && !videoFields.includes(f) && !["seoTitle", "seoDescription"].includes(f.name) && (!iconContext || !["iconMode", "iconName", "iconUrl"].includes(f.name)));
   const sideFields = cfg.fields.filter((f) => f.type === "checkbox");
   const info = where[collectionKey];
   const liveHref = collectionKey === "work" && id ? `/work-with-me/${id}` : info ? info.href(values) : null;
@@ -117,6 +118,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
               {iconContext && <SmartIconPicker context={iconContext} initialTitle={String(values.title || values.degree || values.institution || "")} initialSecondary={String(values.category || values.summary || values.text || "")} initialMode={typeof values.iconMode === "string" ? values.iconMode : undefined} initialName={typeof values.iconName === "string" ? values.iconName : undefined} initialUrl={typeof values.iconUrl === "string" ? values.iconUrl : undefined} legacyUrl={collectionKey === "services" && typeof values.icon === "string" ? values.icon : undefined} />}
             </div>
           </Card>
+          {videoFields.length > 0 && <Card className="min-w-0"><CardHeader title="Video testimonial" /><div className="space-y-5 p-4 sm:p-6"><p className="text-sm text-[#616161]">Use a square video for consistent cards, or adapt to the original aspect ratio. A video can be used without a written quote.</p>{videoFields.map(f => <FieldInput key={f.name} f={f} id={id ?? "new"} value={values[f.name]} locked={false} />)}</div></Card>}
           {hasRecordSeo(collectionKey) && <SearchListing key={`${collectionKey}:${id??'new'}`} initialTitle={String(values.seoTitle??'')} initialDescription={String(values.seoDescription??'')} fallbackTitle={String(values.title??'')} fallbackDescription={String(values[collectionKey==='posts'?'description':collectionKey==='services'?'text':'summary']??'')} siteName={site.name} siteUrl={SITE_URL} path={recordSeoPath(collectionKey,id,String(values.slug??''),String(values.title??''))} recordKey={collectionKey} id={id} planning={collectionKey==='services'}/>}
           {collectionKey==='pages' && <Card className="p-5"><Link className="underline text-sm" href="/admin/seo">Manage search engine listings for all website pages</Link></Card>}
           </div>

@@ -14,6 +14,7 @@ import { services as staticServices, type Service } from "@/data/services";
 import { problems as staticHomeProblems, currentOrgs, pastOrgs } from "@/data/home";
 import { safeCardImage, safeLink, mergeAffiliations, type Affiliation } from "./home-content";
 import type { ProblemItems } from "./problems";
+import { testimonialVideo, videoLayout, videoShape } from "./testimonial-video";
 import { testimonialStatus } from "./testimonial-visibility";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -125,7 +126,7 @@ export async function getAllFaqs(): Promise<Faq[]> {
 export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]; student: Testimonial[] }> {
   const all = ((await read<Testimonial & { hidden?: boolean }>("testimonials", (d) => ({
     quote: str(d.quote), name: str(d.name), role: str(d.role), audience: d.audience === "student" ? "student" : "client",
-    image: safeCardImage(d.image), videoUrl: safeLink(d.videoUrl), order: typeof d.order === "number" ? d.order : 0, hidden: d.hidden === true,
+    image: safeCardImage(d.image), videoUrl: testimonialVideo(d.videoUrl)?.href, videoLayout: videoLayout(d.videoLayout), videoShape: videoShape(d.videoShape), videoPoster: safeCardImage(d.videoPoster), order: typeof d.order === "number" ? d.order : 0, hidden: d.hidden === true,
     rating: (typeof d.rating === "number" || typeof d.rating === "string") && [1, 2, 3, 4, 5].includes(Number(d.rating)) ? Number(d.rating) : undefined,
   }))) ?? []).filter(t => testimonialStatus(t) === "visible");
   return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };

@@ -1,9 +1,11 @@
 "use client";
 import { useSiteCopy, SiteText } from "@/components/edit/SiteText";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Star, UserRound } from "@/components/icons/FilledIcons";
+import TestimonialVideo from "./TestimonialVideo";
+import { testimonialVideo } from "@/lib/testimonial-video";
+import { ChevronLeft, ChevronRight, Star, UserRound } from "@/components/icons/FilledIcons";
 
-export type Testimonial = { id: string; quote: string; name: string; role?: string; kind: "client" | "student"; order?: number; image?: string; videoUrl?: string; rating?: number };
+export type Testimonial = { id: string; quote: string; name: string; role?: string; kind: "client" | "student"; order?: number; image?: string; videoUrl?: string; videoLayout?: string; videoShape?: string; videoPoster?: string; rating?: number };
 const tabs = [{ key: "client", label: "For Businesses" }, { key: "student", label: "For Students" }] as const;
 
 function TestimonialCard({ item }: { item: Testimonial }) {
@@ -17,12 +19,12 @@ function TestimonialCard({ item }: { item: Testimonial }) {
         {item.role && <p className="mt-0.5 break-words text-sm leading-snug text-muted">{item.role}</p>}
       </div>
     </div>
-    <blockquote className="mt-5 whitespace-pre-line break-words text-sm leading-relaxed text-ink">“{item.quote}”</blockquote>
-    {(hasRating || item.videoUrl) && <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+    {item.quote && <blockquote className="mt-5 whitespace-pre-line break-words text-sm leading-relaxed text-ink">“{item.quote}”</blockquote>}
+    <TestimonialVideo {...item}><SiteText name="copy_home_testimonials_watch_testimonial" /></TestimonialVideo>
+    {hasRating && <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
       {hasRating && <span role="img" aria-label={`${rating} out of 5 stars`} className="flex items-center gap-1 text-brand-dark">
         {[1,2,3,4,5].map(n => <Star key={n} size={16} fill={n <= rating! ? "currentColor" : "none"} className={n <= rating! ? "text-brand" : "opacity-40"} aria-hidden="true" />)}
       </span>}
-      {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-dark hover:underline"><SiteText name="copy_home_testimonials_watch_testimonial" />{" "}<ArrowUpRight size={15} aria-hidden="true" /></a>}
     </div>}
   </li>;
 }
@@ -31,7 +33,7 @@ function TestimonialCarousel({ items }: { items: Testimonial[] }) {
   const track = useRef<HTMLUListElement>(null);
   const [pages, setPages] = useState<number[]>([0]);
   const [page, setPage] = useState(0);
-  const twoRows = items.length >= 4;
+  const twoRows = items.length >= 4 && !items.some(item => { const source = testimonialVideo(item.videoUrl); return source && source.kind !== "link"; });
   const columns = items.length <= 2 || items.length === 4 ? 2 : 3;
   useEffect(() => {
     const el = track.current;

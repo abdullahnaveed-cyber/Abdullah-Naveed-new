@@ -1,3 +1,4 @@
+import { videoLayouts, videoShapes } from "./testimonial-video";
 import type { DatePrecision } from "./admin-dates";
 import { iconCollections, iconNames } from "./smart-icons";
 export type Field = {
@@ -77,14 +78,17 @@ export const collections: Record<string, CollectionConfig> = {
     label: "Testimonials", singular: "testimonial",
     listLabel: (d) => s(d.name), listMeta: (d) => s(d.quote).slice(0, 120),
     fields: [
-      { name: "quote", label: "What they said", type: "textarea", required: true, max: 800, help: "Real testimonials only, with permission." },
+      { name: "quote", label: "What they said (optional for video testimonials)", type: "textarea", max: 800, help: "Enter real feedback or provide a video link, with permission." },
       { name: "name", label: "Name", type: "text", required: true, max: 80 },
       { name: "role", label: "Role or course", type: "text", max: 80 },
       { name: "audience", label: "Who wrote it", type: "select", options: ["client", "student"], help: "Shown under the matching tab on the home page." },
       { name: "rating", label: "Rating (optional)", type: "select", options: ["Not rated", "1", "2", "3", "4", "5"], help: "Only select the rating actually provided by the reviewer. Not rated hides the stars." },
       { name: "image", label: "Portrait (optional)", type: "image", maxImageChars: 200000, help: "Use a photograph with permission." },
-      { name: "videoUrl", label: "Video testimonial link (optional)", type: "text", max: 500, pattern: /^https:\/\// },
-      { name: "hidden", label: "Hide from homepage", type: "checkbox" },
+      { name: "videoUrl", label: "Video testimonial URL (optional)", type: "text", max: 500, pattern: /^https:\/\//, help: "Public HTTPS MP4/WebM, YouTube or Vimeo link. Other HTTPS links open externally." },
+      { name: "videoLayout", label: "Video display size", type: "select", options: [...videoLayouts], help: "Square keeps the card consistent without cropping. Adapt uses the selected or detected video ratio." },
+      { name: "videoShape", label: "Video orientation (Adapt mode)", type: "select", options: [...videoShapes], help: "Automatic detects direct video dimensions after loading. For embedded YouTube/Vimeo, select the actual orientation if not landscape." },
+      { name: "videoPoster", label: "Video thumbnail (optional)", type: "image", maxImageChars: 350000, help: "A square cover image works best for a consistent testimonial grid. The full image is shown without cropping." },
+      { name: "hidden", label: "Hide from website", type: "checkbox" },
       order,
     ],
   },

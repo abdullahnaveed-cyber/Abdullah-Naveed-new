@@ -9,6 +9,7 @@ import { collections } from "@/lib/admin-collections";
 import { publicHttps } from "@/lib/activities";
 import { slugify } from "@/lib/slug";
 import { hasRecordSeo, validateSeoInput } from "@/lib/seo-fields";
+import { testimonialVideo } from "@/lib/testimonial-video";
 import { safeLink } from "@/lib/home-content";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
@@ -54,6 +55,10 @@ export async function saveItem(formData: FormData): Promise<Result> {
     data[f.name] = v;
   }
 
+  if (key === "testimonials") {
+    if (data.videoUrl && !testimonialVideo(data.videoUrl)) return { error: "Enter a valid public HTTPS video link." };
+    if (!data.quote && !testimonialVideo(data.videoUrl)) return { error: "Enter testimonial text or a valid video link." };
+  }
   const seo = validateSeoInput(formData, hasRecordSeo(key));
   if (seo.error) return { error: seo.error };
   Object.assign(data, seo.data);
