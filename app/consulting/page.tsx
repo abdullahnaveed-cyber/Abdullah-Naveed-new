@@ -2,7 +2,7 @@ import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowRight, ArrowUpRight, Briefcase, ChevronDown, Quote, Star, UserRound } from "@/components/icons/FilledIcons";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb, faqLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
@@ -14,7 +14,7 @@ import { getPage } from "@/lib/pages";
 import { workPath } from "@/lib/home-content";
 import styles from "./consulting.module.css";
 
-export const metadata = buildMetadata({ title: "Brand Strategy & AI Marketing Consulting", description: "Brand strategy and AI marketing consulting for business owners: clear positioning, AI-assisted workflows and measurable growth.", path: "/consulting" });
+export async function generateMetadata() { return buildPageMetadata("consulting"); }
 
 // Keep the existing 60-second revalidation policy. No new database writes.
 export const revalidate = 60;

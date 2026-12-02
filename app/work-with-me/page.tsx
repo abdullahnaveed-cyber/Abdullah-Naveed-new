@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowRight, ArrowUpRight, Search, Star, UserRound } from "@/components/icons/FilledIcons";
 import { NOINDEX } from "@/data/site";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
@@ -27,7 +27,7 @@ const archive = (category = "", q = "") => {
   return `/work-with-me${params.size ? `?${params}` : ""}#work`;
 };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const metadata = buildMetadata({ title: "Work With Me", description, path: "/work-with-me" });
+  const metadata = await buildPageMetadata("work-with-me", { description });
   const query = await searchParams;
   return query.q || query.category ? { ...metadata, robots: { index: false, follow: !NOINDEX } } : metadata;
 }

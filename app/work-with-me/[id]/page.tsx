@@ -22,7 +22,7 @@ async function load(id:string){
 }
 export async function generateMetadata({params}:Props):Promise<Metadata>{
   const {id}=await params;const w=await load(id);
-  return buildMetadata({title:w.title,description:w.summary,path:`/work-with-me/${id}`});
+  return buildMetadata({title:w.title,description:w.summary,seo:w,path:`/work-with-me/${id}`});
 }
 export default async function CaseStudyPage({params}:Props){
   const {id}=await params;const w=await load(id);const all=await getWork();

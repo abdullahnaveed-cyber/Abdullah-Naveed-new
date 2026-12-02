@@ -1,0 +1,26 @@
+import Link from 'next/link';
+import { requireAdmin } from '@/lib/admin-auth';
+import { getPageSeo } from '@/lib/page-seo';
+import { seoPages, readSeoFields, tagText } from '@/lib/seo-fields';
+import { SITE_URL, site } from '@/data/site';
+import { NOINDEX } from '@/data/site';
+import { Card, PageHeader, Notice, btnLight } from '@/components/admin/ui';
+import { SearchListing, TagsInput } from '@/components/admin/SearchListing';
+import { SaveForm, RecordSaveButtons } from '@/components/admin/SaveForm';
+import { savePageSeo } from './actions';
+export default async function SeoPage({searchParams}:{searchParams:Promise<{page?:string;saved?:string}>}) {
+  await requireAdmin();
+  const query=await searchParams;
+  const page=seoPages.find(p=>p.key===query.page)||seoPages[0];
+  let values: Record<string,unknown>;
+  try { values=await getPageSeo(page.key,true); } catch { return <><PageHeader title="Search engine listings"/><Notice kind="error">Could not load saved SEO settings. Check the database connection and reload before editing.</Notice></>; }
+  const seo=readSeoFields(values);
+  return <><PageHeader title="Search engine listings" actions={<Link className={btnLight} href={page.path} target="_blank">View page</Link>}/>
+    <p className="mb-5 text-sm text-[#616161]">Manage each page's search title and meta description separately from its public content. Individual courses, blog posts, projects and activities have their own search engine listing in their record forms.</p>
+    {query.saved==='1'&&<Notice kind="success">Search engine listing saved.</Notice>}
+    {(page.key==='cv'||NOINDEX)&&<div className="mb-4 rounded-lg border border-[#ffd79d] bg-[#fff4df] p-3 text-sm">{page.key==='cv'?'The CV remains noindex for privacy.':'Global noindex is enabled.'} Editing SEO fields will not enable indexing.</div>}
+    <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]"><Card className="p-2"><nav aria-label="Website pages" className="space-y-1">{seoPages.map(p=><Link key={p.key} aria-current={p.key===page.key?'page':undefined} href={`/admin/seo?page=${p.key}`} className={`block rounded-md px-3 py-2 text-sm ${p.key===page.key?'bg-[#e8e8e8] font-semibold':'hover:bg-[#f6f6f7]'}`}><span className="block">{p.label}</span><span className="block text-xs font-normal text-[#616161]">{p.path}</span></Link>)}</nav></Card>
+    <SaveForm key={page.key} id="page-seo-form" action={savePageSeo}><input type="hidden" name="page" value={page.key}/><SearchListing initialTitle={seo.seoTitle} initialDescription={seo.seoDescription} fallbackTitle={page.title} fallbackDescription={page.description} siteName={site.name} siteUrl={SITE_URL} path={page.path}/><TagsInput initialTags={tagText(values.tags)}/><div className="flex justify-end"><RecordSaveButtons another={false}/></div></SaveForm></div>
+    <Card className="mt-5 p-5"><h2 className="mb-2 text-sm font-semibold">Individual records</h2><div className="flex flex-wrap gap-2">{[['courses','Courses'],['posts','Blog posts'],['activities','Activities'],['work','Case studies'],['services','Services (planning)']].map(([key,label])=><Link key={key} href={`/admin/content/${key}`} className={btnLight}>{label}</Link>)}</div></Card>
+  </>;
+}

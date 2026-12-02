@@ -23,7 +23,7 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params) {
   const [post,page] = await Promise.all([getPost((await params).slug),getPage("blog")]);
   if (!post||page?.visible===false) notFound();
-  const meta = buildMetadata({ title:post.title,description:post.description,path:`/blog/${post.slug}` });
+  const meta = buildMetadata({ title:post.title,description:post.description,seo:post,path:`/blog/${post.slug}` });
   return { ...meta, openGraph: { ...meta.openGraph, type:"article" as const, ...(Number.isFinite(Date.parse(post.date))?{publishedTime:new Date(post.date).toISOString()}: {}) } };
 }
 const text = (n: ReactNode): string => typeof n === "string" ? n : Array.isArray(n) ? n.map(text).join("") : "";

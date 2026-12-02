@@ -1,9 +1,9 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { getSettings } from "@/lib/settings";
 import { PageHero } from "@/components/layout/PageParts";
 import { LegalText } from "@/components/legal/LegalText";
 
-export const metadata = buildMetadata({ title: "Privacy Policy", description: "How this site handles contact messages, email sign-ups, the chat assistant and analytics cookies.", path: "/privacy" });
+export async function generateMetadata() { return buildPageMetadata("privacy"); }
 
 export const revalidate = 60;
 

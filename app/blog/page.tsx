@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowUpRight, BookOpen } from "@/components/icons/FilledIcons";
 import { NOINDEX } from "@/data/site";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { getPosts } from "@/lib/blog";
@@ -20,7 +20,7 @@ const description = "Practical articles on brand strategy, AI marketing and e-co
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = await searchParams;
   const page = typeof q.page === "string" && /^\d{1,6}$/.test(q.page) ? Math.max(1,Number(q.page)) : 1;
-  const meta = buildMetadata({ title: page>1&&!q.q&&!q.category?`Blog – Page ${page}`:"Blog", description, path: q.q||q.category?"/blog":blogHref("","",page) });
+  const meta = await buildPageMetadata("blog", { description, path: q.q||q.category?"/blog":blogHref("","",page), pageNumber: q.q||q.category?1:page });
   return q.q||q.category ? { ...meta, robots: { index:false, follow:!NOINDEX } } : meta;
 }
 export default async function BlogPage({ searchParams }: Props) {

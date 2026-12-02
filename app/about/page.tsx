@@ -3,7 +3,7 @@ import { SmartIcon } from "@/components/icons/SmartIcon";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness } from "@/components/icons/FilledIcons";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb, siteGraphFromSettings } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
@@ -20,11 +20,7 @@ import { photoSrc } from "@/lib/photo";
 import { getCvConfig } from "@/lib/cv-data";
 import styles from "./about.module.css";
 
-export const metadata = buildMetadata({
-  title: "About",
-  description: "Abdullah Naveed is a brand strategy and AI marketing consultant, e-commerce specialist and trainer in Karachi, Pakistan.",
-  path: "/about",
-});
+export async function generateMetadata() { return buildPageMetadata("about"); }
 export const dynamic = "force-dynamic";
 const FALLBACK_INTRO = "I'm a brand strategy and AI marketing consultant, e-commerce specialist and trainer based in Karachi, Pakistan.";
 const container = "mx-auto max-w-7xl px-5 md:px-8";

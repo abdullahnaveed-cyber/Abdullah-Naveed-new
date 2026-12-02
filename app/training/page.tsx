@@ -2,7 +2,7 @@ import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, GraduationCap } from "@/components/icons/FilledIcons";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb, coursesLd, faqLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
@@ -17,7 +17,7 @@ import { getPage } from "@/lib/pages";
 import { TrainingCatalogue } from "@/components/training/TrainingCatalogue";
 import styles from "./training.module.css";
 
-export const metadata = buildMetadata({ title: "Training & Courses", description: "Explore practical digital skills courses, course outlines and training enquiries with Abdullah Naveed in Karachi.", path: "/training" });
+export async function generateMetadata() { return buildPageMetadata("training"); }
 export const revalidate = 60;
 const container = `${styles.container} mx-auto max-w-7xl px-5 md:px-8`;
 const section = `${styles.section} py-12 md:py-16`;

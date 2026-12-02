@@ -1,3 +1,4 @@
+import { parseTags, tagText } from "@/lib/seo-fields";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminDb } from "@/lib/firebase-admin";
@@ -57,7 +58,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
           <p className="p-8 text-center text-sm text-[#616161]">{collection === "testimonials" ? "No testimonials yet. Add real feedback to show this section on the homepage." : collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
         ) : (
           <ContentList key={collection} singular={cfg.singular} rows={items.map(({ id, data }) => ({
-            id, title: cfg.listLabel(data) || "(untitled)", meta: cfg.listMeta?.(data) || "",
+            id, title: cfg.listLabel(data) || "(untitled)", meta: cfg.listMeta?.(data) || "", tags: parseTags(tagText(data.tags)),
             status: collection === "posts" || collection === "activities" ? (data.published ? "Published" : "Draft") : collection === "testimonials" ? (testimonialStatus(data) === "hidden" ? "Hidden" : testimonialStatus(data) === "incomplete" ? "Incomplete" : testimonialSectionEnabled ? "Visible" : "Section hidden") : collection === "affiliations" || collection === "certifications" ? (data.hidden ? "Hidden" : "Visible") : collection === "pages" ? (data.visible === false ? "Hidden" : "Visible") : "",
             detail: (
                 <Link href={`/admin/content/${collection}/${id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-[#f6f6f7] sm:gap-4">
@@ -65,6 +66,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{cfg.listLabel(data) || "(untitled)"}</p>
                     {cfg.listMeta && <p className="truncate text-xs text-[#616161]">{cfg.listMeta(data)}</p>}
+                    {tagText(data.tags) && <p className="truncate text-xs text-[#616161]">Tags: {tagText(data.tags)}</p>}
                   </div>
                   <div className="flex max-w-full flex-wrap items-center gap-2">
                     {(collection === "posts" || collection === "activities") && <Badge tone={data.published ? "success" : "neutral"}>{data.published ? "Published" : "Draft"}</Badge>}

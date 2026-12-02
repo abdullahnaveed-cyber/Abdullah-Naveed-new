@@ -36,7 +36,7 @@ export const collections: Record<string, CollectionConfig> = {
     fields: [
       { name: "slug", label: "Slug (web address)", type: "text", required: true, max: 80, pattern: /^[a-z0-9-]+$/, patternMessage: "Slug can only use lowercase letters, numbers and hyphens.", readonlyOnEdit: true, help: "Example: ai-marketing-basics. Can't be changed later." },
       { name: "title", label: "Title", type: "text", required: true, max: 140 },
-      { name: "description", label: "Short description", type: "textarea", required: true, max: 300, help: "Shown in the blog list and in Google." },
+      { name: "description", label: "Short description", type: "textarea", required: true, max: 300, help: "Shown in the blog list and article. Search engine listing can be set separately below." },
       { name: "category", label: "Category", type: "text", required: true, max: 40 },
       { name: "date", label: "Date", type: "date", required: true },
       { name: "content", label: "Article", type: "longtext", required: true, max: 50000, help: "Write in Markdown. Use ## for headings, - for bullet points." },

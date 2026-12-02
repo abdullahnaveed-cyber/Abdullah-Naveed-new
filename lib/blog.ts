@@ -1,13 +1,15 @@
+import type { SeoFields } from "@/lib/seo-fields";
 // Blog data layer. Pages only call getPosts/getPost, so the MDX source below
 // can later be swapped for a database by changing `source`.
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import matter from "gray-matter";
+import { readSeoFields } from "./seo-fields";
 import { slugify } from "./slug";
 import { safeCardImage } from "./home-content";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 
-export type PostMeta = { slug: string; title: string; description: string; date: string; category: string; readingMinutes: number; image?: string };
+export type PostMeta = SeoFields & { slug: string; title: string; description: string; date: string; category: string; readingMinutes: number; image?: string };
 export type Heading = { id: string; text: string; level: 2 | 3 };
 // "mdx" = the sample files in /content/blog. "md" = posts typed in admin or written by the blog agent.
 export type Post = PostMeta & { content: string; headings: Heading[]; format: "mdx" | "md" };
@@ -78,7 +80,7 @@ function toPost(slug: string, d: Record<string, unknown>): Post {
     level: m[1].length as 2 | 3, text: m[2].trim(), id: slugify(m[2].trim()),
   }));
   return {
-    slug, title: String(d.title ?? ""), description: String(d.description ?? ""), date: String(d.date ?? ""),
+    ...readSeoFields(d), slug, title: String(d.title ?? ""), description: String(d.description ?? ""), date: String(d.date ?? ""),
     category: String(d.category ?? "General"), readingMinutes: Math.max(1, Math.ceil(content.trim().split(/\s+/).length / 200)),
     image: safeCardImage(d.image),
     content, headings, format: "md",

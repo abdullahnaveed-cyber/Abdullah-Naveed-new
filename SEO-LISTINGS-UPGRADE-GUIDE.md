@@ -1,0 +1,15 @@
+# Search engine listings and admin tags
+
+Merge the changed files into the latest project after the Calendar Date Pickers patch. This is not a replacement project. No new npm packages or environment variables. A new server-managed Firestore collection, `siteSeo`, is created automatically on the first non-home page SEO save; Firebase Admin permissions already used by the project are required. No client Firestore rules need changing.
+
+## Where to edit
+- Admin > Website & settings > Search engine listings: twelve main pages (including homepage and CV). CV remains noindex, and global NOINDEX is honored. Homepage uses the existing `settings/site` SEO fields, so the old Site Settings and visual editor homepage controls remain synchronized.
+- Courses, Blog posts, Events & Activities, Selected work: a Search engine listing card below Record details. Blank SEO fields fall back to the existing visible title/summary/description. Custom values affect HTML title, meta description and OG/Twitter sharing fields only. The site name suffix is retained. The search result preview is approximate, not a guarantee of Google's displayed snippet.
+- Services currently render as cards on Consulting and Work With Me, not standalone URLs. They have SEO planning fields and tags only; their planning fields do not alter either parent page's metadata. Edit the relevant parent in Search engine listings. Individual service SEO needs a real public service detail route, which this patch intentionally does not create.
+- Other content records without standalone URLs have tags for admin organization only. The Page visibility module links to the page SEO manager. No changes to visibility, URLs, sitemap, JSON-LD content, public copy or layout. For draft records, existing visibility rules apply. Built-in fallback articles/courses are not editable as records until added to the existing content database.
+- Tags accept commas/new lines, case-insensitive deduplication, max 30 tags/40 chars per tag. Filter and search tags within the admin record list. They do not appear as public tags or meta keywords. Page tags are stored in their respective SEO settings.
+
+## Validation
+Run `node scripts/test-search-listings.cjs`, `node scripts/test-admin-dates.cjs`, `node scripts/test-admin-dashboard.cjs`, then `npm run build`. The tests use mocked Firebase and TypeScript transpilation. Full typecheck, Next production build, live Firebase and Google indexing were not verified in the source sandbox (dependencies unavailable). The original `lib/testimonial-visibility.ts` from the earlier Homepage Polish patch is restored because this local snapshot lacked it.
+
+After deploy: edit a test course SEO title and description; confirm its visible heading and text stay unchanged. View page source / browser inspector metadata (title, description, OG), then verify with Search Console URL Inspection. Edit a page SEO title, save, then check another page and the homepage data stay unchanged. Test tags and Save & add another. Reverting fields to blank restores defaults. Google may take time to recrawl and may choose different snippets. No ranking guarantees.

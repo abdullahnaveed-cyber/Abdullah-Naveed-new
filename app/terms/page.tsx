@@ -1,9 +1,9 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { getSettings } from "@/lib/settings";
 import { PageHero } from "@/components/layout/PageParts";
 import { LegalText } from "@/components/legal/LegalText";
 
-export const metadata = buildMetadata({ title: "Terms of Use", description: "Terms for using the Abdullah Naveed website.", path: "/terms" });
+export async function generateMetadata() { return buildPageMetadata("terms"); }
 
 export const revalidate = 60;
 

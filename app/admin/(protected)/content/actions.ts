@@ -8,6 +8,7 @@ import { isCalendarDate } from "@/lib/admin-dates";
 import { collections } from "@/lib/admin-collections";
 import { publicHttps } from "@/lib/activities";
 import { slugify } from "@/lib/slug";
+import { hasRecordSeo, validateSeoInput } from "@/lib/seo-fields";
 import { safeLink } from "@/lib/home-content";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
@@ -28,6 +29,7 @@ export async function saveItem(formData: FormData): Promise<Result> {
   const existingIcon = editId && cfg.fields.some(f => f.name === "iconUrl") ? (await adminDb().collection(key).doc(editId).get()).data()?.iconUrl : undefined;
   for (const f of cfg.fields) {
     if (editId && f.readonlyOnEdit) continue;
+    if (f.name === "seoTitle" || f.name === "seoDescription") continue; // validated separately; omitted fields are preserved
     const raw = formData.get(f.name);
     if (f.type === "checkbox") { data[f.name] = raw === "on"; continue; }
     if (f.type === "image") {
@@ -51,6 +53,10 @@ export async function saveItem(formData: FormData): Promise<Result> {
     if (key === "work" && f.name === "href" && v && !safeLink(v)) return { error: "Project website must be a safe link." };
     data[f.name] = v;
   }
+
+  const seo = validateSeoInput(formData, hasRecordSeo(key));
+  if (seo.error) return { error: seo.error };
+  Object.assign(data, seo.data);
 
   const col = adminDb().collection(key);
   if (key === "activityPhotos" && !(await adminDb().collection("activities").doc(String(data.activitySlug)).get()).exists) {

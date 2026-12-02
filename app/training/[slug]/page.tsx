@@ -15,7 +15,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const [course, training] = await Promise.all([getCourse((await params).slug), getPage("training")]);
   if (!course || training?.visible === false) return {};
-  return buildMetadata({ title: course.title, description: course.summary, path: "/training/" + course.slug });
+  return buildMetadata({ title: course.title, description: course.summary, seo: course, path: "/training/" + course.slug });
 }
 
 export default async function CoursePage({ params }: Props) {

@@ -1,3 +1,4 @@
+import { readSeoFields } from "./seo-fields";
 import { readIconFields, type SmartIconFields } from "./smart-icons";
 // Public content readers. Firestore wins when it has items; otherwise the files in /data are used.
 import type { DocumentData } from "firebase-admin/firestore";
@@ -35,6 +36,7 @@ async function read<T>(name: string, map: (d: DocumentData, id: string) => T): P
 export async function getCourses(): Promise<Course[]> {
   return (await read<Course>("courses", (d, id) => ({
     ...readIconFields(d),
+    ...readSeoFields(d),
     slug: str(d.slug) || slugify(str(d.title)) || id,
     title: str(d.title),
     summary: str(d.summary),
@@ -58,7 +60,7 @@ export async function getBatches(): Promise<Batch[]> {
   return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? staticBatches;
 }
 function mapWork(d: DocumentData, id: string): WorkItem {
-  return { id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: safeCardImage(d.image),
+  return { ...readSeoFields(d), id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: safeCardImage(d.image),
     category: str(d.category), challenge: str(d.challenge), strategy: str(d.strategy), execution: str(d.execution), results: str(d.results), hideOnHome: d.hideOnHome === true };
 }
 export async function getWork(): Promise<WorkItem[]> {

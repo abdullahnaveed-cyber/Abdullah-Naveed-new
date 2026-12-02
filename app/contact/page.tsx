@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowUpRight, Mail, Phone, MapPin, CalendarDays, WhatsApp, Send, Navigation } from "@/components/icons/FilledIcons";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { getSettings } from "@/lib/settings";
@@ -15,11 +15,7 @@ import { EditableSection } from "@/components/EditableSection";
 import { contactTopic, googleMapEmbed, httpsLink, mapDirections } from "@/lib/contact-map";
 import styles from "./contact.module.css";
 
-export const metadata = buildMetadata({
-  title: "Contact",
-  description: "Send a message or book a free call about consulting, training, event invitations or project enquiries.",
-  path: "/contact",
-});
+export async function generateMetadata() { return buildPageMetadata("contact"); }
 export const revalidate = 60;
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {

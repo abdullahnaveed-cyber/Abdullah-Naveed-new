@@ -1,5 +1,6 @@
+import type { SeoFields } from "@/lib/seo-fields";
 import type { SmartIconFields } from "@/lib/smart-icons";
-export type Course = SmartIconFields & {
+export type Course = SmartIconFields & SeoFields & {
   slug: string;
   title: string;
   summary: string;

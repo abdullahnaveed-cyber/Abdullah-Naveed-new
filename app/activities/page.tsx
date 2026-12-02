@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Search, Users } from "@/components/icons/FilledIcons";
 import { NOINDEX } from "@/data/site";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { SmartIcon } from "@/components/icons/SmartIcon";
@@ -20,7 +20,7 @@ const archiveUrl = (category: string, q: string) => {
   return `/activities${params.size ? `?${params}` : ""}#activity-archive`;
 };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const metadata = buildMetadata({ path: "/activities", title: "Events & Activities", description });
+  const metadata = await buildPageMetadata("activities", { description });
   const query = await searchParams;
   if (query.category || query.q) return { ...metadata, robots: { index: false, follow: !NOINDEX } };
   return metadata;

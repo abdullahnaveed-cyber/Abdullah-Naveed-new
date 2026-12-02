@@ -2,7 +2,8 @@ import { SiteText } from "@/components/edit/SiteText";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCvConfig } from "@/lib/cv-data";
-export const metadata: Metadata = {title:"CV | Abdullah Naveed",robots:{index:false,follow:false}};
+import { buildPageMetadata } from "@/lib/page-seo";
+export async function generateMetadata(): Promise<Metadata> {return buildPageMetadata("cv");}
 export const dynamic="force-dynamic";
 export default async function CvPage(){
   const config=await getCvConfig();

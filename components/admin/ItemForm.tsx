@@ -1,3 +1,6 @@
+import { SearchListing, TagsInput } from "./SearchListing";
+import { hasRecordSeo, tagText, recordSeoPath } from "@/lib/seo-fields";
+import { SITE_URL, site } from "@/data/site";
 import { DateInput } from "./DateInput";
 import { SmartIconPicker } from "./SmartIconPicker";
 import { iconCollections } from "@/lib/smart-icons";
@@ -84,7 +87,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   const formId = "item-form";
   const another = collectionKey !== "cv";
   const iconContext = iconCollections[collectionKey];
-  const mainFields = cfg.fields.filter((f) => f.type !== "checkbox" && (!iconContext || !["iconMode", "iconName", "iconUrl"].includes(f.name)));
+  const mainFields = cfg.fields.filter((f) => f.type !== "checkbox" && !["seoTitle", "seoDescription"].includes(f.name) && (!iconContext || !["iconMode", "iconName", "iconUrl"].includes(f.name)));
   const sideFields = cfg.fields.filter((f) => f.type === "checkbox");
   const info = where[collectionKey];
   const liveHref = collectionKey === "work" && id ? `/work-with-me/${id}` : info ? info.href(values) : null;
@@ -104,6 +107,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
         <input type="hidden" name="collection" value={collectionKey} />
         {id && <input type="hidden" name="id" value={id} />}
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-5">
           <Card className="min-w-0">
             <CardHeader title="Record details" />
             <div className="space-y-5 p-4 sm:p-6">
@@ -113,7 +117,11 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
               {iconContext && <SmartIconPicker context={iconContext} initialTitle={String(values.title || values.degree || values.institution || "")} initialSecondary={String(values.category || values.summary || values.text || "")} initialMode={typeof values.iconMode === "string" ? values.iconMode : undefined} initialName={typeof values.iconName === "string" ? values.iconName : undefined} initialUrl={typeof values.iconUrl === "string" ? values.iconUrl : undefined} legacyUrl={collectionKey === "services" && typeof values.icon === "string" ? values.icon : undefined} />}
             </div>
           </Card>
+          {hasRecordSeo(collectionKey) && <SearchListing key={`${collectionKey}:${id??'new'}`} initialTitle={String(values.seoTitle??'')} initialDescription={String(values.seoDescription??'')} fallbackTitle={String(values.title??'')} fallbackDescription={String(values[collectionKey==='posts'?'description':collectionKey==='services'?'text':'summary']??'')} siteName={site.name} siteUrl={SITE_URL} path={recordSeoPath(collectionKey,id,String(values.slug??''),String(values.title??''))} recordKey={collectionKey} id={id} planning={collectionKey==='services'}/>}
+          {collectionKey==='pages' && <Card className="p-5"><Link className="underline text-sm" href="/admin/seo">Manage search engine listings for all website pages</Link></Card>}
+          </div>
           <div className="min-w-0 space-y-5">
+            {collectionKey!=='pages' && <TagsInput initialTags={tagText(values.tags)}/>}
             {sideFields.length > 0 && (
               <Card>
                 <CardHeader title="Visibility" />

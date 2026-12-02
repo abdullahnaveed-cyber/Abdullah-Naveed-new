@@ -16,7 +16,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await getActivity((await params).slug);
   if (!a) return { title: "Activity not found", robots: { index: false, follow: false } };
-  return buildMetadata({ path: `/activities/${a.slug}`, title: a.seoTitle || a.title, description: a.seoDescription || a.summary });
+  return buildMetadata({ path: `/activities/${a.slug}`, title: a.title, description: a.summary, seo: a });
 }
 export default async function ActivityPage({ params }: Props) {
   const a = await getActivity((await params).slug);

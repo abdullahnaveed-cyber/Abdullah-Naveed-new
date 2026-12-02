@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { NOINDEX, SITE_URL, site } from "@/data/site";
 
-type Opts = { title?: string; description?: string; path?: string };
+import type { SeoFields } from "./seo-fields";
 
-export function buildMetadata({ title, description = site.description, path = "/" }: Opts = {}): Metadata {
+type Opts = { title?: string; description?: string; path?: string; seo?: SeoFields };
+
+export function buildMetadata({ title, description = site.description, path = "/", seo }: Opts = {}): Metadata {
+  title = seo?.seoTitle?.trim() || title;
+  description = seo?.seoDescription?.trim() || description;
   const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Brand Strategy & AI Marketing`;
   const url = `${SITE_URL}${path}`;
   const image = { url: `${SITE_URL}/api/og?title=${encodeURIComponent(title ?? site.name)}`, width: 1200, height: 630, alt: fullTitle };
