@@ -30,9 +30,9 @@
 .storyText p + p { margin-top: 1rem; }
 .storyText p:first-child { color: var(--ink); font-size: 1.15rem; font-weight: 500; line-height: 1.6; }
 .portrait { min-width: 0; width: 100%; max-width: 30rem; margin: 0; }
-.portraitImage { position: relative; overflow: hidden; border-radius: 1.5rem; background: linear-gradient(145deg, rgb(var(--brand-rgb) / .24), var(--card)); aspect-ratio: 4 / 4.7; }
-.portraitImage img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-.portraitPlaceholder { display: grid; height: 100%; place-items: center; color: var(--brand-dark); }
+.portraitImage { position: relative; overflow: hidden; border-radius: 1.5rem; }
+.portraitImage img { display: block; width: 100%; height: auto; }
+.portraitPlaceholder { display: grid; aspect-ratio: 4 / 4.7; place-items: center; color: var(--brand-dark); background: linear-gradient(145deg, rgb(var(--brand-rgb) / .24), var(--card)); }
 .portrait figcaption { display: flex; align-items: center; gap: 1rem; font-size: .85rem; font-weight: 500; padding: .85rem .1rem 0; }
 .captionLine { flex: 1; height: 1px; background: rgb(var(--ink-rgb) / .15); }
 .storyNoImage { grid-template-columns: minmax(0,1fr) !important; }
@@ -89,8 +89,10 @@
   .chapterNav ol { grid-template-columns: minmax(0,1fr); }
   .stats > div { padding: 1.5rem; }
   .sectionHeader { margin-bottom: 2rem; }
-  .storyGrid { grid-template-columns: minmax(0,.9fr) minmax(0,1.25fr); gap: clamp(2rem,5vw,4rem); }
+  .storyGrid { grid-template-columns: minmax(0,.72fr) minmax(0,1.43fr); gap: clamp(2rem,5vw,4rem); }
+  .portrait { max-width: 24rem; }
   .storyText { font-size: 1.02rem; }
+  .storyGrid:not(.storyNoImage) .storyText { max-width: none; }
   .statement { padding: 2rem; }
 }
 @media (min-width: 1024px) {
