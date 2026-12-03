@@ -75,6 +75,7 @@ export async function Footer() {
                 </Link>
               </li>
             ))}
+            <li><Link href="/testimonials" className="opacity-80 transition hover:opacity-100">Leave a testimonial</Link></li>
           </ul>
         </nav>
 

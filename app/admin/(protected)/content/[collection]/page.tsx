@@ -32,7 +32,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       <PageHeader
         title={cfg.label}
         badges={<span className="text-sm text-[#616161]">{items.length} {items.length === 1 ? "item" : "items"}</span>}
-        actions={<>{(collection === "faqs" || collection === "seoFaqs") && <Link href="/faq" target="_blank" rel="noopener noreferrer" prefetch={false} className={btnLight}>Preview FAQ page</Link>}<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link></>}
+        actions={<>{collection === "testimonials" && <><Link href="/admin/testimonial-submissions" className={btnLight}>Review submissions</Link><Link href="/testimonials" target="_blank" rel="noopener noreferrer" className={btnLight}>Public feedback form</Link></>}{(collection === "faqs" || collection === "seoFaqs") && <Link href="/faq" target="_blank" rel="noopener noreferrer" prefetch={false} className={btnLight}>Preview FAQ page</Link>}<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link></>}
       />
       {error && <Notice kind="error">{error}</Notice>}
       {saved && <Notice kind="success">{saved === "1" ? "Saved. The site updates within a minute." : saved}</Notice>}

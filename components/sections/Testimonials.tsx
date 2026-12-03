@@ -1,5 +1,6 @@
 "use client";
 import { useSiteCopy, SiteText } from "@/components/edit/SiteText";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import TestimonialVideo from "./TestimonialVideo";
 import { testimonialVideo } from "@/lib/testimonial-video";
@@ -102,6 +103,7 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
         </div>}
       </header>
       <TestimonialCarousel key={active} items={current} />
+      <div className="mt-6 text-center"><Link href="/testimonials" className="inline-flex rounded-full border border-brand-dark px-5 py-3 text-sm font-semibold text-brand-dark transition hover:bg-brand/10">Leave a testimonial</Link></div>
     </div>
   </section>;
 }

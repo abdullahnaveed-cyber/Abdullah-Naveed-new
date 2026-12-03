@@ -28,6 +28,7 @@ const groups = [
     { label: "Selected work", href: "/admin/content/work", icon: Briefcase },
     { label: "Problem cards", href: "/admin/content/problems", icon: Lightbulb },
     { label: "Testimonials", href: "/admin/content/testimonials", icon: Quote },
+    { label: "Testimonial approvals", href: "/admin/testimonial-submissions", icon: Inbox },
     { label: "FAQs", href: "/admin/content/faqs", icon: HelpCircle },
     { label: "Services", href: "/admin/content/services", icon: Wrench },
     { label: "Activities", href: "/admin/content/activities", icon: CalendarDays },
