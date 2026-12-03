@@ -27,7 +27,7 @@ export function TestimonialSubmissionForm() {
     const data = new FormData(e.currentTarget);
     lock.current=true;setBusy(true);setError('');
     try {
-      const response = await fetch('/api/testimonials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),role:data.get('role'),audience:data.get('audience'),quote:data.get('quote'),image,photoPrivate: Boolean(image && data.get('photoPrivate')==='on'),rating,consent:data.get('consent')==='on',website:data.get('website')})});
+      const response = await fetch('/api/testimonials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),role:data.get('role'),audience:data.get('audience'),quote:data.get('quote'),image,photoPrivate: Boolean(image && data.get('photoPrivate')==='on'),rating,reviewEmail:data.get('reviewEmail')==='on',consent:data.get('consent')==='on',website:data.get('website')})});
       const result = await response.json();
       if (!response.ok || result.status !== 'pending') throw new Error(typeof result.error === 'string' ? result.error : 'Could not submit your feedback.');
       setSent(true);
@@ -54,6 +54,7 @@ export function TestimonialSubmissionForm() {
     </div>
     <div hidden aria-hidden="true"><label>Leave blank<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     <label className="flex items-start gap-3 text-sm leading-relaxed text-muted"><input type="checkbox" name="consent" required className="mt-1 h-4 w-4 shrink-0 accent-current"/><span>I agree that my name, role, rating and feedback may be published after review. My optional photo may be published only if I have not chosen to keep it private. My email will remain private. <a href="/privacy" className="underline">Privacy policy</a>.</span></label>
+    <label className="flex items-start gap-3 text-sm leading-relaxed text-muted"><input type="checkbox" name="reviewEmail" className="mt-1 h-4 w-4 shrink-0 accent-current"/><span>Email me once my testimonial has been reviewed (optional). This is not a marketing subscription.</span></label>
     {error && <p role="alert" className="rounded-lg border border-red-500/30 p-3 text-sm text-red-700">{error}</p>}
     <button type="submit" disabled={busy||photoBusy} className="w-full rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-ink transition hover:brightness-95 disabled:opacity-50 sm:w-auto">{busy?'Submitting…':'Submit testimonial'}</button>
   </form>;

@@ -30,7 +30,7 @@ export function validTestimonialImage(value: unknown): value is string {
   }
   return false;
 }
-export type Submission = { name: string; email: string; role: string; audience: 'student' | 'client'; quote: string; rating: number; consent: true; image?: string; photoPrivate?: boolean };
+export type Submission = { name: string; email: string; role: string; audience: 'student' | 'client'; quote: string; rating: number; consent: true; image?: string; photoPrivate?: boolean; reviewEmail?: true };
 export type ReviewStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn';
 export function parseSubmission(value: unknown): Submission | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -39,9 +39,10 @@ export function parseSubmission(value: unknown): Submission | null {
   const name = text(x.name), email = text(x.email).toLowerCase(), role = text(x.role), quote = text(x.quote);
   if (name.length < 2 || name.length > 80 || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || role.length > 80 || quote.length < 10 || quote.length > 800 || (x.audience !== 'student' && x.audience !== 'client') || typeof x.rating !== 'number' || !Number.isInteger(x.rating) || x.rating < 1 || x.rating > 5 || x.consent !== true) return null;
   if (x.photoPrivate !== undefined && typeof x.photoPrivate !== 'boolean') return null;
+  if (x.reviewEmail !== undefined && typeof x.reviewEmail !== 'boolean') return null;
   const image = x.image;
   if (image !== undefined && image !== '' && !validTestimonialImage(image)) return null;
-  return { name, email, role, quote, audience: x.audience, rating: x.rating, consent: true, ...(typeof image === 'string' && image ? {image, ...(x.photoPrivate === true ? {photoPrivate:true} : {})} : {}) };
+  return { name, email, role, quote, audience: x.audience, rating: x.rating, consent: true, ...(x.reviewEmail === true ? {reviewEmail:true as const} : {}), ...(typeof image === 'string' && image ? {image, ...(x.photoPrivate === true ? {photoPrivate:true} : {})} : {}) };
 }
 export function publicationFields(data: Submission) {
   return { name: data.name, role: data.role, quote: data.quote, audience: data.audience, rating: data.rating, ...(data.image && data.photoPrivate !== true ? {image: data.image} : {}), hidden: false, order: 0 };
