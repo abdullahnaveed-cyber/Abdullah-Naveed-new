@@ -1,58 +1,62 @@
 import Link from "next/link";
 import { adminDb } from "@/lib/firebase-admin";
 import { requireAdmin } from "@/lib/admin-auth";
-import { Badge, Card, CardHeader, PageHeader, btnDanger, type Tone } from "@/components/admin/ui";
-import { deleteLead, setLeadStatus } from "./actions";
+import { Badge, Card, CardHeader, PageHeader, btnDanger, btnDark, btnLight, input, Notice, type Tone } from "@/components/admin/ui";
+import { deleteLead, saveLeadCrm } from "./actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
-type Lead = { intent: string; id: string; name: string; email: string; phone: string; courseTitle: string; courseSlug: string; whatsappAlertStatus: string; emailAlertStatus: string; topic: string; source: string; message: string; status: string; createdAt: Date | null };
-const statuses = ["new", "contacted", "closed"] as const;
-const filters = ["all", ...statuses] as const;
-const tone: Record<string, Tone> = { new: "highlight", contacted: "info", closed: "neutral" };
-const fmt = (d: Date | null) => (d ? d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }) : "");
+import { crmFields, leadStatuses, leadPriorities, leadLabels, validStatus, validLeadId, followUpLabel, leadUrl } from "@/lib/lead-crm";
+import { readLeadPage } from "@/lib/lead-crm-store";
+import type { DocumentSnapshot } from "firebase-admin/firestore";
 
-export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ id?: string; status?: string; kind?: string }> }) {
+const filters = ["all", ...leadStatuses] as const;
+const tone: Record<string, Tone> = { new: "highlight", contacted: "info", qualified: "info", proposal_sent: "warning", converted: "success", closed: "neutral" };
+const fmt = (d: Date | null) => d ? d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }) : "";
+function lead(doc: DocumentSnapshot) {
+  const d = doc.data() ?? {};
+  const text = (key: string) => typeof d[key] === 'string' ? d[key] as string : '';
+  return { id:doc.id, ...crmFields(d), intent: d.intent === 'enrollment' ? 'enrollment' : 'enquiry', name:text('name'), email:text('email'), phone:text('phone'), courseTitle:text('courseTitle'), courseSlug:text('courseSlug'), whatsappAlertStatus:text('whatsappAlertStatus'), emailAlertStatus:text('emailAlertStatus'), topic:text('topic'), source:text('source'), message:text('message'), createdAt:d.createdAt?.toDate?.() ?? null };
+}
+const messages: Record<string,string> = {saved:'Lead saved.', deleted:'Lead deleted.', conflict:'Another edit was saved first. Review the latest record before editing again.', invalid:'Check the lead fields and try again.', missing:'This lead no longer exists.', error:'Could not complete the request. Please try again.'};
+export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ id?: string; status?: string; kind?: string; after?: string; before?: string; result?: string }> }) {
   await requireAdmin();
-  const { id, status = "all", kind = "all" } = await searchParams;
-  const snap = await adminDb().collection("leads").orderBy("createdAt", "desc").limit(100).get();
-  const leads: Lead[] = snap.docs.map((doc) => {
-    const d = doc.data();
-    return {
-      id: doc.id, intent: d.intent === "enrollment" ? "enrollment" : "enquiry", name: d.name ?? "", email: d.email ?? "", phone: d.phone ?? "", courseTitle: d.courseTitle ?? "", courseSlug: d.courseSlug ?? "", whatsappAlertStatus: d.whatsappAlertStatus ?? "", emailAlertStatus:d.emailAlertStatus??"", topic: d.topic ?? "", source: d.source ?? "",
-      message: d.message ?? "", status: d.status ?? "new", createdAt: d.createdAt?.toDate?.() ?? null,
-    };
-  });
-  const group = kind === "enrollment" ? leads.filter(l=>l.intent==="enrollment") : leads;
-  const shown = status === "all" ? group : group.filter((l) => l.status === status);
-  const sel = shown.find((l) => l.id === id) ?? shown[0];
-  const counts: Record<string, number> = { all: group.length, new: 0, contacted: 0, closed: 0 };
-  for (const l of group) if (l.status in counts) counts[l.status] += 1;
-
+  const p = await searchParams;
+  const status = validStatus(p.status) ? p.status : 'all', kind = p.kind === 'enrollment' ? 'enrollment' : 'all';
+  const scope = {status,kind};
+  const page = await readLeadPage({...scope, after:p.after, before:p.before}).catch(() => null);
+  const shown = page?.docs.map(lead) ?? [];
+  const selectedDoc = validLeadId(p.id) && !shown.some(l=>l.id===p.id) ? await adminDb().collection('leads').doc(p.id).get().catch(() => null) : null;
+  const sel = shown.find(l=>l.id===p.id) ?? (selectedDoc?.exists ? lead(selectedDoc) : shown[0]);
+  const context = {...scope, after:validLeadId(p.after) ? p.after : undefined, before:validLeadId(p.before) ? p.before : undefined};
+  const message = typeof p.result === 'string' && Object.prototype.hasOwnProperty.call(messages,p.result) ? messages[p.result] : '';
   return (
     <>
-      <PageHeader title="Leads" badges={<span className="text-sm text-[#616161]">{leads.length} total</span>} />
+      <PageHeader title="Lead management" badges={<span className="text-sm text-[#616161]">CRM workspace</span>} />
+      {message && <Notice kind={p.result==='saved'||p.result==='deleted'?'success':'error'}>{message}</Notice>}
+      {!page && <Notice kind="error">Could not load this lead list. If a filtered view is unavailable, check the CRM Firestore indexes or return to all requests.</Notice>}
+      {page?.staleCursor && <Notice kind="error">The previous page marker no longer exists. Showing the first available page.</Notice>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
         <Card>
-          <div className="flex flex-wrap gap-2 border-b border-[#ebebeb] p-3"><Link href="/admin/leads" className={`rounded-lg px-3 py-2 text-sm ${kind!=="enrollment"?"bg-[#303030] text-white":"bg-[#f1f1f1]"}`}>All requests</Link><Link href="/admin/leads?kind=enrollment" className={`rounded-lg px-3 py-2 text-sm ${kind==="enrollment"?"bg-[#303030] text-white":"bg-[#f1f1f1]"}`}>Enrollment requests</Link></div>
-          <div className="flex gap-1 border-b border-[#ebebeb] px-3 pt-3">
+          <div className="flex flex-wrap gap-2 border-b border-[#ebebeb] p-3"><Link href={leadUrl()} className={`rounded-lg px-3 py-2 text-sm ${kind!=="enrollment"?"bg-[#303030] text-white":"bg-[#f1f1f1]"}`}>All requests</Link><Link href={leadUrl({kind:"enrollment"})} className={`rounded-lg px-3 py-2 text-sm ${kind==="enrollment"?"bg-[#303030] text-white":"bg-[#f1f1f1]"}`}>Enrollment requests</Link></div>
+          <div className="flex flex-wrap gap-1 border-b border-[#ebebeb] px-3 pt-3">
             {filters.map((f) => (
-              <Link key={f} href={`/admin/leads?status=${f}${kind==="enrollment"?"&kind=enrollment":""}`} className={`rounded-t-lg px-3 py-2 text-sm capitalize ${status === f ? "border-b-2 border-[#1a1d21] font-semibold" : "text-[#616161] hover:text-[#1a1d21]"}`}>{f} <span className="ml-1 text-xs text-[#616161]">{counts[f]}</span></Link>
+              <Link key={f} href={leadUrl({status:f,kind})} className={`rounded-t-lg px-3 py-2 text-sm capitalize ${status === f ? "border-b-2 border-[#1a1d21] font-semibold" : "text-[#616161] hover:text-[#1a1d21]"}`}>{f === "all" ? "All stages" : leadLabels[f]}</Link>
             ))}
           </div>
           {shown.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#616161]">No leads here yet. Messages from the contact form and email sign-ups appear here.</p>
+            <p className="p-8 text-center text-sm text-[#616161]">No matching leads on this page. Choose another stage or return to the first page.</p>
           ) : (
             <ul className="divide-y divide-[#ebebeb]">
               {shown.map((l) => (
                 <li key={l.id}>
-                  <Link href={`/admin/leads?status=${status}&id=${l.id}${kind==="enrollment"?"&kind=enrollment":""}`} className={`flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#f6f6f7] ${sel?.id === l.id ? "bg-[#f1f2f4]" : ""}`}>
+                  <Link href={leadUrl({...context,id:l.id})} className={`flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#f6f6f7] ${sel?.id === l.id ? "bg-[#f1f2f4]" : ""}`}>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{l.name || "(no name)"}</p>
                       <p className="truncate text-xs text-[#616161]">{[l.intent==="enrollment"?"Enrollment":null, l.courseTitle, l.phone || l.email].filter(Boolean).join(" · ")}</p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <Badge tone={tone[l.status]}>{l.status}</Badge>
+                    <div className="flex max-w-full flex-wrap items-center gap-2">
+                      <Badge tone={tone[l.status]}>{leadLabels[l.status]}</Badge>{l.priority !== "normal" && <Badge tone={l.priority === "urgent" ? "critical" : "neutral"}>{l.priority} priority</Badge>}{followUpLabel(l.followUpDate,l.status) && <Badge tone={followUpLabel(l.followUpDate,l.status)==="Overdue"?"critical":"neutral"}>{followUpLabel(l.followUpDate,l.status)}</Badge>}
                       <span className="hidden text-xs text-[#616161] md:inline">{fmt(l.createdAt)}</span>
                     </div>
                   </Link>
@@ -60,15 +64,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
               ))}
             </ul>
           )}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ebebeb] p-4 text-sm"><span className="text-[#616161]">{shown.length} records on this page</span><div className="flex flex-wrap gap-2">{page?.previous && <Link href={leadUrl({...scope,before:page.previous})} className={btnLight}>Previous</Link>}{page?.next && <Link href={leadUrl({...scope,after:page.next})} className={btnLight}>Next</Link>}<Link href={leadUrl(scope)} className={btnLight}>First page</Link></div></div>
         </Card>
 
         <div>
           {sel ? (
-            <Card className="sticky top-6">
-              <CardHeader title={sel.name || "(no name)"} action={<Badge tone={tone[sel.status]}>{sel.status}</Badge>} />
+            <Card className="min-w-0">
+              <CardHeader title={sel.name || "(no name)"} action={<Badge tone={tone[sel.status]}>{leadLabels[sel.status]}</Badge>} />
               <div className="space-y-5 p-5 text-sm">
                 <div className="space-y-1">
-                  {sel.email && <p><a href={"mailto:" + sel.email} className="text-[#005bd3] hover:underline">{sel.email}</a></p>}
+                  {sel.email && <p><a href={"mailto:" + sel.email} className="break-all text-[#005bd3] hover:underline">{sel.email}</a></p>}
                   {sel.phone && <p><span className="font-medium">WhatsApp: </span>{sel.phone}</p>}
                   {sel.intent==="enrollment"&&<Badge tone="info">Enrollment request</Badge>}
                   {sel.courseTitle && <p><span className="font-medium">Course: </span>{sel.courseTitle}</p>}
@@ -80,18 +85,19 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 {sel.message && (
                   <div>
                     <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-[#616161]">Message</p>
-                    <p className="whitespace-pre-wrap rounded-lg bg-[#f6f6f7] p-3">{sel.message}</p>
+                    <p className="whitespace-pre-wrap break-words rounded-lg bg-[#f6f6f7] p-3">{sel.message}</p>
                   </div>
                 )}
-                <div>
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[#616161]">Status</p>
-                  <form action={setLeadStatus} className="flex flex-wrap gap-2">
-                    <input type="hidden" name="id" value={sel.id} />
-                    {statuses.map((s) => (
-                      <button key={s} name="status" value={s} disabled={sel.status === s} className="rounded-lg border border-[#c9cccf] px-3 py-1.5 text-sm capitalize hover:bg-[#f6f6f7] disabled:bg-[#1a1d21] disabled:text-white">{s}</button>
-                    ))}
-                  </form>
-                </div>
+                <form action={saveLeadCrm} key={sel.id+':'+sel.crmRevision} className="space-y-4 border-t border-[#ebebeb] pt-4">
+                  <input type="hidden" name="id" value={sel.id}/><input type="hidden" name="revision" value={sel.crmRevision}/>
+                  <div><h3 className="font-semibold">Manage lead</h3><p className="mt-1 text-xs text-[#616161]">Internal CRM details are never published on the website.</p></div>
+                  <label className="block font-medium">Pipeline stage<select name="status" defaultValue={sel.status} className={`${input} mt-1`}>{leadStatuses.map(s=><option key={s} value={s}>{leadLabels[s]}</option>)}</select></label>
+                  <label className="block font-medium">Priority<select name="priority" defaultValue={sel.priority} className={`${input} mt-1 capitalize`}>{leadPriorities.map(s=><option key={s} value={s}>{s}</option>)}</select></label>
+                  <label className="block font-medium">Follow-up date (Pakistan time)<input type="date" name="followUpDate" defaultValue={sel.followUpDate} className={`${input} mt-1`}/></label>
+                  {followUpLabel(sel.followUpDate,sel.status) && <Badge tone={followUpLabel(sel.followUpDate,sel.status)==="Overdue"?"critical":"info"}>{followUpLabel(sel.followUpDate,sel.status)}</Badge>}
+                  <label className="block font-medium">Private internal notes<textarea name="internalNotes" rows={5} maxLength={4000} defaultValue={sel.internalNotes} className={`${input} mt-1`} placeholder="Add conversation notes and next steps…"/></label>
+                  <button className={btnDark} type="submit">Save lead</button>
+                </form>
                 <details className="border-t border-[#ebebeb] pt-4">
                   <summary className="cursor-pointer text-[#616161]">Delete this lead</summary>
                   <form action={deleteLead} className="mt-3">

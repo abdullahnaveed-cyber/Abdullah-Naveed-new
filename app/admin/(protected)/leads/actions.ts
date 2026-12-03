@@ -1,27 +1,30 @@
 "use server";
-import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin-auth";
-import { adminDb } from "@/lib/firebase-admin";
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/lib/admin-auth';
+import { adminDb } from '@/lib/firebase-admin';
+import { validLeadId, validateCrmForm, leadUrl } from '@/lib/lead-crm';
+import { writeLeadCrm } from '@/lib/lead-crm-store';
 
-const ID = /^[A-Za-z0-9_-]{5,60}$/;
-const STATUSES = ["new", "contacted", "closed"] as const;
-
-// Server actions are public endpoints: always re-check the admin session here.
-export async function setLeadStatus(formData: FormData) {
+export async function saveLeadCrm(fd: FormData) {
   await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  const status = String(formData.get("status") ?? "");
-  if (!ID.test(id) || !(STATUSES as readonly string[]).includes(status)) return;
-  await adminDb().collection("leads").doc(id).update({ status });
-  revalidatePath("/admin/leads");
-  revalidatePath("/admin");
+  const parsed = validateCrmForm(fd);
+  const rawId = fd.get('id'), id = validLeadId(rawId) ? rawId : undefined;
+  if (!parsed) redirect(leadUrl({id,result:'invalid'}));
+  let result: string;
+  try { result = await writeLeadCrm(parsed); }
+  catch { result = 'error'; }
+  revalidatePath('/admin/leads');
+  revalidatePath('/admin');
+  redirect(leadUrl({id,result}));
 }
-
-export async function deleteLead(formData: FormData) {
+export async function deleteLead(fd: FormData) {
   await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  if (!ID.test(id)) return;
-  await adminDb().collection("leads").doc(id).delete();
-  revalidatePath("/admin/leads");
-  revalidatePath("/admin");
+  const id = fd.get('id');
+  if (!validLeadId(id)) redirect(leadUrl({result:'invalid'}));
+  try { await adminDb().collection('leads').doc(id).delete(); }
+  catch { redirect(leadUrl({id,result:'error'})); }
+  revalidatePath('/admin/leads');
+  revalidatePath('/admin');
+  redirect(leadUrl({result:'deleted'}));
 }
