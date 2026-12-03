@@ -80,7 +80,7 @@ export function AdminShell({ children, email, signOut }: { children: ReactNode; 
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", outside); };
   }, [open]);
   useEffect(() => { if (open) drawerRef.current?.querySelector<HTMLButtonElement>("button")?.focus(); }, [open]);
-  return <div className={styles.shell}>
+  return <div data-ui-admin className={styles.shell}>
     <header className={styles.topbar}>
       <div className="flex min-w-0 items-center gap-3">
         <button ref={menuRef} type="button" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open} aria-controls="admin-navigation" className="rounded-md p-2 text-white md:hidden"><Menu size={18}/></button>
@@ -115,7 +115,7 @@ export function AdminShell({ children, email, signOut }: { children: ReactNode; 
         </nav>
         <div className="mt-6 border-t border-[#d9d9d9] px-3 py-3 text-xs text-[#616161]">Website management</div>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div data-ui-admin-content className="min-w-0 flex-1">
         <div className="mx-auto flex max-w-[1380px] items-center gap-2 px-4 pt-5 text-xs text-[#616161] sm:px-7 lg:px-10"><Link href="/admin" className="hover:underline">Workspace</Link><span aria-hidden="true">/</span><span className="font-medium text-[#303030]">{active?.label || "Administration"}</span></div>
         <div className="mx-auto max-w-[1380px] px-4 pb-10 pt-4 sm:px-7 lg:px-10">{children}</div>
       </div>

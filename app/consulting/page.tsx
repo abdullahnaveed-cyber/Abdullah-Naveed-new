@@ -1,3 +1,4 @@
+import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import TestimonialVideo from "@/components/sections/TestimonialVideo";
 import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
@@ -125,6 +126,8 @@ export default async function ConsultingPage() {
 
       {faqs.length > 0 && <section id="faq" aria-labelledby="consulting-faq" className={`${container} ${styles.split} py-12 md:py-16`}><div className={styles.splitIntro}><p className={styles.eyebrow}><SiteText name="copy_consulting_faq_good_to_know" /></p><h2 id="consulting-faq"><SiteText name="copy_consulting_faq_questions_about_consulting" /></h2><p><SiteText name="copy_consulting_faq_have_something_else_in_mind_get_in_touch_and_we_can_ta" /></p><Link className={styles.secondary} href={contact}><SiteText name="copy_consulting_faq_ask_a_question" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Link></div><div className={styles.faqList}>{faqs.map((f,i) => <details key={`${f.q}-${i}`}><summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div></section>}
       <section className={`${container} ${styles.section} py-12 md:py-16`} aria-labelledby="consulting-cta"><div className={styles.finalCta}><div><p className={styles.eyebrow}><SiteText name="copy_consulting_consulting_cta_let_s_talk_about_your_business" /></p><h2 id="consulting-cta"><SiteText name="copy_consulting_consulting_cta_ready_to_talk_it_through" /></h2><p><SiteText name="copy_consulting_consulting_cta_a_free_call_is_the_easiest_way_to_see_if_we_re_a_fit" /></p></div><BookCall id="consulting-band" dark /></div></section>
+    
+      <PublicGeoSection pageKey="consulting" />
     </div>
   );
 }

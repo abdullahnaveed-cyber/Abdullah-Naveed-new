@@ -5,6 +5,7 @@ import { Badge, Card, CardHeader, PageHeader, btnLight } from '@/components/admi
 
 export const dynamic = 'force-dynamic';
 const services: {scope:QuotaScope; label:string; detail:string}[] = [
+  {scope:'search',label:'Website search',detail:'Search requests admitted by the public search page. Configure SECURITY_SEARCH_DAILY_LIMIT to adjust the daily limit.'},
   {scope:'contact',label:'Contact & enrollment',detail:'Shared limit for contact, course enquiries, enrollment and newsletter forms.'},
   {scope:'chat',label:'Public AI assistant',detail:'Requests admitted to the assistant, not successful replies or actual token costs.'},
   {scope:'appointment',label:'Appointment requests',detail:'Submission attempts admitted by the booking API.'},

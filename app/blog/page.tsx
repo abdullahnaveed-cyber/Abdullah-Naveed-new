@@ -1,3 +1,4 @@
+import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import { SiteText } from "@/components/edit/SiteText";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,5 +39,7 @@ export default async function BlogPage({ searchParams }: Props) {
     </section>
     <BlogList posts={posts} query={query}/>
     <section className={`${s.container} ${s.section}`}><div className={s.cta}><div><p className={s.lightLabel}><SiteText name="copy_blog_hero_and_navigation_put_ideas_into_practice" /></p><h2><SiteText name="copy_blog_hero_and_navigation_want_help_applying_what_you_ve_learned" /></h2><p><SiteText name="copy_blog_hero_and_navigation_explore_consulting_or_find_the_right_training_for_your" /></p></div><div className={s.actions}><Link href="/consulting" className={s.primary}><SiteText name="copy_blog_hero_and_navigation_explore_consulting" />{" "}<ArrowUpRight size={16}/></Link><Link href="/training" className={s.secondary}><SiteText name="copy_blog_hero_and_navigation_explore_training" />{" "}<ArrowUpRight size={16}/></Link></div></div></section>
-  </div>;
+  
+      <PublicGeoSection pageKey="blog" />
+    </div>;
 }

@@ -1,5 +1,12 @@
 {
   "crons": [
-    { "path": "/api/cron/blog", "schedule": "0 4 * * *" }
+    {
+      "path": "/api/cron/blog",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/indexnow",
+      "schedule": "0 5 * * *"
+    }
   ]
 }

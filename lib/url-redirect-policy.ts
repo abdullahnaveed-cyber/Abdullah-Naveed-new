@@ -42,6 +42,7 @@ export function updateRules(rules: UrlRedirect[], fd: FormData): UrlRedirect[] {
     if (!existing) throw Error('Rule no longer exists.');
     return rules.filter(r => r.from !== from);
   }
+  if (from === '/search') throw Error('The search page is reserved.');
   const to = redirectDestination(fd.get('to'));
   const rawStatus = fd.get('status');
   if (!to || (rawStatus !== '301' && rawStatus !== '302')) throw Error('Choose a supported public page path and redirect type.');

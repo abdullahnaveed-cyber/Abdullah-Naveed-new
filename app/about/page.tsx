@@ -1,3 +1,4 @@
+import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import { SiteText } from "@/components/edit/SiteText";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import { notFound } from "next/navigation";
@@ -165,5 +166,7 @@ export default async function AboutPage() {
     </Section>}
 
     <CtaBand title={cfg.workTitle || "Want to work together?"} text={cfg.workIntro || "Tell me what you're working on and I'll suggest a next step."} cta={{ label: "Book Free Call", href: "/contact#book", id: "about-band" }} />
-  </div>;
+  
+      <PublicGeoSection pageKey="about" />
+    </div>;
 }

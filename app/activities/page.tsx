@@ -1,3 +1,4 @@
+import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -62,5 +63,7 @@ export default async function ActivitiesPage({ searchParams }: Props) {
       {filtered.length ? <ul className={s.cards}>{filtered.map(a => <li key={a.slug} className={s.card}><Link href={`/activities/${a.slug}`} aria-label={`View ${a.title}`} className={s.cardMedia}><ActivityImage activity={a} /></Link><div className={s.cardCopy}><p className={s.cardCategory}><SmartIcon title={a.title} secondary={a.category} context="activity" fields={a} size={17} />{a.category || "Activity"}</p><h3><Link href={`/activities/${a.slug}`}>{a.title}</Link></h3>{a.summary && <p className={s.summary}>{a.summary}</p>}<div className={s.cardMeta}>{a.date && <span><CalendarDays size={15} aria-hidden="true" />{activityDate(a.date)}</span>}{a.organization && <span><Users size={15} aria-hidden="true" />{a.organization}</span>}{a.location && <span><MapPin size={15} aria-hidden="true" />{a.location}</span>}</div><Link className={s.cardLink} href={`/activities/${a.slug}`}><SiteText name="copy_activities_activity_archive_view_activity" />{" "}<ArrowUpRight size={17} aria-hidden="true" /></Link></div></li>)}</ul> : <div className={s.empty}><Search size={28} aria-hidden="true" /><h3>{items.length ? "No matching activities" : "No activities published yet"}</h3><p>{items.length ? "Try another search or choose a different category." : "New activities will appear here once published."}</p>{items.length > 0 && <Link className={s.secondary} href="/activities#activity-archive"><SiteText name="copy_activities_activity_archive_show_all_activities" /></Link>}</div>}
     </section>
     <section className={`${s.container} ${s.section}`} aria-labelledby="invite-heading"><div className={s.cta}><div><p className={s.spotlightLabel}><SiteText name="copy_activities_invite_let_s_collaborate" /></p><h2 id="invite-heading"><SiteText name="copy_activities_invite_invite_me_to_your_next_event" /></h2><p><SiteText name="copy_activities_invite_looking_for_a_guest_speaker_workshop_trainer_academic_" /></p></div><Link className={s.primary} href="/contact?topic=event-invitation" data-cta="activity-invitation"><SiteText name="copy_activities_invite_send_an_invitation" />{" "}<ArrowRight size={17} aria-hidden="true" /></Link></div></section>
-  </div>;
+  
+      <PublicGeoSection pageKey="activities" />
+    </div>;
 }

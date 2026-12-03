@@ -1,3 +1,4 @@
+import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import { getPublicEntity } from "@/lib/public-entity";
 import { getPublicAppointmentSchedule } from "@/lib/appointments";
 import { dateAt } from "@/lib/appointment-config";
@@ -109,6 +110,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div className={styles.sectionHead}><p className={styles.eyebrow}><SiteText name="copy_contact_enquiries_ways_to_collaborate" /></p><h2 id="enquiry-heading"><SiteText name="copy_contact_enquiries_find_the_right_direction" /></h2></div>
         <div className={styles.interests}>{interests.map((item,index) => <Link key={item.href} href={item.href} className={styles.interest}><span className={styles.interestTop}><span>0{index+1}</span><ArrowUpRight size={21}/></span><h3>{item.title}</h3><p>{item.text}</p></Link>)}</div>
       </section>
+    
+      <PublicGeoSection pageKey="contact" />
     </div>
   );
 }

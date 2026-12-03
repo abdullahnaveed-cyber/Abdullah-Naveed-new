@@ -1,3 +1,4 @@
+import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import { EnrollmentForm } from "@/components/training/EnrollmentForm";
 import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
@@ -91,5 +92,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
     {faqs.length > 0 && <section id="faq" className={`${container} ${section} ${styles.split}`} aria-labelledby="training-faq"><div className={styles.splitIntro}><p className={styles.eyebrow}><SiteText name="copy_training_faq_good_to_know" /></p><h2 id="training-faq"><SiteText name="copy_training_faq_questions_about_training" /></h2><p><SiteText name="copy_training_faq_have_another_question_about_a_course_or_admission" /></p><Link href="/contact?topic=training#message" className={styles.secondary}><SiteText name="copy_training_faq_ask_me_directly" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Link></div><div className={styles.faqList}>{faqs.map((f,i) => <details key={`${f.q}-${i}`}><summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div></section>}
     <section className={`${container} ${section}`} aria-labelledby="training-cta"><div className={styles.finalCta}><div><p className={styles.eyebrow}><SiteText name="copy_training_training_cta_take_the_next_step" /></p><h2 id="training-cta"><SiteText name="copy_training_training_cta_ready_to_start_learning" /></h2><p><SiteText name="copy_training_training_cta_send_a_short_message_and_i_ll_reply_with_the_next_step" /></p></div><Link href={enroll} data-cta="training-band" className={styles.primary}><SiteText name="copy_training_training_cta_enroll_now" />{" "}<ArrowUpRight size={18} aria-hidden="true" /></Link></div></section>
     <section id="enroll" className={`${container} ${section} scroll-mt-28`} aria-labelledby="enroll-heading"><div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"><div className={styles.splitIntro}><p className={styles.eyebrow}><SiteText name="copy_training_enrollment_eyebrow"/></p><h2 id="enroll-heading"><SiteText name="copy_training_enrollment_heading"/></h2><p><SiteText name="copy_training_enrollment_intro"/></p><a href="#courses" className={styles.textLink}><SiteText name="copy_training_enrollment_explore"/> <ArrowUpRight size={16}/></a></div><div className="min-w-0 rounded-panel bg-card p-5 sm:p-8"><EnrollmentForm key={typeof requested==='string'?requested:''} courses={open.map(({slug,title})=>({slug,title}))} initialCourse={typeof requested==='string'?requested:''}/></div></div></section>
-  </div>;
+  
+      <PublicGeoSection pageKey="training" />
+    </div>;
 }

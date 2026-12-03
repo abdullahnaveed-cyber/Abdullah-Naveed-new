@@ -1,3 +1,4 @@
+import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { Reveal } from "@/components/ui/Reveal";
@@ -79,6 +80,8 @@ export default async function Home() {
           )}
         </Fragment>
       ))}
+    
+      <PublicGeoSection pageKey="home" />
     </>
   );
 }

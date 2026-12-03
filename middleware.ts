@@ -7,6 +7,7 @@ export async function middleware(request: NextRequest) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.next();
   const from = redirectSource(request.nextUrl.pathname);
   if (!from) return NextResponse.next();
+  if (from === '/search') return NextResponse.next();
   const rule = (await runtimeRedirectRules()).find(r => r.enabled && r.from === from);
   if (!rule) return NextResponse.next();
   // Relative Location keeps the current origin; incoming query strings are deliberately discarded.

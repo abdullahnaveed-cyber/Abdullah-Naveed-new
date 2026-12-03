@@ -18,6 +18,7 @@ import { ConsentTracking } from "@/components/tracking/ConsentTracking";
 import { SiteCopyProvider } from "@/components/edit/SiteText";
 import { COPY_KEYS, type CopyKey } from "@/lib/site-copy";
 import "./globals.css";
+import "./ui-experience.css";
 
 // Every font the admin can choose is loaded here. The choice sets --font-sans on <html>.
 const instrument = Instrument_Sans({ subsets: ["latin"], style: ["normal", "italic"], display: "swap", variable: "--font-f-instrument" });

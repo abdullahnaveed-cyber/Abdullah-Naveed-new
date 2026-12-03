@@ -1,0 +1,63 @@
+/* Shared experience polish. Scoped to the existing public header and admin shell.
+   Brand, typography, content and spacing preferences remain controlled by settings. */
+[data-ui-public-header] [data-ui-nav-row] { min-width: 0; }
+[data-ui-public-header] [data-ui-nav-actions] { gap: .5rem; }
+[data-ui-public-header] [data-ui-menu-toggle],
+[data-ui-public-header] [data-ui-nav-actions] > a[aria-label="Search website"] {
+  min-width: 44px; min-height: 44px;
+}
+[data-ui-public-header] [data-cta="nav-book-call"] { min-height: 44px; }
+[data-ui-public-header] #mobile-menu { overscroll-behavior: contain; scrollbar-width: thin; background: var(--card); border-color: var(--line); }
+[data-ui-public-header] #mobile-menu a { min-height: 44px; overflow-wrap: anywhere; }
+@media (min-width: 1280px) and (max-width: 1439px) {
+  [data-ui-public-header] [data-ui-nav-row] { column-gap: .5rem; }
+  [data-ui-public-header] [data-ui-nav-row] > ul { gap: .125rem; }
+  [data-ui-public-header] [data-ui-nav-row] > ul a { padding-inline: .65rem; font-size: .8125rem; }
+}
+@media (max-width: 380px) {
+  [data-ui-public-header] nav { padding-inline: .5rem; }
+  [data-ui-public-header] [data-ui-nav-row], [data-ui-public-header] [data-ui-nav-actions] { gap: .375rem; }
+  [data-ui-public-header] [data-cta="nav-book-call"] { padding-inline: .6rem; font-size: .75rem; }
+}
+/* Retain desktop admin navigation, give tablets more working space. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-ui-admin] #admin-navigation { width: 208px; flex-basis: 208px; }
+}
+[data-ui-admin] #admin-navigation { overscroll-behavior: contain; }
+[data-ui-admin] #admin-navigation a[aria-current="page"] { box-shadow: inset 3px 0 var(--brand-dark), 0 1px 2px #0001; }
+[data-ui-admin] [data-ui-admin-content] { min-width: 0; overflow-wrap: anywhere; }
+[data-ui-admin] [data-ui-admin-content] :where(input,select,textarea) { max-width: 100%; }
+[data-ui-admin] [data-ui-admin-content] :where(h1,h2,h3) { text-wrap: balance; }
+[data-ui-admin] [data-ui-admin-content] :where(button,a)[aria-disabled="true"],
+[data-ui-admin] [data-ui-admin-content] button:disabled { cursor: not-allowed; }
+@media (max-width: 767px) {
+  [data-ui-admin] #admin-navigation a, [data-ui-admin] #admin-navigation button { min-height: 44px; }
+  [data-ui-admin] [data-ui-admin-content] :where(button,a)[aria-label="Previous page"],
+  [data-ui-admin] [data-ui-admin-content] :where(button,a)[aria-label="Next page"] { min-width: 44px; min-height: 44px; }
+  /* Prevent small-font iOS focus zoom on text controls; don't touch hidden or choice inputs. */
+  #main :where(input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="search"], input[type="password"], textarea, select) { font-size: max(16px, 1em); }
+}
+/* Long-form content: maintain rhythm without changing admin-managed text. */
+.prose-lite { overflow-wrap: anywhere; }
+.prose-lite :where(img,video) { max-width: 100%; height: auto; }
+.prose-lite pre { max-width: 100%; overflow-x: auto; }
+.prose-lite :where(a) { text-underline-offset: .18em; }
+/* Recovery pages share the actual theme; no hardcoded professional information. */
+.ui-recovery { min-height: 75svh; display: grid; place-items: center; padding: 7rem 1rem 3rem; }
+.ui-recovery-card { display: grid; gap: clamp(1.5rem, 4vw, 3rem); width: min(100%, 60rem); padding: clamp(1.25rem, 5vw, 3.5rem); border: 1px solid var(--line); border-radius: 28px; background: var(--card); box-shadow: 0 24px 70px -48px var(--ink); }
+.ui-recovery-kicker { display: inline-flex; align-items: center; gap: .5rem; color: var(--brand-dark); font-size: .75rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.ui-recovery-kicker::before { content: ''; width: 1.5rem; height: 2px; background: var(--brand); }
+.ui-recovery-title { margin: .8rem 0; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 650; line-height: 1.1; letter-spacing: -.045em; text-wrap: balance; }
+.ui-recovery-copy { max-width: 34rem; color: var(--muted); line-height: 1.75; }
+.ui-recovery-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.ui-recovery-actions :where(a,button) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .75rem 1.15rem; border-radius: 999px; font-size: .875rem; font-weight: 600; }
+.ui-recovery-primary { color: var(--ink); background: var(--brand); }
+.ui-recovery-primary:hover { color: white; background: var(--brand-dark); }
+.ui-recovery-secondary { color: var(--ink); border: 1px solid var(--line); }
+.ui-recovery-secondary:hover { color: var(--brand-dark); border-color: var(--brand-dark); }
+.ui-recovery-aside { display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; border-radius: 20px; padding: 1.5rem; background: color-mix(in srgb, var(--brand) 10%, var(--page)); }
+.ui-recovery-symbol { color: var(--brand-dark); font-size: clamp(3rem, 8vw, 6rem); line-height: 1; letter-spacing: -.07em; font-weight: 650; }
+.ui-recovery-aside p { color: var(--muted); font-size: .875rem; line-height: 1.6; }
+@media (min-width: 768px) { .ui-recovery-card { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: stretch; } }
+@media (max-width: 479px) { .ui-recovery-actions > * { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { [data-ui-public-header], [data-ui-public-header] * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

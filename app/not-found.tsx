@@ -2,21 +2,22 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section className="mx-auto flex min-h-[70svh] max-w-xl flex-col items-start justify-center gap-4 px-6">
-      <p className="text-sm uppercase tracking-wider text-[#F5A524]">404</p>
-      <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
-        This page doesn&rsquo;t exist
-      </h1>
-      <p className="text-slate-600">
-        The link may be old or mistyped. Head back home or pick a path from the menu.
-      </p>
-      <Link
-        href="/"
-        data-cta="404-home"
-        className="mt-2 inline-flex items-center rounded-full bg-[#F5A524] px-5 py-2.5 text-sm font-medium text-[#0B1020] transition hover:bg-[#e0951c]"
-      >
-        Go to the home page
-      </Link>
+    <section className="ui-recovery" aria-labelledby="recovery-heading">
+      <div className="ui-recovery-card">
+        <div>
+          <p className="ui-recovery-kicker">Page not found</p>
+          <h1 id="recovery-heading" className="ui-recovery-title">This page is not available.</h1>
+          <p className="ui-recovery-copy">The link may be old or mistyped. Return to the homepage to continue exploring, or contact us for help.</p>
+          <div className="ui-recovery-actions">
+            <Link href="/" data-cta="404-home" className="ui-recovery-primary">Back to homepage</Link>
+            <Link href="/contact" className="ui-recovery-secondary">Contact</Link>
+          </div>
+        </div>
+        <aside className="ui-recovery-aside" aria-label="Page status">
+          <span className="ui-recovery-symbol" aria-hidden="true">404</span>
+          <p>Use the main navigation to find another page.</p>
+        </aside>
+      </div>
     </section>
   );
 }

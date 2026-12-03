@@ -7,6 +7,7 @@ import { navLinks, site } from "@/data/site";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "@/components/icons/FilledIcons";
+import { SearchShortcut } from "@/components/search/SearchShortcut";
 
 export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: number }) {
   const [scrolled, setScrolled] = useState(false);
@@ -44,7 +45,12 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
   // Close with the Escape key.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        document.querySelector<HTMLButtonElement>("[data-ui-menu-toggle]")?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -67,13 +73,14 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
 
   return (
     <header
+      data-ui-public-header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out focus-within:translate-y-0",
         hidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
       <nav aria-label="Main" className="mx-auto max-w-7xl px-3 sm:px-5 md:px-8">
-        <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div data-ui-nav-row className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link href="/" className="flex min-w-0 flex-1 items-center self-center text-base font-semibold tracking-tight xl:w-full xl:max-w-[240px] xl:justify-self-start">
             {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-h-12 max-w-full object-contain object-left md:max-h-16 xl:max-h-20" /> : <span className="truncate">{site.wordmark}</span>}
           </Link>
@@ -89,7 +96,8 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
             ))}
           </ul>
 
-          <div className="flex shrink-0 items-center justify-end gap-2 xl:justify-self-end">
+          <div data-ui-nav-actions className="flex shrink-0 items-center justify-end gap-2 xl:justify-self-end">
+            <SearchShortcut />
             <Button href={site.bookCall.href} data-cta="nav-book-call" className="h-10 shrink-0 whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm">
               <SiteText name="copy_global_nav_book" />
             </Button>
@@ -99,7 +107,8 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
               type="button"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              aria-controls="mobile-menu"
+              data-ui-menu-toggle
+              aria-controls={open ? "mobile-menu" : undefined}
               onClick={() => setOpen((v) => !v)}
               className={cn("flex h-10 w-10 shrink-0 items-center justify-center text-ink xl:hidden", glass)}
             >

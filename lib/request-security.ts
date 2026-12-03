@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { adminDb, firebaseConfigured } from './firebase-admin';
 
-export type QuotaScope = 'contact' | 'chat' | 'appointment' | 'availability';
+export type QuotaScope = 'contact' | 'chat' | 'appointment' | 'availability' | 'search';
 const WINDOW = 10 * 60_000;
 const DAY = 86_400_000;
 const policies = {
+  search: { visitor: 20, daily: 200 },
   contact: { visitor: 5, daily: 300 },
   chat: { visitor: 20, daily: 100 },
   appointment: { visitor: 5, daily: 100 },
