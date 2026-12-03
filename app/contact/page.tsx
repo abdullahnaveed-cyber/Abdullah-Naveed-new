@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { ArrowDown, ArrowUpRight, Mail, Phone, MapPin, CalendarDays, WhatsApp, Send, Navigation } from "@/components/icons/FilledIcons";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { buildPageMetadata } from "@/lib/page-seo";
-import { breadcrumb } from "@/lib/jsonld";
+import { breadcrumb, contactPageLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { getSettings } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
@@ -54,6 +54,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   return (
     <div className={styles.page}>
       <JsonLd data={breadcrumb([["Home", "/"], ["Contact", "/contact"]])} />
+      <JsonLd data={contactPageLd(address)} />
       <section className={`${styles.hero} mx-auto max-w-7xl px-5 md:px-8`} aria-labelledby="contact-title">
         <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/"><SiteText name="copy_contact_contact_title_home" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_contact_contact_title_contact" /></span></nav>
         <div className={styles.heroGrid}>

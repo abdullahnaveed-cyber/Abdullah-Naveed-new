@@ -72,7 +72,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={siteGraphFromSettings(cfg)} />
-      <JsonLd data={faqLd(faqItems)} />
+      {layout.some(s => s.key === "faq" && s.visible) && faqItems.length > 0 && <JsonLd data={faqLd(faqItems)} />}
       {layout.filter((s) => s.visible).map((s) => (
         <Fragment key={s.key}>
           {(s.key === "hero" || s.key === "testimonials") ? sections[s.key] : (

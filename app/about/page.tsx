@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness } from "@/components/icons/FilledIcons";
 import { buildPageMetadata } from "@/lib/page-seo";
-import { breadcrumb, siteGraphFromSettings } from "@/lib/jsonld";
+import { breadcrumb, siteGraphFromSettings, profilePageLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
 import { CtaBand } from "@/components/layout/PageParts";
@@ -88,6 +88,7 @@ export default async function AboutPage() {
 
   return <div className={styles.page}>
     <JsonLd data={siteGraphFromSettings(cfg)} />
+    <JsonLd data={profilePageLd(profile.expertise.map(item=>item.title), profile.title, name)} />
     <JsonLd data={breadcrumb([["Home", "/"], ["About", "/about"]])} />
 
     <EditableSection id="copy-about-about-title" label="About page: heading">

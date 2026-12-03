@@ -43,3 +43,12 @@ type Contactish = { heroName?: string; heroRoles?: string; aboutLead?: string; a
 // Same graph as siteGraph, filled from the admin settings so every page agrees.
 export const siteGraphFromSettings = (c: Contactish) =>
   siteGraph({ name: c.heroName, roles: (c.heroRoles || "").split("\n").map(x=>x.trim()).filter(Boolean), description: [c.aboutLead, c.aboutRest].filter(Boolean).join(" "), email: c.email, phone: c.phone, sameAs: [c.instagram, c.linkedin, c.youtube, c.facebook, c.whatsapp].filter(Boolean) });
+
+// ProfilePage describes the public About page only. Never use the private CV address.
+export function profilePageLd(expertise: string[] = [], title = '', name: string = site.name) {
+  const knowsAbout = [...new Set(expertise.map(v=>v.trim()).filter(Boolean))];
+  return { "@context":"https://schema.org", "@type":"ProfilePage", "@id":`${SITE_URL}/about#profile`, url:`${SITE_URL}/about`, mainEntity:{"@type":"Person","@id":personId, name:name.trim()||site.name, jobTitle:title.trim()||undefined, knowsAbout:knowsAbout.length?knowsAbout:undefined} };
+}
+export function contactPageLd(address: string) {
+  return { "@context":"https://schema.org", "@type":"ContactPage", "@id":`${SITE_URL}/contact#page`, url:`${SITE_URL}/contact`, mainEntity:{"@type":"Person","@id":personId, address:address.trim()||undefined} };
+}

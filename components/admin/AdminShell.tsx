@@ -37,6 +37,7 @@ const groups = [
   ] },
   { title: "Website & settings", items: [
     { label: "Visual editor", href: "/admin/editor", icon: Paintbrush },
+    { label: "Search & AI optimization", href: "/admin/seo/optimization", icon: Search },
     { label: "Search engine listings", href: "/admin/seo", icon: Search },
     { label: "Page visibility", href: "/admin/content/pages", icon: EyeOff },
     { label: "Home page layout", href: "/admin/home", icon: LayoutTemplate },
