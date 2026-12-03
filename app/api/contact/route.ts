@@ -1,3 +1,4 @@
+import { consumeQuota, readBoundedJson } from "@/lib/request-security";
 import { enrollmentOpen, enrollmentEmailRequired } from "@/lib/enrollment";
 import { getIntegrationOptions } from "@/lib/integrations";
 import { enabled } from "@/lib/integration-config";
@@ -37,29 +38,17 @@ const schema = z
     }
   });
 
-// Basic in-memory limiter: 5 requests per 10 minutes per IP.
-// On serverless each instance has its own memory, so treat this as a first layer only.
-const hits = new Map<string, { n: number; reset: number }>();
-function limited(ip: string) {
-  const now = Date.now();
-  for (const [k, v] of hits) if (v.reset < now) hits.delete(k);
-  const cur = hits.get(ip);
-  if (!cur) { hits.set(ip, { n: 1, reset: now + 10 * 60_000 }); return false; }
-  cur.n += 1;
-  return cur.n > 5;
-}
-
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (limited(ip)) return NextResponse.json({ error: "Too many requests. Please try again in a few minutes." }, { status: 429 });
-
-  let body: unknown;
-  try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
-
+  const input = await readBoundedJson(req, 16 * 1024);
+  if (!input.ok) return NextResponse.json({ error: input.error }, { status: input.status });
+  const body = input.value;
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Please check the form." }, { status: 400 });
   const d = parsed.data;
   if (d.website) return NextResponse.json({ ok: true }); // bot: pretend success
+
+  const quota = await consumeQuota("contact", req);
+  if (!quota.allowed) return NextResponse.json({ error: quota.status === 429 ? "Too many requests. Please try again later." : "Messages are temporarily unavailable. Please try again later." }, { status: quota.status, headers: { "Retry-After": String(quota.retryAfter), "Cache-Control": "no-store" } });
 
   // Resolve the title on the server instead of trusting a submitted course name.
   const course = d.source === "course" ? await getCourse(d.courseSlug) : undefined;

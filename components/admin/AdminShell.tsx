@@ -42,6 +42,7 @@ const groups = [
     { label: "Home page layout", href: "/admin/home", icon: LayoutTemplate },
     { label: "Site settings", href: "/admin/settings", icon: Settings },
     { label: "Integrations", href: "/admin/integrations", icon: Plug },
+    { label: "Security & recovery", href: "/admin/security", icon: Settings },
   ] },
 ];
 

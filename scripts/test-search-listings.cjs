@@ -72,7 +72,9 @@ const pageForm=(key,fields)=>{const f=new FormData();f.set('page',key);for(const
  await location(fd('services','save',{seoTitle:'Planning only',tags:'Business'}));assert.equal([...tables('services').values()][0].seoTitle,'Planning only');
  auth=false;await assert.rejects(()=>savePageSeo(pageForm('about',{seoTitle:'x'})),/Unauthorized/);auth=true;
  for(const f of ['app/training/[slug]/page.tsx','app/blog/[slug]/page.tsx','app/work-with-me/[id]/page.tsx','app/activities/[slug]/page.tsx'])assert(/seo:\s*(course|post|w|a)/.test(fs.readFileSync(path.join(root,f),'utf8')),f);
- for(const p of seoPages.filter(p=>p.key!=='home'))assert(fs.readFileSync(path.join(root,'app',p.key,'page.tsx'),'utf8').includes('buildPageMetadata'),p.key);
+ for(const p of seoPages.filter(p=>p.key!=='home'&&p.key!=='faq'))assert(fs.readFileSync(path.join(root,'app',p.key,'page.tsx'),'utf8').includes('buildPageMetadata'),p.key);
+ // FAQ became a private admin preview: its saved SEO fields must never enable indexing.
+ const privateFaq=fs.readFileSync(path.join(root,'app/faq/page.tsx'),'utf8');assert(/index:\s*false/.test(privateFaq));assert(privateFaq.includes('getAdmin()'));assert(!privateFaq.includes('buildPageMetadata'));
  let count=0;function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory()){if(!['node_modules','.git','.next'].includes(e.name))walk(p);}else if(/\.tsx?$/.test(p)&&!p.endsWith('.d.ts')){const out=ts.transpileModule(fs.readFileSync(p,'utf8'),{reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});assert(!out.diagnostics.some(d=>d.category===ts.DiagnosticCategory.Error),p);count++;}}}walk(root);
  console.log(`PASS: 12 page registry entries, page + record metadata, defaults, canonical, OG/Twitter, CV noindex, tags, auth, merge preservation, page/record wiring, ${count} TS/TSX syntax checks. Mock Firestore.`);
 })().catch(e=>{console.error(e);process.exitCode=1});

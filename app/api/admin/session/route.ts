@@ -1,3 +1,4 @@
+import { readBoundedJson } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { adminAuth, firebaseConfigured } from "@/lib/firebase-admin";
@@ -9,8 +10,11 @@ const MAX_AGE_MS = 5 * 24 * 60 * 60 * 1000;
 // Exchange a fresh Firebase ID token for an httpOnly session cookie (admins only).
 export async function POST(req: Request) {
   if (!firebaseConfigured) return NextResponse.json({ error: "Admin isn't configured yet." }, { status: 503 });
-  const { idToken } = (await req.json().catch(() => ({}))) as { idToken?: string };
-  if (!idToken) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const input = await readBoundedJson(req, 24 * 1024);
+  if (!input.ok) return NextResponse.json({ error: input.error }, { status: input.status });
+  const body = input.value;
+  const idToken = body && typeof body === "object" && "idToken" in body ? body.idToken : undefined;
+  if (typeof idToken !== "string" || !idToken || idToken.length > 20000) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   try {
     const auth = adminAuth();
     const decoded = await auth.verifyIdToken(idToken, true);
@@ -24,7 +28,7 @@ export async function POST(req: Request) {
     (await cookies()).set("admin_hint", "1", { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: MAX_AGE_MS / 1000 });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error("admin session failed", err);
+    console.error("admin session failed");
     return NextResponse.json({ error: "Sign-in failed." }, { status: 401 });
   }
 }
