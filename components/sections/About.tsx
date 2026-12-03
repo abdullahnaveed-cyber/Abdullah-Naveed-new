@@ -14,6 +14,7 @@ export async function About() {
     }))
     .filter((s) => s.value && s.label);
 
+  if (!lead && !rest && !stats.length) return null;
   return (
     <section aria-labelledby="about-heading" className="bg-[#eceef4]">
       <div className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-10">

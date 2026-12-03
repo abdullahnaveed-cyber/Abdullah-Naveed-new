@@ -5,8 +5,7 @@ type Items = { business: ProblemCard[]; students: ProblemCard[] };
 export type ProblemItems = Items & { source: "firestore" | "fallback" };
 
 function build(prefix: "biz" | "stu", base: ProblemCard[], cfg: Settings): ProblemCard[] {
-  return base
-    .slice(0, 4)
+  return Array.from({ length: 4 }, (_, i): ProblemCard => base[i] ?? { title: "", text: "", icon: "target" })
     .map((card, i) => ({
       ...card, // keeps icon and iconUrl (the custom icon)
       title: cfg[`${prefix}${i + 1}Title` as SettingsKey] || card.title,

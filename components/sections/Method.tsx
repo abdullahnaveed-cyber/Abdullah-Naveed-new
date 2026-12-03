@@ -13,6 +13,7 @@ export async function Method() {
     }))
     .filter((s) => s.title);
 
+  if (!steps.length) return null;
   return (
     <section aria-labelledby="method-heading" className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-22">
       <Reveal>

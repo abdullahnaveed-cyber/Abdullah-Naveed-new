@@ -22,7 +22,6 @@ import styles from "./about.module.css";
 
 export async function generateMetadata() { return buildPageMetadata("about"); }
 export const dynamic = "force-dynamic";
-const FALLBACK_INTRO = "I'm a brand strategy and AI marketing consultant, e-commerce specialist and trainer based in Karachi, Pakistan.";
 const container = "mx-auto max-w-7xl px-5 md:px-8";
 
 function Section({ id, title, children, label }: { id: string; title: ReactNode; children: ReactNode; label?: ReactNode }) {
@@ -69,7 +68,7 @@ export default async function AboutPage() {
   ]);
   if (page?.visible === false) notFound();
   const name = cfg.heroName.trim() || "Abdullah Naveed";
-  const intro = [cfg.aboutLead, cfg.aboutRest].map(v => v.trim()).filter(Boolean).join(" ") || FALLBACK_INTRO;
+  const intro = [cfg.aboutLead, cfg.aboutRest].map(v => v.trim()).filter(Boolean).join(" ");
   const paragraphs = cfg.storyText.split(/\n+/).map(p => p.trim()).filter(Boolean);
   const photos = [...new Set([photoSrc(cfg.storyImage), photoSrc(cfg.heroImage)].filter((v): v is string => Boolean(v)))];
   const hasStory = paragraphs.length > 0 || Boolean(photoSrc(cfg.storyImage));
@@ -98,7 +97,7 @@ export default async function AboutPage() {
             <p className={styles.eyebrow}><SiteText name="copy_about_about_title_about_me" /></p>
             <h1 id="about-title"><SiteText name="copy_about_about_title_about" />{" "}<span>{name}</span></h1>
             {profile.title && <p className={styles.heroTitle}>{profile.title}</p>}
-            <p className={styles.intro}>{intro}</p>
+            {intro && <p className={styles.intro}>{intro}</p>}
             <div className={styles.actions}>
               <Button href="/contact#book" data-cta="about-hero"><SiteText name="copy_about_about_title_book_free_call" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Button>
               {hasStory && <a href="#story" className={styles.textLink}><SiteText name="copy_about_about_title_read_my_story" />{" "}<ArrowDown size={16} aria-hidden="true" /></a>}

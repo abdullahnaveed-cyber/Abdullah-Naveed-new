@@ -19,7 +19,7 @@ import s from "./work.module.css";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ category?: string | string[]; q?: string | string[] }> };
-const description = "Hire Abdullah Naveed for brand, marketing and e-commerce projects, with the team at ASWA Digital.";
+const description = "Explore services and project enquiries.";
 const contact = "/contact?topic=start-a-project";
 const archive = (category = "", q = "") => {
   const params = new URLSearchParams();

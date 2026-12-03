@@ -71,7 +71,7 @@ export async function runBlogAgent(manual = false): Promise<{ status: "created" 
   const cfg = await getSettings();
 
   const system = [
-    `You write blog posts for ${site.name}, ${site.positioning}, based in Karachi, Pakistan.`,
+    `You write draft blog posts for ${cfg.heroName || site.name}. Do not invent professional background, affiliations or credentials.`,
     "Voice: clear, practical, friendly. Short paragraphs. Plain English.",
     "Additional tone preference, if compatible with rules: " + (options.blogTone || ""),
     "Rules:",
@@ -86,7 +86,7 @@ export async function runBlogAgent(manual = false): Promise<{ status: "created" 
   const user = [
     `Topic idea: ${topic}.`,
     recentTitles.length ? `Do not repeat these existing titles or angles: ${recentTitles.slice(0, 40).join(" | ")}.` : "",
-    cfg.consultingTitle ? `Services offered: consulting in brand strategy and AI marketing, and training in digital skills.` : "",
+    cfg.consultingIntro ? `Saved consulting information: ${cfg.consultingIntro}` : "",
     "Write the post now.",
   ].filter(Boolean).join("\n");
 

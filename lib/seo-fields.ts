@@ -38,15 +38,15 @@ export function validateSeoInput(fd: FormData, allowSeo: boolean): {data: Record
   return {data};
 }
 export const seoPages = [
-  {key:'home',label:'Homepage',path:'/',title:'',description:'Abdullah Naveed is a brand strategy and AI marketing consultant and e-commerce trainer based in Karachi, Pakistan.'},
-  {key:'about',label:'About Me',path:'/about',title:'About',description:'Abdullah Naveed is a brand strategy and AI marketing consultant, e-commerce specialist and trainer in Karachi, Pakistan.'},
-  {key:'consulting',label:'Consulting',path:'/consulting',title:'Brand Strategy & AI Marketing Consulting',description:'Brand strategy and AI marketing consulting for business owners: clear positioning, AI-assisted workflows and measurable growth.'},
-  {key:'training',label:'Training & Courses',path:'/training',title:'Training & Courses',description:'Explore practical digital skills courses, course outlines and training enquiries with Abdullah Naveed in Karachi.'},
+  {key:'home',label:'Homepage',path:'/',title:'',description:'Official website of Abdullah Naveed.'},
+  {key:'about',label:'About Me',path:'/about',title:'About',description:'About Abdullah Naveed.'},
+  {key:'consulting',label:'Consulting',path:'/consulting',title:'Consulting',description:'Explore consulting services and enquiries.'},
+  {key:'training',label:'Training & Courses',path:'/training',title:'Training & Courses',description:'Explore available courses and training enquiries.'},
   {key:'activities',label:'Events & Activities',path:'/activities',title:'Events & Activities',description:'Explore workshops, guest sessions, alumni meetups, academic activities and professional engagements.'},
-  {key:'work-with-me',label:'Work With Me',path:'/work-with-me',title:'Work With Me',description:'Hire Abdullah Naveed for brand, marketing and e-commerce projects, with the team at ASWA Digital.'},
-  {key:'blog',label:'Blog',path:'/blog',title:'Blog',description:'Practical articles on brand strategy, AI marketing and e-commerce by Abdullah Naveed.'},
+  {key:'work-with-me',label:'Work With Me',path:'/work-with-me',title:'Work With Me',description:'Explore services and project enquiries.'},
+  {key:'blog',label:'Blog',path:'/blog',title:'Blog',description:'Explore published articles.'},
   {key:'contact',label:'Contact',path:'/contact',title:'Contact',description:'Send a message or book a free call about consulting, training, event invitations or project enquiries.'},
-  {key:'faq',label:'FAQs',path:'/faq',title:'Frequently Asked Questions',description:'Answers about brand strategy, AI marketing, e-commerce, consulting and training.'},
+  {key:'faq',label:'FAQs',path:'/faq',title:'Frequently Asked Questions',description:'Browse frequently asked questions.'},
   {key:'privacy',label:'Privacy policy',path:'/privacy',title:'Privacy Policy',description:'How this site handles contact messages, email sign-ups, the chat assistant and analytics cookies.'},
   {key:'terms',label:'Terms of use',path:'/terms',title:'Terms of Use',description:'Terms for using the Abdullah Naveed website.'},
   {key:'cv',label:'CV',path:'/cv',title:'CV',description:'Professional curriculum vitae of Abdullah Naveed.'},

@@ -10,7 +10,7 @@ async function list(name: string): Promise<Row[]> {
   try {
     const snap = await adminDb().collection(name).get();
     const rows: Row[] = snap.docs.map((d) => ({ ...(d.data() as Record<string, unknown>), id: d.id }));
-    return rows.sort((a, b) => num(a.order) - num(b.order));
+    return rows.filter(d => d.hidden !== true).sort((a, b) => num(a.order) - num(b.order));
   } catch (err) {
     console.error(`${name} load nahi hua:`, err);
     return [];

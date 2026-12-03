@@ -1,11 +1,5 @@
-const STATS = [
-  { value: "500+", label: "Happy Clients" },
-  { value: "10+", label: "Countries Coached" },
-  { value: "1000+", label: "Hours of 1:1 Coaching" },
-  { value: "15+", label: "Years of Experience" },
-];
-
-export function StatsRow({ items = STATS }: { items?: { value: string; label: string }[] }) {
+export function StatsRow({ items = [] }: { items?: { value: string; label: string }[] }) {
+  if (!items.length) return null;
   return (
     <section className="mx-auto max-w-6xl px-4 py-8">
       <ul className="grid grid-cols-2 gap-6 rounded-card bg-card p-6 md:grid-cols-4">

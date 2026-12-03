@@ -27,8 +27,11 @@ export function Problems({
     { id: "students", label: labels.tabStudents, cta: { label: labels.ctaStudents, href: "/training", id: "problems-students" } },
   ] as const;
 
-  const [active, setActive] = useState<(typeof tabs)[number]["id"]>("business");
-  const tab = tabs.find((t) => t.id === active)!;
+  const [selected, setActive] = useState<(typeof tabs)[number]["id"]>("business");
+  const available = tabs.filter(t => items[t.id].length > 0);
+  const tab = available.find(t => t.id === selected) ?? available[0];
+  if (!tab) return null;
+  const active = tab.id;
   return (
     <section aria-labelledby="problems-heading" className="bg-white py-16 md:py-22">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-[1fr_1.4fr] md:px-8">
@@ -37,7 +40,7 @@ export function Problems({
             {labels.heading}
           </h2>
           <div role="tablist" aria-label="Audience" className="mt-6 inline-flex rounded-full bg-page p-1">
-            {tabs.map((t) => (
+            {available.map((t) => (
               <button
                 key={t.id}
                 role="tab"

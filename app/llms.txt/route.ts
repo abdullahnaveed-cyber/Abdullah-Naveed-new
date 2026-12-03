@@ -1,32 +1,25 @@
-import { SITE_URL, site } from "@/data/site";
-import { courses } from "@/data/courses";
-
-// Served at /llms.txt. Generated so links always use the current domain.
-export function GET() {
-  const body = `# ${site.name}
-
-> ${site.description}
-
-${site.name} is based in ${site.location}. Positioning: ${site.positioning}.
-
-## Roles
-- CEO & Founder, Graphon Technology (brand strategy and AI marketing consultancy)
-- Co-Founder, ASWA Digital
-- E-Commerce & Performance Marketing Trainer, TNS Trainings Karachi
-- Team Lead, SMIT (Saylani Mass IT Training)
-- Past experience: NexSkill Karachi
-
-## Services
-- Brand strategy and AI marketing consulting: ${SITE_URL}/consulting
-- Agency and project work: ${SITE_URL}/work-with-me
-
-## Courses (${SITE_URL}/training)
-${courses.map((c) => `- ${c.title}: ${c.summary}`).join("\n")}
-
-## Key pages
-- About: ${SITE_URL}/about
-- Blog: ${SITE_URL}/blog
-- Contact and free call: ${SITE_URL}/contact
-`;
-  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+import { NOINDEX, SITE_URL, site } from "@/data/site";
+import { getSettings } from "@/lib/settings";
+import { getCourses, getServices } from "@/lib/content";
+import { getRoles } from "@/lib/roles";
+import { getPage } from "@/lib/pages";
+export const dynamic = "force-dynamic";
+const line = (v: string) => v.replace(/\s+/g, " ").trim();
+export async function GET() {
+  if (NOINDEX) return new Response("Not available", { status: 404 });
+  const [cfg, courses, consulting, work, roles, visibility] = await Promise.all([
+    getSettings(), getCourses(), getServices("consulting"), getServices("workWithMe"), getRoles(),
+    Promise.all(["about", "consulting", "training", "work-with-me", "blog", "contact"].map(async key => [key, (await getPage(key))?.visible !== false] as const)),
+  ]);
+  const visible = new Map(visibility);
+  const parts = [`# ${line(cfg.heroName || site.name)}`];
+  const intro = [cfg.aboutLead, cfg.aboutRest].map(line).filter(Boolean).join(" ");
+  if (intro) parts.push(`> ${intro}`);
+  const roleItems = [...roles.current, ...roles.past].map(r => line([r.role, r.org].filter(Boolean).join(" — "))).filter(Boolean);
+  if (visible.get("about") && roleItems.length) parts.push("## Experience\n" + roleItems.map(r => `- ${r}`).join("\n"));
+  const services = [...(visible.get("consulting") ? consulting : []), ...(visible.get("work-with-me") ? work : [])];
+  if (services.length) parts.push("## Services\n" + services.map(s => `- ${line(s.title)}: ${line(s.text)}`).join("\n"));
+  if (visible.get("training") && courses.length) parts.push("## Courses\n" + courses.map(c => `- ${line(c.title)}: ${line(c.summary)} (${SITE_URL}/training/${encodeURIComponent(c.slug)})`).join("\n"));
+  parts.push("## Key pages\n" + visibility.filter(([,v])=>v).map(([k])=>`- ${SITE_URL}/${k}`).join("\n"));
+  return new Response(parts.join("\n\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 }

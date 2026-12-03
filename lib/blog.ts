@@ -1,9 +1,5 @@
 import type { SeoFields } from "@/lib/seo-fields";
-// Blog data layer. Pages only call getPosts/getPost, so the MDX source below
-// can later be swapped for a database by changing `source`.
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import matter from "gray-matter";
+// Blog posts are published from Firestore only.
 import { readSeoFields } from "./seo-fields";
 import { slugify } from "./slug";
 import { safeCardImage } from "./home-content";
@@ -11,51 +7,12 @@ import { adminDb, firebaseConfigured } from "./firebase-admin";
 
 export type PostMeta = SeoFields & { slug: string; title: string; description: string; date: string; category: string; readingMinutes: number; image?: string };
 export type Heading = { id: string; text: string; level: 2 | 3 };
-// "mdx" = the sample files in /content/blog. "md" = posts typed in admin or written by the blog agent.
+// Keep the existing Post format contract; database posts are Markdown.
 export type Post = PostMeta & { content: string; headings: Heading[]; format: "mdx" | "md" };
 export interface BlogSource {
   getPosts(): Promise<PostMeta[]>;
   getPost(slug: string): Promise<Post | null>;
 }
-
-const DIR = join(process.cwd(), "content", "blog");
-
-async function readPost(file: string): Promise<Post> {
-  const raw = await readFile(join(DIR, file), "utf8");
-  const { data, content } = matter(raw);
-  const words = content.trim().split(/\s+/).length;
-  const headings: Heading[] = [...content.matchAll(/^(#{2,3})\s+(.+)$/gm)].map((m) => ({
-    level: m[1].length as 2 | 3,
-    text: m[2].trim(),
-    id: slugify(m[2].trim()),
-  }));
-  return {
-    slug: file.replace(/\.mdx$/, ""),
-    title: String(data.title ?? ""),
-    description: String(data.description ?? ""),
-    date: String(data.date ?? ""),
-    category: String(data.category ?? "General"),
-    readingMinutes: Math.max(1, Math.ceil(words / 200)),
-    image: safeCardImage(data.image),
-    content,
-    headings,
-    format: "mdx",
-  };
-}
-
-const mdxSource: BlogSource = {
-  async getPosts() {
-    const files = (await readdir(DIR)).filter((f) => f.endsWith(".mdx"));
-    const posts = await Promise.all(files.map(readPost));
-    return posts
-      .map(({ content, headings, ...meta }) => meta)
-      .sort((a, b) => b.date.localeCompare(a.date));
-  },
-  async getPost(slug) {
-    if (!/^[a-z0-9-]+$/.test(slug)) return null;
-    try { return await readPost(`${slug}.mdx`); } catch { return null; }
-  },
-};
 
 // Posts written in the admin (Firestore). Only published posts are public.
 const firestoreSource: BlogSource = {
@@ -87,27 +44,16 @@ function toPost(slug: string, d: Record<string, unknown>): Post {
   };
 }
 
-// Once the admin has any records (including drafts), the database is authoritative.
-// Bundled sample articles remain available only in an empty or unconfigured database.
 const source: BlogSource = {
   async getPosts() {
-    if (firebaseConfigured) {
-      try {
-        const p = await firestoreSource.getPosts();
-        if (p.length || !(await adminDb().collection("posts").limit(1).get()).empty) return p;
-      } catch (err) { console.error("posts read failed", err); return []; }
-    }
-    return mdxSource.getPosts();
+    if (!firebaseConfigured) return [];
+    try { return await firestoreSource.getPosts(); }
+    catch (err) { console.error("posts read failed", err); return []; }
   },
   async getPost(slug) {
-    if (firebaseConfigured) {
-      try {
-        const p = await firestoreSource.getPost(slug);
-        if (p) return p;
-        if (!(await adminDb().collection("posts").limit(1).get()).empty) return null;
-      } catch (err) { console.error("post read failed", err); return null; }
-    }
-    return mdxSource.getPost(slug);
+    if (!firebaseConfigured) return null;
+    try { return await firestoreSource.getPost(slug); }
+    catch (err) { console.error("post read failed", err); return null; }
   },
 };
 export const getPosts = () => source.getPosts();

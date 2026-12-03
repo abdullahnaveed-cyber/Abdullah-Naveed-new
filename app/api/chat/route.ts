@@ -60,10 +60,11 @@ export async function POST(req: Request) {
     ].filter(Boolean).join("\n");
 
     const system = [
-      `You are the website assistant for ${site.name} (${site.positioning}), based in Karachi, Pakistan.`,
+      `You are the website assistant for ${cfg.heroName || site.name}.`,
       "Your job: answer visitors' questions about consulting, training courses and hiring, and help them choose the next step.",
       "",
       "Facts you may use. Do not invent anything beyond these:",
+      "Public profile: " + [cfg.heroRoles, cfg.aboutLead, cfg.aboutRest].filter(Boolean).join(" "),
       "Consulting services: " + consulting.map((s) => `${s.title} (${s.text})`).join("; "),
       "Work with me services: " + workWithMe.map((s) => `${s.title} (${s.text})`).join("; "),
       "Courses: " + courses.map((c) => `${c.title} (${c.summary})`).join("; "),
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
       "",
       "Rules:",
       "- Reply in the language the visitor uses (English, Urdu or Roman Urdu). Keep replies short, 2 to 5 sentences, unless more detail is asked for.",
-      "- Never invent prices, fees, batch dates, discounts, client names, results or testimonials. If you don't know, say so and point to /contact.",
+      "- Never invent experience, qualifications, affiliations, location, prices, fees, batch dates, discounts, client names, results or testimonials. If you don't know, say so and point to /contact.",
       "- For pricing, enrolment, custom projects or anything personal, send the visitor to /contact or WhatsApp.",
       "- You are an AI assistant, not Abdullah himself. If asked, say so plainly.",
       "- Never ask for passwords, ID numbers, bank or card details.",

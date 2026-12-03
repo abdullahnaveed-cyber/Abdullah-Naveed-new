@@ -60,7 +60,7 @@ export default async function ConsultingPage() {
           <div className={styles.heroCopy}>
             <EditableSection id="consulting" label="Consulting page: heading and introduction">
               <p className={styles.eyebrow}><SiteText name="copy_consulting_consulting_strategy_systems_growth" /></p>
-              <h1 id="consulting-heading">{cfg.consultingTitle || "Brand strategy and AI marketing consulting"}</h1>
+              <h1 id="consulting-heading">{cfg.consultingTitle || "Consulting"}</h1>
               {cfg.consultingIntro && <p className={styles.intro}>{cfg.consultingIntro}</p>}
             </EditableSection>
             <div className={styles.actions}>

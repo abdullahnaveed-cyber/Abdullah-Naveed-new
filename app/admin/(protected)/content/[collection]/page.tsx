@@ -39,7 +39,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
 
       {collection === "faqs" && <FaqBulkUpload />}
       {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
-      {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Built-in organizations: ASWA Digital, Graphon Technology, TNS Trainings, SMIT, NexSkill. Add the exact organization name to upload its logo, change its association or hide it. Existing names without a saved record remain visible.</p>}
+      {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Only organizations saved in this module appear on the website. Add your current or past affiliations here.</p>}
       {collection === "activities" && <p className="mb-4 text-sm text-[#616161]">Tick both Published and Show on homepage on an activity to display it in the latest three homepage activities.</p>}
       {collection === "testimonials" && <Card className="mb-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

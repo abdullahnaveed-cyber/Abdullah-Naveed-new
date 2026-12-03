@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { readSheet } from "read-excel-file/node";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
-import { faqs as staticFaqs } from "@/data/faqs";
 import { faqQuestionKey, MAX_FAQ_FILE_BYTES, parseFaqRows, selectNewFaqs } from "@/lib/faq-import";
 
 export type FaqImportResult = {
@@ -38,7 +37,6 @@ export async function importFaqs(_previous: FaqImportResult, formData: FormData)
       const regular = await tx.get(db.collection("faqs"));
       const seo = await tx.get(imported);
       const existing = [...regular.docs, ...seo.docs].map((d) => d.data().q).filter((q): q is string => typeof q === "string");
-      if (regular.empty) existing.push(...staticFaqs.map((f) => f.q));
       const selection = selectNewFaqs(parsed.valid, existing);
       for (const { q, a, order } of selection.added) {
         const id = createHash("sha256").update(faqQuestionKey(q)).digest("hex");

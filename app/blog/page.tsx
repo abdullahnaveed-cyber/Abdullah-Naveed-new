@@ -16,7 +16,7 @@ import s from "./blog.module.css";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<BlogQuery> };
-const description = "Practical articles on brand strategy, AI marketing and e-commerce by Abdullah Naveed.";
+const description = "Explore published articles.";
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = await searchParams;
   const page = typeof q.page === "string" && /^\d{1,6}$/.test(q.page) ? Math.max(1,Number(q.page)) : 1;

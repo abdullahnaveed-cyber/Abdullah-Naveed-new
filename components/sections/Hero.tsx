@@ -1,6 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import { site } from "@/data/site";
 import { getSettings } from "@/lib/settings";
@@ -21,7 +18,6 @@ const num = (v: string, fallback: number) => (v.trim() !== "" && Number.isFinite
 export async function Hero() {
   const cfg = await getSettings();
   const roles = cfg.heroRoles.split("\n").map((r) => r.trim()).filter(Boolean);
-  const hasPortrait = existsSync(join(process.cwd(), "public", "portrait.png"));
   const size = "text-[17vw] md:whitespace-nowrap md:text-[11.2vw]";
 
   const [first, ...rest] = (cfg.heroName || site.name).trim().split(/\s+/);
@@ -43,17 +39,7 @@ export async function Hero() {
       {/* Layer 1: portrait */}
       <div className="absolute inset-x-0 bottom-0 top-14 z-10 mx-auto w-[min(100%,760px)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]">
         {cfg.heroImage ? (
-          <img src={cfg.heroImage} fetchPriority="high" alt={site.portrait.alt} style={photoStyle} className="absolute inset-0 h-full w-full object-contain grayscale contrast-110" />
-        ) : hasPortrait ? (
-          <Image
-            src={site.portrait.src}
-            alt={site.portrait.alt}
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 760px"
-            style={photoStyle}
-            className="object-contain grayscale contrast-110"
-          />
+          <img src={cfg.heroImage} fetchPriority="high" alt={cfg.heroImageAlt || `Portrait of ${cfg.heroName || site.name}`} style={photoStyle} className="absolute inset-0 h-full w-full object-contain grayscale contrast-110" />
         ) : (
           <svg viewBox="0 0 400 520" role="img" aria-label="Portrait placeholder" className="absolute bottom-0 h-[85%] w-full text-ink/15">
             <circle cx="200" cy="170" r="95" fill="currentColor" />

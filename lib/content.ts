@@ -1,17 +1,16 @@
 import { readSeoFields } from "./seo-fields";
 import { readIconFields, type SmartIconFields } from "./smart-icons";
-// Public content readers. Firestore wins when it has items; otherwise the files in /data are used.
+// Public content readers. Only records saved in Firestore are public.
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 import { slugify } from "./slug";
 import { faqQuestionKey } from "./faq-import";
-import { courses as staticCourses, type Course } from "@/data/courses";
-import { testimonials as staticTestimonials, type Testimonial } from "@/data/testimonials";
-import { batches as staticBatches, type Batch } from "@/data/batches";
-import { work as staticWork, type WorkItem } from "@/data/work";
-import { faqs as staticFaqs, type Faq } from "@/data/faqs";
-import { services as staticServices, type Service } from "@/data/services";
-import { problems as staticHomeProblems, currentOrgs, pastOrgs } from "@/data/home";
+import type { Course } from "@/data/courses";
+import type { Testimonial } from "@/data/testimonials";
+import type { Batch } from "@/data/batches";
+import type { WorkItem } from "@/data/work";
+import type { Faq } from "@/data/faqs";
+import type { Service } from "@/data/services";
 import { safeCardImage, safeLink, mergeAffiliations, type Affiliation } from "./home-content";
 import type { ProblemItems } from "./problems";
 import { testimonialVideo, videoLayout, videoShape } from "./testimonial-video";
@@ -49,41 +48,42 @@ export async function getCourses(): Promise<Course[]> {
     outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean),
     delivery: str(d.delivery) || undefined,
     admissionOpen: d.admissionOpen === true,
-  }))) ?? staticCourses;
+  }))) ?? [];
 }
 export async function getCourse(slug: string): Promise<Course | undefined> {
   return (await getCourses()).find((course) => course.slug === slug);
 }
 export async function getTestimonials(): Promise<Testimonial[]> {
-  return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? staticTestimonials;
+  return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? [];
 }
 export async function getBatches(): Promise<Batch[]> {
-  return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? staticBatches;
+  return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? [];
 }
 function mapWork(d: DocumentData, id: string): WorkItem {
   return { ...readSeoFields(d), id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: safeCardImage(d.image),
     category: str(d.category), challenge: str(d.challenge), strategy: str(d.strategy), execution: str(d.execution), results: str(d.results), hideOnHome: d.hideOnHome === true };
 }
 export async function getWork(): Promise<WorkItem[]> {
-  return ((await read<WorkItem>("work", mapWork)) ?? staticWork).filter(w => w.title.trim());
+  return ((await read<WorkItem>("work", mapWork)) ?? []).filter(w => w.title.trim());
 }
 export async function getWorkItem(id: string): Promise<WorkItem | undefined> {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return undefined;
-  if (!firebaseConfigured) return staticWork.find(w => w.id === id);
-  const doc = await adminDb().collection("work").doc(id).get();
-  const data = doc.data();
-  return data && str(data.title).trim() ? mapWork(data, id) : undefined;
+  if (!firebaseConfigured) return undefined;
+  try {
+    const doc = await adminDb().collection("work").doc(id).get();
+    const data = doc.data();
+    return data && str(data.title).trim() ? mapWork(data, id) : undefined;
+  } catch (err) { console.error("work detail read failed", err); return undefined; }
 }
 export async function getAffiliations(): Promise<Affiliation[]> {
   const saved = await read<Affiliation>("affiliations", d => ({ name: str(d.name).trim(), status: d.status === "past" ? "past" : "current", logo: safeCardImage(d.logo), href: safeLink(d.href), hidden: d.hidden === true }));
-  const defaults: Affiliation[] = [...currentOrgs.map(name => ({ name, status: "current" as const })), ...pastOrgs.map(name => ({ name, status: "past" as const }))];
-  return mergeAffiliations(defaults, saved ?? []);
+  return mergeAffiliations([], saved ?? []);
 }
 
 export async function getFaqs(page: "home" | "consulting" | "training"): Promise<Faq[]> {
   const all = (await read<Faq>("faqs", (d) => ({
     q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,
-  }))) ?? staticFaqs;
+  }))) ?? [];
   return all.filter((f) => f[page]);
 }
 
@@ -95,7 +95,7 @@ export async function getServices(page: "consulting" | "workWithMe"): Promise<Se
     icon: str(d.icon) || null,
     consulting: d.showConsulting === true,
     workWithMe: d.showWorkWithMe === true,
-  }))) ?? staticServices;
+  }))) ?? [];
   return all.filter((s) => s[page]);
 }
 
@@ -109,7 +109,7 @@ export async function getProblems(): Promise<ProblemItems> {
     business: d.forBusiness === true,
     students: d.forStudents === true,
   }));
-  if (!all) return { ...staticHomeProblems, source: "fallback" };
+  if (!all) return { business: [], students: [], source: "fallback" };
   return {
     business: all.filter((p) => p.business),
     students: all.filter((p) => p.students),
@@ -121,7 +121,7 @@ export async function getAllFaqs(): Promise<Faq[]> {
   const all = await read<Faq>("faqs", (d) => ({
     q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,
   }));
-  return all ?? staticFaqs;
+  return all ?? [];
 }
 export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]; student: Testimonial[] }> {
   const all = ((await read<Testimonial & { hidden?: boolean }>("testimonials", (d) => ({

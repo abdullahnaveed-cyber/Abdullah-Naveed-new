@@ -11,11 +11,11 @@ export const NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "true" || process.env
 export const site = {
   name: "Abdullah Naveed",
   wordmark: "Abdullah Naveed",
-  handle: "@itsabdullahnaveedofficial",
-  location: "Karachi, Pakistan",
-  positioning: "Brand Strategy & AI Marketing Consultant, E-Commerce Specialist, Trainer & Mentor",
+  handle: "",
+  location: "",
+  positioning: "",
   description:
-    "Abdullah Naveed is a brand strategy and AI marketing consultant and e-commerce trainer based in Karachi, Pakistan.",
+    "Official website of Abdullah Naveed.",
   valueStatement: "",
   bookCall: { label: "Book Free Call", href: "/contact#book" },
   portrait: { src: "/portrait.png", alt: "Portrait of Abdullah Naveed" },
@@ -31,14 +31,10 @@ export const navLinks = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export const heroRoles = [
-  "Brand Strategy Consultant",
-  "AI Marketing Specialist",
-  "Trainer & Mentor",
-] as const;
+export const heroRoles: readonly string[] = [];
 
 export const paths = [
-  { title: "I want to grow my business", hint: "Brand strategy and AI marketing consulting", href: "/consulting", cta: "path-consulting" },
-  { title: "I want to learn a skill", hint: "Courses in design, marketing, e-commerce and video", href: "/training", cta: "path-training" },
-  { title: "I want to hire you or your agency", hint: "Done-for-you services through ASWA Digital", href: "/work-with-me", cta: "path-hire" },
+  { title: "I want to grow my business", hint: "Explore consulting", href: "/consulting", cta: "path-consulting" },
+  { title: "I want to learn a skill", hint: "Explore courses", href: "/training", cta: "path-training" },
+  { title: "I want to hire you or your agency", hint: "Explore project enquiries", href: "/work-with-me", cta: "path-hire" },
 ] as const;

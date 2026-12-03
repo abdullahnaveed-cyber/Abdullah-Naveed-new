@@ -13,7 +13,7 @@ export function SearchListing({initialTitle='',initialDescription='',fallbackTit
     const update=()=>{const text=(name:string)=>{const el=form.elements.namedItem(name);return el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement?el.value:'';};const t=text('title');setFallback({title:t,description:text(recordKey==='posts'?'description':recordKey==='services'?'text':'summary'),path:recordSeoPath(recordKey,id,text('slug'),t)});};
     update();form.addEventListener('input',update);form.addEventListener('change',update);return()=>{form.removeEventListener('input',update);form.removeEventListener('change',update);};
   },[recordKey,id]);
-  const effectiveTitle=(title.trim()||fallback.title)?`${title.trim()||fallback.title} | ${siteName}`:`${siteName} | Brand Strategy & AI Marketing`;
+  const effectiveTitle=(title.trim()||fallback.title)?`${title.trim()||fallback.title} | ${siteName}`:siteName;
   const effectiveDescription=description.trim()||fallback.description;
   return <Card><CardHeader title={planning?'Search engine planning':'Search engine listing'}/><div ref={ref} className="space-y-5 p-4 sm:p-6">
     <p className="text-sm text-[#616161]">{planning?'This service is a card, not a standalone page. These fields are saved for planning only. Edit Consulting or Work With Me in Search engine listings to change their live metadata.':'Edit how this URL is described to search engines and when shared. These fields do not change visible headings, cards, or page content.'}</p>

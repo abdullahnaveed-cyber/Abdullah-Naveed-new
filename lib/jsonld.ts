@@ -1,41 +1,17 @@
 import { SITE_URL, site } from "@/data/site";
-import { contact, socials } from "@/data/contact";
 import type { Faq } from "@/data/faqs";
 import type { Course } from "@/data/courses";
 import type { PostMeta } from "./blog";
 
-const defaultSameAs = socials.map((s) => s.href).filter(Boolean);
-const orUndef = <T,>(v: T | "" ) => (v === "" ? undefined : v);
 const personId = `${SITE_URL}/#person`;
-
-export function siteGraph(s?: { email?: string; phone?: string; sameAs?: string[] }) {
-  const email = s?.email ?? contact.email;
-  const phone = s?.phone ?? contact.phone;
-  const sameAs = s?.sameAs ?? defaultSameAs;
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person", "@id": personId, name: site.name, url: SITE_URL,
-        jobTitle: "Brand Strategy & AI Marketing Consultant",
-        address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
-        email: orUndef(email), telephone: orUndef(phone),
-        sameAs: sameAs.length ? sameAs : undefined,
-        worksFor: [{ "@id": `${SITE_URL}/#graphon` }],
-      },
-      {
-        "@type": "Organization", "@id": `${SITE_URL}/#graphon`, name: "Graphon Technology", url: SITE_URL,
-        description: "Brand strategy and AI marketing consultancy.", founder: { "@id": personId },
-        sameAs: sameAs.length ? sameAs : undefined,
-      },
-      {
-        "@type": "ProfessionalService", "@id": `${SITE_URL}/#service`, name: `${site.name} | Brand Strategy & AI Marketing`,
-        url: SITE_URL, description: site.description, provider: { "@id": personId },
-        address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
-        email: orUndef(email), telephone: orUndef(phone),
-      },
-    ],
-  };
+export function siteGraph(s?: { name?: string; email?: string; phone?: string; sameAs?: string[]; roles?: string[]; description?: string }) {
+  return { "@context": "https://schema.org", "@graph": [
+    { "@type": "Person", "@id": personId, name: s?.name || site.name, url: SITE_URL,
+      jobTitle: s?.roles?.length ? s.roles : undefined, description: s?.description || undefined,
+      email: s?.email || undefined, telephone: s?.phone || undefined,
+      sameAs: s?.sameAs?.length ? s.sameAs : undefined },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: s?.name || site.name, url: SITE_URL },
+  ] };
 }
 
 export const breadcrumb = (items: [string, string][]) => ({
@@ -59,11 +35,11 @@ export const coursesLd = (courses: Course[]) => ({
 export const articleLd = (p: PostMeta) => ({
   "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description,
   datePublished: p.date, dateModified: p.date, mainEntityOfPage: `${SITE_URL}/blog/${p.slug}`,
-  author: { "@id": personId }, publisher: { "@id": `${SITE_URL}/#graphon` },
+  author: { "@id": personId }, publisher: { "@id": personId },
   image: `${SITE_URL}/api/og?title=${encodeURIComponent(p.title)}`,
 });
 
-type Contactish = { email: string; phone: string; instagram: string; linkedin: string; youtube: string; facebook: string; whatsapp: string };
+type Contactish = { heroName?: string; heroRoles?: string; aboutLead?: string; aboutRest?: string; email: string; phone: string; instagram: string; linkedin: string; youtube: string; facebook: string; whatsapp: string };
 // Same graph as siteGraph, filled from the admin settings so every page agrees.
 export const siteGraphFromSettings = (c: Contactish) =>
-  siteGraph({ email: c.email, phone: c.phone, sameAs: [c.instagram, c.linkedin, c.youtube, c.facebook, c.whatsapp].filter(Boolean) });
+  siteGraph({ name: c.heroName, roles: (c.heroRoles || "").split("\n").map(x=>x.trim()).filter(Boolean), description: [c.aboutLead, c.aboutRest].filter(Boolean).join(" "), email: c.email, phone: c.phone, sameAs: [c.instagram, c.linkedin, c.youtube, c.facebook, c.whatsapp].filter(Boolean) });
