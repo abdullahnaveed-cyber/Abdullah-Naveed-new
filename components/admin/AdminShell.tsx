@@ -39,6 +39,7 @@ const groups = [
     { label: "Visual editor", href: "/admin/editor", icon: Paintbrush },
     { label: "Search & AI optimization", href: "/admin/seo/optimization", icon: Search },
     { label: "Search engine listings", href: "/admin/seo", icon: Search },
+    { label: "URL redirects", href: "/admin/seo/redirects", icon: ExternalLink },
     { label: "Page visibility", href: "/admin/content/pages", icon: EyeOff },
     { label: "Home page layout", href: "/admin/home", icon: LayoutTemplate },
     { label: "Site settings", href: "/admin/settings", icon: Settings },
