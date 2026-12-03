@@ -15,7 +15,7 @@ export default async function SeoPage({searchParams}:{searchParams:Promise<{page
   let values: Record<string,unknown>;
   try { values=await getPageSeo(page.key,true); } catch { return <><PageHeader title="Search engine listings"/><Notice kind="error">Could not load saved SEO settings. Check the database connection and reload before editing.</Notice></>; }
   const seo=readSeoFields(values);
-  return <><PageHeader title="Search engine listings" actions={<Link className={btnLight} href={page.path} target="_blank">View page</Link>}/>
+  return <><PageHeader title="Search engine listings" actions={<><Link className={btnLight} href="/admin/seo/audit">SEO health audit</Link><Link className={btnLight} href={page.path} target="_blank">View page</Link></>}/>
     <p className="mb-5 text-sm text-[#616161]">Manage each page's search title and meta description separately from its public content. Individual courses, blog posts, projects and activities have their own search engine listing in their record forms.</p>
     {query.saved==='1'&&<Notice kind="success">Search engine listing saved.</Notice>}
     {(page.key==='cv'||NOINDEX)&&<div className="mb-4 rounded-lg border border-[#ffd79d] bg-[#fff4df] p-3 text-sm">{page.key==='cv'?'The CV remains noindex for privacy.':'Global noindex is enabled.'} Editing SEO fields will not enable indexing.</div>}

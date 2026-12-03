@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/data/site";
+import { NOINDEX, SITE_URL } from "@/data/site";
 import { getPosts } from "@/lib/blog";
 import { getCourses, getWork } from "@/lib/content";
 import { getActivities } from "@/lib/activities";
@@ -7,16 +7,19 @@ import { getPage } from "@/lib/pages";
 import { workPath } from "@/lib/home-content";
 
 export const revalidate = 3600;
-
+const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const routes = ["", "/about", "/consulting", "/training", "/work-with-me", "/blog", "/faq", "/contact", "/privacy", "/terms"];
-  const [posts, courses, training, activities, work, workPage, blogPage] = await Promise.all([getPosts(), getCourses(), getPage("training"), getActivities(), getWork(), getPage("work-with-me"), getPage("blog")]);
-  return [
-    ...routes.filter(r => r !== "/blog" || blogPage?.visible !== false).map((r) => ({ url: `${SITE_URL}${r}`, lastModified: new Date() })),
-    { url: `${SITE_URL}/activities` },
-    ...(workPage?.visible === false ? [] : work.flatMap(w => { const path = workPath(w.id); return path ? [{ url: `${SITE_URL}${path}` }] : []; })),
-    ...activities.map((a) => ({ url: `${SITE_URL}/activities/${a.slug}` })),
-    ...(blogPage?.visible === false ? [] : posts.map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, ...(Number.isFinite(Date.parse(p.date)) ? { lastModified: new Date(p.date) } : {}) }))),
-    ...(training?.visible === false ? [] : courses.map((course) => ({ url: `${SITE_URL}/training/${encodeURIComponent(course.slug)}` }))),
-  ];
+  if (NOINDEX) return [];
+  const [posts,courses,activities,work,visibility] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const))]);
+  const visible = new Map<string,boolean>(visibility);
+  const allow=(key:string)=>visible.get(key)!==false;
+  const paths = new Set<string>(['','/faq','/privacy','/terms','/activities']);
+  for(const key of guardedPages)if(allow(key))paths.add('/'+key);
+  if(allow('work-with-me'))for(const w of work){const path=workPath(w.id);if(path)paths.add(path);}
+  for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
+  if(allow('blog'))for(const p of posts)if(/^[a-z0-9-]+$/.test(p.slug))paths.add('/blog/'+p.slug);
+  if(allow('training'))for(const c of courses)if(c.slug&&c.title.trim())paths.add('/training/'+encodeURIComponent(c.slug));
+  // Published dates are not necessarily the last content modification. Omit lastModified
+  // until a trustworthy modification timestamp is carried by the public reader.
+  return Array.from(paths,url=>({url:SITE_URL+url}));
 }
