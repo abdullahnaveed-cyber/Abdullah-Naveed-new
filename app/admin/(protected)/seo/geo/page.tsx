@@ -1,0 +1,19 @@
+import Link from 'next/link';
+import {requireAdmin} from '@/lib/admin-auth';
+import {GEO_PAGES,isGeoKey,readGeoContent,pendingRevision} from '@/lib/geo-policy';
+import {getGeoRecord} from '@/lib/geo-store';
+import {Card,Notice,PageHeader,Badge,btnLight} from '@/components/admin/ui';
+import {indexNowConfig} from '@/lib/discovery-policy';
+import {SITE_URL,NOINDEX} from '@/data/site';
+import {GeoEditor} from './GeoEditor';
+export const dynamic='force-dynamic';
+export default async function GeoPage({searchParams}:{searchParams:Promise<{page?:string;saved?:string}>}){
+  await requireAdmin();const query=await searchParams;const key=isGeoKey(query.page)?query.page:'home';const page=GEO_PAGES.find(p=>p[0]===key)!;
+  let records;try{records=await Promise.all(GEO_PAGES.map(async ([k])=>({key:k,raw:await getGeoRecord(k)})));}catch{return <><PageHeader title="GEO content manager"/><Notice kind="error">Could not read settings. Check Firebase before editing.</Notice></>;}
+  const raw=records.find(r=>r.key===key)!.raw,content=readGeoContent(raw);
+  const active=process.env.INDEXNOW_AUTO_ENABLED==='true'&&process.env.NODE_ENV==='production'&&(!process.env.VERCEL_ENV||process.env.VERCEL_ENV==='production')&&!!process.env.CRON_SECRET&&!!indexNowConfig(process.env.NEXT_PUBLIC_SITE_URL?SITE_URL:'',process.env.INDEXNOW_KEY,NOINDEX);
+  return <><PageHeader title="GEO & AEO content" crumb={{label:'Search & AI optimization',href:'/admin/seo/optimization'}} actions={<Link href="/admin/seo/discovery" className={btnLight}>Entity & manual IndexNow</Link>}/>{query.saved==='1'&&<Notice kind="success">Content saved.</Notice>}
+  <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]"><Card className="p-4"><h2 className="mb-3 font-semibold">Public pages</h2><nav aria-label="Choose page" className="space-y-1">{GEO_PAGES.map(([k,label])=><Link key={k} href={`/admin/seo/geo?page=${k}`} aria-current={k===key?'page':undefined} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-3 text-sm ${k===key?'bg-[#ebebeb] font-semibold':'hover:bg-[#f6f6f7]'}`}><span>{label}</span>{readGeoContent(records.find(r=>r.key===k)!.raw).published&&<Badge tone="success">Published</Badge>}</Link>)}</nav></Card>
+  <div className="space-y-5"><Card className="p-5"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{page[1]}</h2><p className="text-sm text-[#616161]">{page[2]}</p></div><Link href={page[2]} target="_blank" rel="noopener noreferrer" className={btnLight}>View page</Link></div><p className="mb-5 text-sm text-[#616161]">Add genuine expertise, answers and supporting sources. These fields are independent of SEO metadata. Hidden pages stay hidden.</p><GeoEditor key={`${key}-${String(raw.updatedAt??'')}`} pageKey={key} content={content}/></Card>
+  <Card className="p-5"><h2 className="font-semibold">Automatic IndexNow</h2><p className="my-2 text-sm"><Badge tone={active?'info':'neutral'}>{active?'Configured — scheduled run not verified':'Disabled / setup required'}</Badge></p><p className="text-sm text-[#616161]">Published section changes are queued per page. The daily job rechecks indexing, visibility and redirects before sending. Private draft edits are not notified. Other record editors still use manual IndexNow.</p><dl className="mt-4 grid gap-2 text-sm"><div><dt className="font-medium">Pending changed pages</dt><dd>{records.filter(r=>pendingRevision(r.raw)).length}</dd></div><div><dt className="font-medium">Selected page notification status</dt><dd>{typeof raw.notificationStatus==='string'?raw.notificationStatus:'No changes queued'}</dd></div><div><dt className="font-medium">Last status update</dt><dd>{typeof raw.notificationUpdatedAt==='number'?new Date(raw.notificationUpdatedAt).toISOString():'—'}</dd></div></dl></Card></div></div></>;
+}
