@@ -8,6 +8,7 @@ import styles from "./admin-shell.module.css";
 const groups = [
   { title: "", items: [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+    { label: "Automation studio", href: "/admin/automation", icon: Wrench },
     { label: "Leads", href: "/admin/leads", icon: Inbox },
     { label: "Appointments", href: "/admin/appointments", icon: CalendarDays },
   ] },
@@ -22,6 +23,7 @@ const groups = [
     { label: "Legacy CV link", href: "/admin/content/cv", icon: Download },
   ] },
   { title: "Content management", items: [
+    { label: "Media library", href: "/admin/media", icon: Briefcase },
     { label: "Blog posts", href: "/admin/content/posts", icon: FileText },
     { label: "Courses", href: "/admin/content/courses", icon: GraduationCap },
     { label: "Professional affiliations", href: "/admin/content/affiliations", icon: Briefcase },

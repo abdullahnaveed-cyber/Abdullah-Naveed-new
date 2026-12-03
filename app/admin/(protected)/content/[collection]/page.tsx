@@ -1,3 +1,4 @@
+import {savedRating,testimonialRatingSummary} from "@/lib/testimonial-rating-summary";
 import { parseTags, tagText } from "@/lib/seo-fields";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,6 +28,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
 
   const testimonialSectionEnabled = collection === "testimonials" ? (await getHomeLayout()).find(s => s.key === "testimonials")?.visible === true : false;
   const readyTestimonials = collection === "testimonials" ? items.filter(i => testimonialStatus(i.data) === "visible").length : 0;
+  const ratingSummary=collection === "testimonials" ? testimonialRatingSummary(items.map(i=>i.data)) : null;
   return (
     <>
       <PageHeader
@@ -42,6 +44,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
       {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Only organizations saved in this module appear on the website. Add your current or past affiliations here.</p>}
       {collection === "activities" && <p className="mb-4 text-sm text-[#616161]">Tick both Published and Show on homepage on an activity to display it in the latest three homepage activities.</p>}
+      {ratingSummary && <div className="mb-4 grid gap-3 sm:grid-cols-2"><Card className="p-4"><p className="text-sm text-[#616161]">Average saved rating · eligible records</p><p className="mt-2 text-2xl font-semibold">{ratingSummary.average===null?"Not rated":`${ratingSummary.average.toFixed(2)} / 5`}</p></Card><Card className="p-4"><p className="text-sm text-[#616161]">Eligible rated testimonials</p><p className="mt-2 text-2xl font-semibold">{ratingSummary.count}</p></Card></div>}
       {collection === "testimonials" && <Card className="mb-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="text-sm font-semibold">Homepage testimonial status</h2><p className="mt-1 text-sm text-[#616161]">{readyTestimonials} of {items.length} records ready to display. A name and either testimonial text or a valid video URL are required.</p></div>
@@ -59,7 +62,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
           <p className="p-8 text-center text-sm text-[#616161]">{collection === "testimonials" ? "No testimonials yet. Add real feedback to show this section on the homepage." : collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet. Add your first ${cfg.singular} when ready.`}</p>
         ) : (
           <ContentList key={collection} collection={collection} singular={cfg.singular} rows={items.map(({ id, data }) => ({
-            id, title: cfg.listLabel(data) || "(untitled)", meta: cfg.listMeta?.(data) || "", tags: parseTags(tagText(data.tags)),
+            id, rating: collection === "testimonials" ? savedRating(data.rating) : undefined, title: cfg.listLabel(data) || "(untitled)", meta: cfg.listMeta?.(data) || "", tags: parseTags(tagText(data.tags)),
             status: collection === "posts" || collection === "activities" ? (data.published ? "Published" : "Draft") : collection === "testimonials" ? (testimonialStatus(data) === "hidden" ? "Hidden" : testimonialStatus(data) === "incomplete" ? "Incomplete" : testimonialSectionEnabled ? "Visible" : "Section hidden") : collection === "affiliations" || collection === "certifications" ? (data.hidden ? "Hidden" : "Visible") : collection === "pages" ? (data.visible === false ? "Hidden" : "Visible") : "",
             detail: (
                 <Link href={`/admin/content/${collection}/${id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-[#f6f6f7] sm:gap-4">

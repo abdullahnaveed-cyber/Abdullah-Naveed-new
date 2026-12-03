@@ -25,13 +25,13 @@ export function mapSearchRecord(group:Exclude<ResultGroup,'pages'>,id:string,d:R
   const title=plain(d.title,300);if(!title)return null;
   let path='',summary='',keywords='';
   switch(group){
-    case 'services': if(d.publishDetail!==true)return null;path=servicePath(id,d.slug);summary=plain(d.text||d.description,420);keywords=text(d.overview);break;
+    case 'services': if(d.publishDetail!==true)return null;path=servicePath(id,d.slug);summary=plain(d.text||d.description,420);keywords=[text(d.overview),text(d.expertInsight,4000),text(d.keyTakeaways,4000),text(d.serviceAnswers,16000)].join(" ");break;
     case 'courses': {const slug=text(d.slug,1000)||slugify(typeof d.title==='string'?d.title:'')||id;if(!/^[a-z0-9-]{1,120}$/.test(slug))return null;path='/training/'+slug;summary=plain(d.summary,420);keywords=[text(d.overview),text(d.audience),text(d.outcomes),text(d.delivery)].join(' ');break;}
-    case 'articles': if(d.published!==true||!/^[a-z0-9-]{1,120}$/.test(id))return null;path='/blog/'+id;summary=plain(d.description,420);keywords=text(d.category);break;
+    case 'articles': if(d.published!==true||!/^[a-z0-9-]{1,120}$/.test(id))return null;path='/blog/'+id;summary=plain(d.description,420);keywords=[text(d.category),text(d.content,50000)].join(" ");break;
     case 'activities': if(d.published!==true||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)||id.length>80)return null;path='/activities/'+id;summary=plain(d.summary,420);keywords=[text(d.description),text(d.category),text(d.organization),text(d.role)].join(' ');break;
     case 'work': if(!/^[A-Za-z0-9_-]{1,80}$/.test(id))return null;path='/work-with-me/'+id;summary=plain(d.summary,420);keywords=[text(d.category),text(d.challenge),text(d.strategy),text(d.execution),text(d.results)].join(' ');break;
   }
-  return path?{group,path,title,summary,keywords}:null;
+  return path?{group,path,title,summary,keywords:[keywords,text(d.tags,2000)].join(" ")}:null;
 }
 export function rankedSearch(entries:SearchEntry[],query:string,group:SearchGroup,redirects:ReadonlySet<string>=new Set()):SearchResult[]{
   const phrase=normalize(query);if(phrase.length<2)return [];

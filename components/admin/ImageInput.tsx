@@ -1,4 +1,5 @@
 "use client";
+import { MediaPicker } from "./MediaPicker";
 import { useRef, useState, type ChangeEvent } from "react";
 
 // Shrinks the picture so it fits inside a Firestore document. Photos become JPEG; with keepAlpha (logo, icon)
@@ -42,7 +43,7 @@ export function compress(file: File, maxSide: number, maxChars: number, keepAlph
   });
 }
 
-export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, maxChars = 700_000, keepAlpha = false, onValueChange }: {
+export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, maxChars = 700_000, keepAlpha = false, onValueChange, library = false }: {
   name: string;
   label: string;
   defaultValue: string;
@@ -50,6 +51,7 @@ export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, ma
   maxSide?: number;
   maxChars?: number;
   keepAlpha?: boolean;
+  library?: boolean;
   onValueChange?: (value: string) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -77,6 +79,7 @@ export function ImageInput({ name, label, defaultValue, help, maxSide = 1200, ma
       <p className="mb-1.5 block text-sm font-medium text-[#1a1d21]">{label}</p>
       {value && <img src={value} alt="" className="mb-2 h-32 w-auto rounded-lg border border-[#e3e3e3] bg-white object-contain p-1" />}
       <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="block w-full text-sm" />
+      {library && <MediaPicker disabled={busy} onSelect={next=>{if(next.length>maxChars)throw new Error("Image too large for this field.");setValue(next);onValueChange?.(next);setError("");}}/>}
       <input type="hidden" name={name} value={value} />
       {value && (
         <button type="button" onClick={() => { setValue(""); onValueChange?.(""); root.current?.dispatchEvent(new Event("change", { bubbles: true })); }} className="mt-2 text-sm text-[#d72c0d] underline">Remove</button>

@@ -34,13 +34,13 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
   problems: { text: "Shown in the Problems section on the Home page, in the tab you tick.", href: () => "/" },
 };
 
-function FieldInput({ f, id, value, locked }: { f: Field; id: string; value: unknown; locked: boolean }) {
+function FieldInput({ f, id, value, locked, library = false }: { f: Field; id: string; value: unknown; locked: boolean; library?: boolean }) {
   const fid = `${id}-${f.name}`;
   if (f.type === "date" || f.datePicker) {
     return <DateInput id={fid} name={f.name} label={f.label} defaultValue={String(value ?? "")} required={f.required} max={f.max} help={f.help} locked={locked} precision={f.datePicker ?? "day"} iso={f.type === "date"} allowRange={f.allowDateRange} presentAsEmpty={f.presentAsEmpty}/>;
   }
   if (f.type === "image") {
-    return <ImageInput name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} maxSide={f.name === "iconUrl" ? 256 : undefined} keepAlpha={f.name === "issuerLogo" || f.name === "iconUrl" || f.name === "logo"} />;
+    return <ImageInput library={library} name={f.name} label={f.label} defaultValue={String(value ?? "")} help={f.help} maxChars={f.maxImageChars} maxSide={f.name === "iconUrl" ? 256 : undefined} keepAlpha={f.name === "issuerLogo" || f.name === "iconUrl" || f.name === "logo"} />;
   }
   if (f.type === "select") {
     const current = value === undefined || value === "" ? f.options?.[0] ?? "" : String(value);
@@ -114,7 +114,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
             <CardHeader title="Record details" />
             <div className="space-y-5 p-4 sm:p-6">
               {mainFields.map((f) => (
-                <FieldInput key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : collectionKey === "services" && f.name === "text" ? (values.text || values.description) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
+                <FieldInput library={["posts","courses","activities","work","services","affiliations","certifications","activityPhotos"].includes(collectionKey)} key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : collectionKey === "services" && f.name === "text" ? (values.text || values.description) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
               ))}
               {iconContext && <SmartIconPicker context={iconContext} initialTitle={String(values.title || values.degree || values.institution || "")} initialSecondary={String(values.category || values.summary || values.text || "")} initialMode={typeof values.iconMode === "string" ? values.iconMode : undefined} initialName={typeof values.iconName === "string" ? values.iconName : undefined} initialUrl={typeof values.iconUrl === "string" ? values.iconUrl : undefined} legacyUrl={collectionKey === "services" && typeof values.icon === "string" ? values.icon : undefined} />}
             </div>

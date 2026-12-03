@@ -1,15 +1,15 @@
-// Server-side only. Projected fields avoid loading images, private contacts and raw post bodies.
+// Server-side only. Projected fields avoid loading images, private contacts and unrelated private fields.
 import { adminDb, firebaseConfigured } from './firebase-admin';
 import { getRedirectRules } from './url-redirect-store';
 import { PUBLIC_PAGES, RECORD_LIMIT, mapSearchRecord, rankedSearch, type SearchEntry, type SearchGroup, type ResultGroup } from './public-search-policy';
 const configs = [
-  {group:'services',collection:'services',parent:null,fields:['slug','publishDetail','text','description','overview'],published:'publishDetail'},
+  {group:'services',collection:'services',parent:null,fields:['slug','publishDetail','text','description','overview','expertInsight','keyTakeaways','serviceAnswers'],published:'publishDetail'},
   {group:'courses',collection:'courses',parent:'training',fields:['slug','summary','overview','audience','outcomes','delivery'],published:null},
-  {group:'articles',collection:'posts',parent:'blog',fields:['description','category'],published:'published'},
+  {group:'articles',collection:'posts',parent:'blog',fields:['description','category','content'],published:'published'},
   {group:'activities',collection:'activities',parent:'activities',fields:['summary','description','category','organization','role'],published:'published'},
   {group:'work',collection:'work',parent:'work-with-me',fields:['summary','category','challenge','strategy','execution','results'],published:null},
 ] as const;
-const common=['title','visible','hidden','noindex','published'];
+const common=['title','visible','hidden','noindex','published','tags'];
 export async function findPublicContent(query:string,group:SearchGroup){
   if(!firebaseConfigured)throw Error('Search unavailable');
   const db=adminDb();
