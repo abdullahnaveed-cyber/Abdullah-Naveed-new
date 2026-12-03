@@ -1,15 +1,48 @@
 'use server';
-import { requireAdmin } from '@/lib/admin-auth';
-import { moderateSubmission } from '@/lib/testimonial-inbox';
+
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-export async function reviewTestimonial(form: FormData) {
+import { requireAdmin } from '@/lib/admin-auth';
+import { editPendingSubmission, moderateSubmission } from '@/lib/testimonial-review';
+
+const INBOX = '/admin/testimonial-submissions';
+const ID = /^[A-Za-z0-9_-]{1,80}$/;
+
+export async function saveTestimonialEdits(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
-  const id = String(form.get('id') ?? ''), decision = form.get('decision');
-  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || (decision !== 'approve' && decision !== 'reject')) redirect('/admin/testimonial-submissions?error=invalid');
-  let saved=false;
-  try {saved=await moderateSubmission(id,decision,admin.uid);} catch {console.error('Testimonial moderation failed');}
-  if (!saved) redirect('/admin/testimonial-submissions?error=review');
+  const id = formData.get('id');
+  if (typeof id !== 'string' || !ID.test(id)) redirect(`${INBOX}?error=invalid`);
+  let saved = false;
+  try {
+    saved = await editPendingSubmission(id, {
+      name: formData.get('name'),
+      role: formData.get('role'),
+      audience: formData.get('audience'),
+      quote: formData.get('quote'),
+      removePhoto: formData.get('removePhoto') === 'on',
+    }, admin.uid);
+  } catch (error) {
+    console.error('Testimonial edit failed', error);
+  }
+  if (!saved) redirect(`${INBOX}?error=edit`);
+  // redirect throws in Next.js, so keep it outside the try/catch.
+  redirect(`${INBOX}?saved=edited`);
+}
+
+export async function reviewTestimonial(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const id = formData.get('id');
+  const decision = formData.get('decision');
+  if (typeof id !== 'string' || !ID.test(id) || (decision !== 'approve' && decision !== 'reject')) {
+    redirect(`${INBOX}?error=invalid`);
+  }
+  let saved = false;
+  try {
+    saved = await moderateSubmission(id, decision, admin.uid);
+  } catch (error) {
+    console.error('Testimonial review failed', error);
+  }
+  if (!saved) redirect(`${INBOX}?error=review`);
   revalidatePath('/', 'layout');
-  redirect('/admin/testimonial-submissions?saved='+ (decision==='approve'?'approved':'rejected'));
+  redirect(`${INBOX}?saved=${decision === 'approve' ? 'approved' : 'rejected'}`);
 }
