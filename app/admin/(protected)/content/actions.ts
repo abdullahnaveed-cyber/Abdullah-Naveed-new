@@ -11,6 +11,7 @@ import { slugify } from "@/lib/slug";
 import { hasRecordSeo, validateSeoInput } from "@/lib/seo-fields";
 import { testimonialVideo } from "@/lib/testimonial-video";
 import { safeLink } from "@/lib/home-content";
+import { parseServiceAnswers, serviceReferences } from "@/lib/service-answers";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 // Images are stored inside the Firestore document (1 MiB limit), so keep them small.
@@ -30,6 +31,7 @@ export async function saveItem(formData: FormData): Promise<Result> {
   const existingIcon = editId && cfg.fields.some(f => f.name === "iconUrl") ? (await adminDb().collection(key).doc(editId).get()).data()?.iconUrl : undefined;
   for (const f of cfg.fields) {
     if (editId && f.readonlyOnEdit) continue;
+    if(editId&&key==='services'&&['expertInsight','keyTakeaways','serviceReferences','serviceAnswers'].includes(f.name)&&!formData.has(f.name))continue;
     if (f.name === "seoTitle" || f.name === "seoDescription") continue; // validated separately; omitted fields are preserved
     const raw = formData.get(f.name);
     if (f.type === "checkbox") { data[f.name] = raw === "on"; continue; }
@@ -55,6 +57,13 @@ export async function saveItem(formData: FormData): Promise<Result> {
     data[f.name] = v;
   }
 
+  if (key === "services") {
+    const answers=parseServiceAnswers(data.serviceAnswers);if(answers.error)return {error:answers.error};
+    const raw=String(data.serviceReferences??'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+    const refs=serviceReferences(data.serviceReferences);
+    if(refs.length!==new Set(raw).size||refs.length>20)return {error:'Use up to 20 valid HTTPS reference links, one per line.'};
+    if('serviceReferences' in data)data.serviceReferences=refs.join('\n');
+  }
   if (key === "testimonials") {
     // A public submission's private portrait must not be added by the ordinary record editor later.
     if (editId.startsWith("submission-") && data.image) {

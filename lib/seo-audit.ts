@@ -5,7 +5,7 @@ export function auditListings(inputs:AuditInput[]){
   const found=inputs.find(i=>i.key===page.key), available=found?.values!=null;
   const seo=readSeoFields(found?.values??{});
   const customTitle=seo.seoTitle??'',customDescription=seo.seoDescription??'';
-  return {key:page.key,label:page.label,path:page.path,available,customTitle,customDescription,review:available?[...(!customTitle?['Custom title missing (uses fallback)']:[]),...(!customDescription?['Custom description missing (uses fallback)']:[]),...(customTitle.length>60?['Review title length']:[]),...(customDescription.length>160?['Review description length']:[])]:[]};
+  return {key:page.key,label:page.label,path:page.path,available,noindex:page.key==='cv'||page.key==='faq'||found?.values?.noindex===true,customTitle,customDescription,review:available?[...(!customTitle?['Custom title missing (uses fallback)']:[]),...(!customDescription?['Custom description missing (uses fallback)']:[]),...(customTitle.length>60?['Review title length']:[]),...(customDescription.length>160?['Review description length']:[])]:[]};
  });
  for(const row of rows){
   if(!row.available)continue;

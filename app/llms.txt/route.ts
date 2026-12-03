@@ -3,19 +3,20 @@ import { getSettings } from "@/lib/settings";
 import { getCourses, getServices, getServicePages } from "@/lib/content";
 import { getRoles } from "@/lib/roles";
 import { getPage } from "@/lib/pages";
+import { pageNoindex } from "@/lib/page-seo";
 export const dynamic = "force-dynamic";
 const line = (v: string) => v.replace(/\s+/g, " ").trim();
 export async function GET() {
   if (NOINDEX) return new Response("Not available", { status: 404 });
   const [cfg, courses, consulting, work, roles, visibility, servicePages] = await Promise.all([
     getSettings(), getCourses(), getServices("consulting"), getServices("workWithMe"), getRoles(),
-    Promise.all(["about", "consulting", "training", "work-with-me", "blog", "contact"].map(async key => [key, (await getPage(key))?.visible !== false] as const)),
+    Promise.all(["about", "consulting", "training", "work-with-me", "blog", "contact"].map(async key => [key, (await getPage(key))?.visible !== false && !(await pageNoindex(key))] as const)),
     getServicePages(),
   ]);
   const visible = new Map(visibility);
   const parts = [`# ${line(cfg.heroName || site.name)}`];
   const intro = [cfg.aboutLead, cfg.aboutRest].map(line).filter(Boolean).join(" ");
-  if (intro) parts.push(`> ${intro}`);
+  if (intro && !(await pageNoindex("home"))) parts.push(`> ${intro}`);
   const roleItems = [...roles.current, ...roles.past].map(r => line([r.role, r.org].filter(Boolean).join(" — "))).filter(Boolean);
   if (visible.get("about") && roleItems.length) parts.push("## Experience\n" + roleItems.map(r => `- ${r}`).join("\n"));
   const services = [...(visible.get("consulting") ? consulting : []), ...(visible.get("work-with-me") ? work : [])];

@@ -5,3 +5,5 @@
 @media(min-width:768px){.container{padding:0 2rem}}@media(max-width:850px){.bodyGrid{grid-template-columns:1fr}.aside{position:static}.hero{flex-direction:column;align-items:stretch}.cover{width:100%}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.cards{grid-template-columns:1fr}.hero{border-radius:1.2rem}.actions{flex-direction:column;align-items:stretch}.primary,.secondary{width:100%;padding:.85rem .9rem}.bodyGrid{margin-top:2rem}.article:empty{display:none}}
 
 .bodyCompact{grid-template-columns:1fr}.bodyCompact .aside{position:static;max-width:42rem}
+
+.answers{display:grid;gap:.7rem}.answers details{padding:1rem 1.2rem;background:var(--card);border:1px solid rgb(var(--ink-rgb)/.12);border-radius:1rem;overflow-wrap:anywhere}.answers summary{cursor:pointer;font-weight:600;line-height:1.5}.answers details[open] summary{margin-bottom:.65rem;color:var(--brand-dark)}.answers summary:focus-visible{outline:2px solid var(--brand-dark);outline-offset:4px}.section li a{text-decoration:underline;text-underline-offset:3px}

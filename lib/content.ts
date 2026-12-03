@@ -12,6 +12,7 @@ import type { WorkItem } from "@/data/work";
 import type { Faq } from "@/data/faqs";
 import type { Service, ServiceDetail } from "@/data/services";
 import { servicePath, serviceRouteId } from "./service-path";
+import { parseServiceAnswers, serviceReferences } from "./service-answers";
 import { safeCardImage, safeLink, mergeAffiliations, type Affiliation } from "./home-content";
 import type { ProblemItems } from "./problems";
 import { testimonialVideo, videoLayout, videoShape } from "./testimonial-video";
@@ -96,7 +97,7 @@ function mapService(d: DocumentData, id: string): Service {
 function mapServiceDetail(d: DocumentData,id:string): ServiceDetail | null {
   const service=mapService(d,id);
   if(!service.detailPath) return null;
-  return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true};
+  return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true,expertInsight:str(d.expertInsight),keyTakeaways:str(d.keyTakeaways).split("\n").map(v=>v.trim()).filter(Boolean),references:serviceReferences(d.serviceReferences),answers:parseServiceAnswers(d.serviceAnswers).items};
 }
 export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {
   return ((await read<Service>("services",mapService)) ?? []).filter(s=>s[page]);

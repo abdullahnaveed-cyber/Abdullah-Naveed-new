@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { Reveal } from "@/components/ui/Reveal";
-import { buildMetadata } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { Hero } from "@/components/sections/Hero";
 import { PathSelector } from "@/components/sections/PathSelector";
 import { About } from "@/components/sections/About";
@@ -22,8 +22,7 @@ import { ActivitiesPreview } from "@/components/activities/ActivitiesPreview";
 import { buildProblemItems } from "@/lib/problems";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const cfg = await getSettings();
-  return buildMetadata({ path: "/", title: cfg.seoTitle || undefined, description: cfg.seoDescription || undefined });
+  return buildPageMetadata("home");
 }
 
 export const revalidate = 60;

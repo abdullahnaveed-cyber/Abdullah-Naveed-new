@@ -5,6 +5,7 @@ import { getCourses, getWork, getServicePages } from "@/lib/content";
 import { getActivities } from "@/lib/activities";
 import { getPage } from "@/lib/pages";
 import { workPath } from "@/lib/home-content";
+import { pageNoindex } from "@/lib/page-seo";
 
 export const revalidate = 3600;
 const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
@@ -20,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if(allow('blog'))for(const p of posts)if(/^[a-z0-9-]+$/.test(p.slug))paths.add('/blog/'+p.slug);
   if(allow('training'))for(const c of courses)if(c.slug&&c.title.trim())paths.add('/training/'+encodeURIComponent(c.slug));
   for(const service of servicePages)if(!service.noindex)paths.add(service.detailPath);
+  const mainPages = [['home',''],['privacy','/privacy'],['terms','/terms'],['activities','/activities'],...guardedPages.map(k=>[k,'/'+k])] as const;
+  await Promise.all(mainPages.map(async ([key,path])=>{if(await pageNoindex(key))paths.delete(path);}));
   // Published dates are not necessarily the last content modification. Omit lastModified
   // until a trustworthy modification timestamp is carried by the public reader.
   return Array.from(paths,url=>({url:SITE_URL+url}));
