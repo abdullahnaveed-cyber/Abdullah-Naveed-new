@@ -1,3 +1,4 @@
+import { getPublicEntity } from "@/lib/public-entity";
 import { getPublicAppointmentSchedule } from "@/lib/appointments";
 import { dateAt } from "@/lib/appointment-config";
 import { AppointmentForm } from "@/components/appointments/AppointmentForm";
@@ -22,7 +23,7 @@ export async function generateMetadata() { return buildPageMetadata("contact"); 
 export const revalidate = 60;
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
-  const [params, cfg, page, integrations, schedule] = await Promise.all([searchParams, getSettings(), getPage("contact"),getIntegrationOptions(), getPublicAppointmentSchedule()]);
+  const [params, cfg, page, integrations, schedule, entity] = await Promise.all([searchParams, getSettings(), getPage("contact"),getIntegrationOptions(), getPublicAppointmentSchedule(),getPublicEntity()]);
   if (page?.visible === false) notFound();
   const defaultTopic = contactTopic(params.topic);
   const cal = schedule && !schedule.enabled && enabled(integrations,"calendar") ? httpsLink(integrations.calendarUrl ?? process.env.NEXT_PUBLIC_CAL_URL) : undefined;
@@ -81,6 +82,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             </aside>
           </EditableSection>
         </div>
+        {entity.areas.length>0 && <div className="mt-6 rounded-2xl border p-4"><h2 className="text-sm font-semibold">Service areas</h2><ul className="mt-3 flex flex-wrap gap-2">{entity.areas.map(area=><li key={area} className="rounded-full border px-3 py-1 text-sm">{area}</li>)}</ul></div>}
         <nav aria-label="Contact sections" className={styles.chapters}><a href="#message"><SiteText name="copy_contact_contact_title_send_a_message" /></a><a href="#book"><SiteText name="copy_contact_contact_title_book_a_call" /></a>{(embed || address) && <a href="#location"><SiteText name="copy_contact_contact_title_find_us" /></a>}<a href="#enquiries"><SiteText name="copy_contact_contact_title_ways_to_collaborate" /></a></nav>
       </section>
       <section className={`${styles.section} ${styles.formSection}`} aria-labelledby="message">

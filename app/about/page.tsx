@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowUpRight, BriefcaseBusiness } from "@/components/icons/FilledIcons";
 import { buildPageMetadata } from "@/lib/page-seo";
+import { getPublicEntity } from "@/lib/public-entity";
 import { breadcrumb, siteGraphFromSettings, profilePageLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
@@ -63,8 +64,8 @@ function Chips({ items }: { items: string[] }) {
 }
 
 export default async function AboutPage() {
-  const [cfg, page, roles, profile, cvConfig] = await Promise.all([
-    getSettings(), getPage("about"), getRoles(), getProfile(), getCvConfig().catch(() => null),
+  const [cfg, page, roles, profile, cvConfig, entity] = await Promise.all([
+    getSettings(), getPage("about"), getRoles(), getProfile(), getCvConfig().catch(() => null), getPublicEntity(),
   ]);
   if (page?.visible === false) notFound();
   const name = cfg.heroName.trim() || "Abdullah Naveed";
@@ -88,7 +89,7 @@ export default async function AboutPage() {
 
   return <div className={styles.page}>
     <JsonLd data={siteGraphFromSettings(cfg)} />
-    <JsonLd data={profilePageLd(profile.expertise.map(item=>item.title), profile.title, name)} />
+    <JsonLd data={profilePageLd(profile.expertise.map(item=>item.title), profile.title, name, entity)} />
     <JsonLd data={breadcrumb([["Home", "/"], ["About", "/about"]])} />
 
     <EditableSection id="copy-about-about-title" label="About page: heading">
@@ -97,6 +98,8 @@ export default async function AboutPage() {
           <div className={styles.heroMain}>
             <p className={styles.eyebrow}><SiteText name="copy_about_about_title_about_me" /></p>
             <h1 id="about-title"><SiteText name="copy_about_about_title_about" />{" "}<span>{name}</span></h1>
+            {entity.alternateName && <p className="mt-2 text-sm text-muted">{entity.alternateName}</p>}
+            {entity.profiles.length>0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Official profiles">{entity.profiles.map(url=><a key={url} href={url} target="_blank" rel="noopener noreferrer" className="max-w-full break-all rounded-full border px-3 py-1 text-xs underline">{new URL(url).hostname}{new URL(url).pathname!=="/"?new URL(url).pathname:""}</a>)}</div>}
             {profile.title && <p className={styles.heroTitle}>{profile.title}</p>}
             {intro && <p className={styles.intro}>{intro}</p>}
             <div className={styles.actions}>
