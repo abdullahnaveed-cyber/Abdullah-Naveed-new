@@ -1,32 +1,57 @@
-// Pure import rules shared by the admin action and tests.
+// Browser parsing and server validation share the same record rules.
 export type ImportFaq = { q: string; a: string; order: number; row: number };
-export const MAX_FAQ_ROWS = 200;
-export const MAX_FAQ_FILE_BYTES = 1024 * 1024;
+export type FaqMapping = { question: number; answer: number; order: number; startRow: number };
+// This bounds one request, not the number of FAQs in a workbook.
+export const FAQ_BATCH_SIZE = 100;
+const QUESTION_MAX = 200;
+const ANSWER_MAX = 800;
 export function faqQuestionKey(q: string): string {
   return q.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " ").replace(/[?!.\s]+$/gu, "");
 }
-export function parseFaqRows(rows: readonly (readonly unknown[])[]) {
-  const header = rows[0]?.map((v) => typeof v === "string" ? v.trim().toLowerCase() : "") ?? [];
-  if (["question", "answer", "order"].some((h) => header.filter((v) => v === h).length !== 1)) {
-    throw new Error("The first row must contain Question, Answer and Order (once each).");
+const blank = (v: unknown) => v == null || (typeof v === "string" && !v.trim());
+const normalizedHeader = (v: unknown) => typeof v === "string" ? v.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+const aliases = {
+  question: ["question", "questions", "q", "faq", "faqquestion", "faqquestions"],
+  answer: ["answer", "answers", "a", "response", "faqanswer", "faqanswers"],
+  order: ["order", "sortorder", "displayorder", "position", "sort", "sequence"],
+};
+export function detectFaqMapping(rows: readonly (readonly unknown[])[]): FaqMapping | undefined {
+  // Inspect the first 50 rows for titles, introductory lines and common column names.
+  for (let i = 0; i < Math.min(rows.length, 50); i++) {
+    const h = rows[i].map(normalizedHeader);
+    const question = h.findIndex(x => aliases.question.includes(x));
+    const answer = h.findIndex(x => aliases.answer.includes(x));
+    if (question >= 0 && answer >= 0) return { question, answer, order: h.findIndex(x => aliases.order.includes(x)), startRow: i + 2 };
   }
-  if (rows.length - 1 > MAX_FAQ_ROWS) throw new Error(`Upload up to ${MAX_FAQ_ROWS} rows per file.`);
-  const [qi, ai, oi] = ["question", "answer", "order"].map((h) => header.indexOf(h));
+}
+export function validFaqMapping(m: FaqMapping) {
+  return [m.question, m.answer, m.order, m.startRow].every(Number.isSafeInteger) && m.question >= 0 && m.answer >= 0 && m.question !== m.answer && m.order >= -1 && (m.order === -1 || (m.order !== m.question && m.order !== m.answer)) && m.startRow >= 1;
+}
+export function validateFaqRecord(value: unknown): ImportFaq | undefined {
+  if (!value || typeof value !== "object") return;
+  const r = value as Partial<ImportFaq>;
+  const q = typeof r.q === "string" ? r.q.trim() : "";
+  const a = typeof r.a === "string" ? r.a.trim() : "";
+  if (!faqQuestionKey(q) || q.length > QUESTION_MAX || !a || a.length > ANSWER_MAX || typeof r.order !== "number" || !Number.isSafeInteger(r.order) || typeof r.row !== "number" || !Number.isSafeInteger(r.row) || r.row < 1) return;
+  return { q, a, order: r.order, row: r.row };
+}
+export function parseFaqRows(rows: readonly (readonly unknown[])[], mapping = detectFaqMapping(rows)) {
+  if (!mapping || !validFaqMapping(mapping)) throw new Error("Select different Question and Answer columns, an optional Order column, and the first data row.");
   const valid: ImportFaq[] = [];
   const invalid: string[] = [];
-  const blank = (v: unknown) => v == null || (typeof v === "string" && !v.trim());
-  for (let i = 1; i < rows.length; i++) {
+  for (let i = mapping.startRow - 1; i < rows.length; i++) {
     const r = rows[i];
     if (r.every(blank)) continue;
-    const q = typeof r[qi] === "string" ? r[qi].trim() : "";
-    const a = typeof r[ai] === "string" ? r[ai].trim() : "";
-    const raw = r[oi];
-    const order = blank(raw) ? (i * 10) : (typeof raw === "number" || typeof raw === "string" ? Number(raw) : NaN);
-    if (!faqQuestionKey(q) || q.length > 200 || !a || a.length > 800 || !Number.isSafeInteger(order)) {
-      invalid.push(`Row ${i + 1}: Question (max 200), Answer (max 800) and a whole-number Order are required. Order may be blank.`);
+    const q = r[mapping.question];
+    const a = r[mapping.answer];
+    const raw = mapping.order === -1 ? undefined : r[mapping.order];
+    const order = blank(raw) ? ((i - mapping.startRow + 2) * 10) : (typeof raw === "number" || typeof raw === "string" ? Number(raw) : NaN);
+    const record = validateFaqRecord({ q, a, order, row: i + 1 });
+    if (!record) {
+      invalid.push(`Row ${i + 1}: Question (max ${QUESTION_MAX} characters), Answer (max ${ANSWER_MAX} characters) and a whole-number Order are required. Order may be blank.`);
       continue;
     }
-    valid.push({ q, a, order, row: i + 1 });
+    valid.push(record);
   }
   return { valid, invalid };
 }
