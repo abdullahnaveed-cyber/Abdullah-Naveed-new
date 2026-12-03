@@ -56,9 +56,9 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       </Card>}
       <Card>
         {items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-[#616161]">{collection === "testimonials" ? "No testimonials yet. Add real feedback to show this section on the homepage." : collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet, so the site shows its built-in content. Add your first ${cfg.singular} to replace it.`}</p>
+          <p className="p-8 text-center text-sm text-[#616161]">{collection === "testimonials" ? "No testimonials yet. Add real feedback to show this section on the homepage." : collection === "seoFaqs" ? "No SEO-only FAQs yet. Import a workbook from FAQs or add a question." : ["activities", "activityPhotos", "certifications", "affiliations"].includes(collection) ? `No ${cfg.label.toLowerCase()} added yet.` : `Nothing added here yet. Add your first ${cfg.singular} when ready.`}</p>
         ) : (
-          <ContentList key={collection} singular={cfg.singular} rows={items.map(({ id, data }) => ({
+          <ContentList key={collection} collection={collection} singular={cfg.singular} rows={items.map(({ id, data }) => ({
             id, title: cfg.listLabel(data) || "(untitled)", meta: cfg.listMeta?.(data) || "", tags: parseTags(tagText(data.tags)),
             status: collection === "posts" || collection === "activities" ? (data.published ? "Published" : "Draft") : collection === "testimonials" ? (testimonialStatus(data) === "hidden" ? "Hidden" : testimonialStatus(data) === "incomplete" ? "Incomplete" : testimonialSectionEnabled ? "Visible" : "Section hidden") : collection === "affiliations" || collection === "certifications" ? (data.hidden ? "Hidden" : "Visible") : collection === "pages" ? (data.visible === false ? "Hidden" : "Visible") : "",
             detail: (
