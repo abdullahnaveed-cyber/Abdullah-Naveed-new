@@ -12,6 +12,7 @@ import { SaveForm, RecordSaveButtons } from "./SaveForm";
 import { ConfirmButton } from "./ConfirmButton";
 import { Card, CardHeader, Notice, PageHeader, btnDanger, btnLight, input } from "./ui";
 import { slugify } from "@/lib/slug";
+import { servicePath } from "@/lib/service-path";
 import { ActivityGalleryUpload } from "./ActivityGalleryUpload";
 
 const label = "mb-1.5 block text-sm font-medium text-[#1a1d21]";
@@ -29,7 +30,7 @@ const where: Record<string, { text: string; href: (v: Record<string, unknown>) =
   testimonials: { text: "Shown on the homepage and matching Training or Consulting / Work With Me page unless hidden.", href: () => "/" },
   seoFaqs: { text: "Appears only in the private admin FAQ preview, not in public FAQ sections.", href: () => "/faq" },
   faqs: { text: "Each question appears only on the pages you tick under Visibility.", href: () => "/" },
-  services: { text: "Shown on the Consulting and Work With Me pages, based on the ticks under Visibility.", href: () => "/consulting" },
+  services: { text: "Cards follow the Consulting / Work With Me checkboxes. Publish standalone service page enables its own public URL; noindex does not make a page private.", href: () => "/consulting" },
   problems: { text: "Shown in the Problems section on the Home page, in the tab you tick.", href: () => "/" },
 };
 
@@ -91,7 +92,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   const mainFields = cfg.fields.filter((f) => f.type !== "checkbox" && !videoFields.includes(f) && !["seoTitle", "seoDescription"].includes(f.name) && (!iconContext || !["iconMode", "iconName", "iconUrl"].includes(f.name)));
   const sideFields = cfg.fields.filter((f) => f.type === "checkbox");
   const info = where[collectionKey];
-  const liveHref = collectionKey === "work" && id ? `/work-with-me/${id}` : info ? info.href(values) : null;
+  const liveHref = collectionKey === "services" ? (values.publishDetail === true ? servicePath(id, values.slug) : null) : collectionKey === "work" && id ? `/work-with-me/${id}` : info ? info.href(values) : null;
   return (
     <>
       <SaveForm id={formId} action={saveItem}>
@@ -113,13 +114,13 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
             <CardHeader title="Record details" />
             <div className="space-y-5 p-4 sm:p-6">
               {mainFields.map((f) => (
-                <FieldInput key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
+                <FieldInput key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : collectionKey === "services" && f.name === "text" ? (values.text || values.description) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
               ))}
               {iconContext && <SmartIconPicker context={iconContext} initialTitle={String(values.title || values.degree || values.institution || "")} initialSecondary={String(values.category || values.summary || values.text || "")} initialMode={typeof values.iconMode === "string" ? values.iconMode : undefined} initialName={typeof values.iconName === "string" ? values.iconName : undefined} initialUrl={typeof values.iconUrl === "string" ? values.iconUrl : undefined} legacyUrl={collectionKey === "services" && typeof values.icon === "string" ? values.icon : undefined} />}
             </div>
           </Card>
           {videoFields.length > 0 && <Card className="min-w-0"><CardHeader title="Video testimonial" /><div className="space-y-5 p-4 sm:p-6"><p className="text-sm text-[#616161]">Use a square video for consistent cards, or adapt to the original aspect ratio. A video can be used without a written quote.</p>{videoFields.map(f => <FieldInput key={f.name} f={f} id={id ?? "new"} value={values[f.name]} locked={false} />)}</div></Card>}
-          {hasRecordSeo(collectionKey) && <SearchListing key={`${collectionKey}:${id??'new'}`} initialTitle={String(values.seoTitle??'')} initialDescription={String(values.seoDescription??'')} fallbackTitle={String(values.title??'')} fallbackDescription={String(values[collectionKey==='posts'?'description':collectionKey==='services'?'text':'summary']??'')} siteName={site.name} siteUrl={SITE_URL} path={recordSeoPath(collectionKey,id,String(values.slug??''),String(values.title??''))} recordKey={collectionKey} id={id} planning={collectionKey==='services'}/>}
+          {hasRecordSeo(collectionKey) && <SearchListing key={`${collectionKey}:${id??'new'}`} initialTitle={String(values.seoTitle??'')} initialDescription={String(values.seoDescription??'')} fallbackTitle={String(values.title??'')} fallbackDescription={String(values[collectionKey==='posts'?'description':collectionKey==='services'?'text':'summary']??'')} siteName={site.name} siteUrl={SITE_URL} path={recordSeoPath(collectionKey,id,String(values.slug??''),String(values.title??''))} recordKey={collectionKey} id={id} planning={false}/>}
           {collectionKey==='pages' && <Card className="p-5"><Link className="underline text-sm" href="/admin/seo">Manage search engine listings for all website pages</Link></Card>}
           </div>
           <div className="min-w-0 space-y-5">

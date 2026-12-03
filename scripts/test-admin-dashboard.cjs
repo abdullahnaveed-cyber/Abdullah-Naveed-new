@@ -45,6 +45,8 @@ async function location(f) { try {const result=await saveItem(f);assert.fail(`Ex
  const regular=await location(fd('services','save',{title:'Second service'}));assert.match(regular,/^\/admin\/content\/services\/record-\d+\?saved=1$/);
  const id=regular.split('/').pop().split('?')[0];const count=tables('services').size;
  const edited=await location(fd('services','another',{id,title:'Changed service'}));assert.match(edited,/\/services\/new\?saved=1&fresh=/);assert.equal(tables('services').size,count);assert.equal(tables('services').get(id).title,'Changed service');
+ await location(fd('services','save',{id,title:'Changed service',slug:'custom-service',publishDetail:'on',noindex:'on',overview:'Saved overview',seoTitle:'Independent SEO title'}));assert.equal(tables('services').get(id).publishDetail,true);assert.equal(tables('services').get(id).noindex,true);assert.equal(tables('services').get(id).slug,'custom-service');assert.equal(tables('services').get(id).overview,'Saved overview');assert.equal(tables('services').get(id).seoTitle,'Independent SEO title');
+ assert((await saveItem(fd('services','save',{id,slug:'../invalid'}))).error);assert.equal(tables('services').get(id).slug,'custom-service');
  assert((await saveItem(fd('services','another',{title:''}))).error);assert.equal(tables('services').size,count);
  assert((await saveItem(fd('posts'))).error);assert.equal(tables('posts').size,1);
  assert((await saveItem(fd('courses'))).error);assert.equal(tables('courses').size,1);

@@ -1,5 +1,6 @@
 // Shared, non-secret metadata and admin tag helpers. Never use these as page body copy.
 import { slugify } from './slug';
+import { servicePath } from './service-path';
 export type SeoFields = { seoTitle?: string; seoDescription?: string };
 export const SEO_TITLE_MAX = 300;
 export const SEO_DESCRIPTION_MAX = 300;
@@ -55,6 +56,7 @@ export function recordSeoPath(key:string,id:string|undefined,slug:string,title:s
   const clean=slug.trim() || (key==='courses'?slugify(title):'');
   if(key==='courses')return clean&&/^[a-z0-9-]{1,120}$/.test(clean)?`/training/${clean}`:'';
   if(key==='posts'||key==='activities')return clean&&/^[a-z0-9-]{1,80}$/.test(clean)?`/${key==='posts'?'blog':'activities'}/${clean}`:'';
+  if(key==='services')return servicePath(id,slug.trim());
   if(key==='work')return id&&/^[A-Za-z0-9_-]{1,80}$/.test(id)?`/work-with-me/${id}`:'';
   return '';
 }

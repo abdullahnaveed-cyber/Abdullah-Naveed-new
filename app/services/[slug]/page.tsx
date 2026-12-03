@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getServicePage, getServicePages } from "@/lib/content";
+import { buildMetadata } from "@/lib/seo";
+import { breadcrumb } from "@/lib/jsonld";
+import { SITE_URL } from "@/data/site";
+import { JsonLd } from "@/components/JsonLd";
+import { SmartIcon } from "@/components/icons/SmartIcon";
+import { ArrowRight, ArrowUpRight } from "@/components/icons/FilledIcons";
+import styles from "../service.module.css";
+
+export const dynamic = "force-dynamic";
+type Props = {params: Promise<{slug:string}>};
+export async function generateMetadata({params}:Props) {
+  const service=await getServicePage((await params).slug);
+  if(!service)return {robots:{index:false,follow:false}};
+  const metadata=buildMetadata({title:service.title,description:service.text,path:service.detailPath,seo:service});
+  return service.noindex?{...metadata,robots:{index:false,follow:true}}:metadata;
+}
+export default async function ServicePage({params}:Props) {
+  const {slug}=await params;const service=await getServicePage(slug);
+  if(!service)notFound();
+  if(service.detailPath!==`/services/${slug}`)permanentRedirect(service.detailPath);
+  const related=(await getServicePages()).filter(s=>s.id!==service.id && !s.noindex && ((s.consulting&&service.consulting)||(s.workWithMe&&service.workWithMe))).slice(0,3);
+  const sections=[{id:"overview",title:"About this service",body:service.overview},{id:"audience",title:"Who this is for",body:service.audience},{id:"process",title:"How we work",body:service.process}].filter(s=>s.body.trim());
+  const contact="/contact?topic="+(service.workWithMe&&!service.consulting?"start-a-project":"consulting");
+  return <div className={styles.page}>
+    <JsonLd data={{"@context":"https://schema.org","@type":"Service","@id":`${SITE_URL}${service.detailPath}#service`,name:service.title,description:service.text,url:SITE_URL+service.detailPath,provider:{"@id":`${SITE_URL}/#person`}}}/>
+    <JsonLd data={breadcrumb([["Home","/"],[service.title,service.detailPath]])}/>
+    <div className={styles.container}>
+      <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">{service.title}</span></nav>
+      <header className={styles.hero}>
+        <div className={styles.intro}><div className={styles.icon}><SmartIcon title={service.title} secondary={service.text} context="service" fields={{iconMode:service.iconMode,iconName:service.iconName,iconUrl:service.iconUrl}} legacyUrl={service.icon} size={32}/></div><p className={styles.eyebrow}>Service</p><h1>{service.title}</h1>{service.text && <p className={styles.summary}>{service.text}</p>}<div className={styles.actions}><Link className={styles.primary} href={`${contact}#message`}>Discuss your requirements <ArrowUpRight size={18}/></Link><Link className={styles.secondary} href={`${contact}#book`}>Book a Free Call <ArrowRight size={18}/></Link></div></div>
+        {service.image&&<div className={styles.cover}><img src={service.image} alt={service.imageAlt||""} /></div>}
+      </header>
+      <div className={`${styles.bodyGrid} ${!sections.length&&!service.deliverables.length?styles.bodyCompact:""}`}>{(sections.length>0||service.deliverables.length>0)&&<article className={styles.article}>
+        {sections.map(section=><section id={section.id} key={section.id} className={styles.section}><h2>{section.title}</h2><p>{section.body}</p></section>)}
+        {service.deliverables.length>0&&<section id="deliverables" className={styles.section}><h2>What is included</h2><ul>{service.deliverables.map((item,i)=><li key={i}>{item}</li>)}</ul></section>}
+      </article>}<aside className={styles.aside} aria-label="Service enquiry"><p className={styles.eyebrow}>Next step</p><h2>Start a conversation.</h2><p>Share your requirements to discuss whether this service is right for you.</p><Link className={styles.primary} href={`${contact}#message`}>Send an enquiry <ArrowRight size={17}/></Link>{(sections.length>0||service.deliverables.length>0)&&<nav aria-label="On this page" className={styles.toc}>{sections.map(s=><a key={s.id} href={`#${s.id}`}>{s.title}</a>)}{service.deliverables.length>0&&<a href="#deliverables">What is included</a>}</nav>}</aside></div>
+      {related.length>0&&<section className={styles.related}><h2>Related services</h2><div className={styles.cards}>{related.map(s=><Link href={s.detailPath} className={styles.card} key={s.id}><SmartIcon title={s.title} context="service" fields={{iconMode:s.iconMode,iconName:s.iconName,iconUrl:s.iconUrl}} legacyUrl={s.icon} size={26}/><h3>{s.title}</h3>{s.text&&<p>{s.text}</p>}<span>View service <ArrowRight size={15}/></span></Link>)}</div></section>}
+    </div>
+  </div>;
+}

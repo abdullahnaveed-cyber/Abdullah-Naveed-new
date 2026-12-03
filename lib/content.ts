@@ -10,7 +10,8 @@ import type { Testimonial } from "@/data/testimonials";
 import type { Batch } from "@/data/batches";
 import type { WorkItem } from "@/data/work";
 import type { Faq } from "@/data/faqs";
-import type { Service } from "@/data/services";
+import type { Service, ServiceDetail } from "@/data/services";
+import { servicePath, serviceRouteId } from "./service-path";
 import { safeCardImage, safeLink, mergeAffiliations, type Affiliation } from "./home-content";
 import type { ProblemItems } from "./problems";
 import { testimonialVideo, videoLayout, videoShape } from "./testimonial-video";
@@ -87,16 +88,27 @@ export async function getFaqs(page: "home" | "consulting" | "training"): Promise
   return all.filter((f) => f[page]);
 }
 
+function mapService(d: DocumentData, id: string): Service {
+  return {id, title: str(d.title), text: str(d.text) || str(d.description), ...readIconFields(d), ...readSeoFields(d), icon: str(d.icon) || null,
+    consulting: d.showConsulting === true, workWithMe: d.showWorkWithMe === true,
+    detailPath: d.publishDetail === true && str(d.title).trim() ? servicePath(id,d.slug) || undefined : undefined};
+}
+function mapServiceDetail(d: DocumentData,id:string): ServiceDetail | null {
+  const service=mapService(d,id);
+  if(!service.detailPath) return null;
+  return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true};
+}
 export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {
-  const all = (await read<Service>("services", (d) => ({
-    title: str(d.title),
-    text: str(d.description || d.text),
-    ...readIconFields(d),
-    icon: str(d.icon) || null,
-    consulting: d.showConsulting === true,
-    workWithMe: d.showWorkWithMe === true,
-  }))) ?? [];
-  return all.filter((s) => s[page]);
+  return ((await read<Service>("services",mapService)) ?? []).filter(s=>s[page]);
+}
+export async function getServicePages(): Promise<ServiceDetail[]> {
+  return ((await read<ServiceDetail|null>("services",mapServiceDetail)) ?? []).filter((s):s is ServiceDetail=>s!==null);
+}
+export async function getServicePage(handle:string): Promise<ServiceDetail | null> {
+  const id=serviceRouteId(handle);
+  if(!id||!firebaseConfigured)return null;
+  try {const doc=await adminDb().collection("services").doc(id).get();const data=doc.data();return data?mapServiceDetail(data,id):null;}
+  catch(err){console.error("Service detail read failed",err);return null;}
 }
 
 export type ProblemCard = SmartIconFields & { title: string; text: string; icon: string; iconUrl?: string };

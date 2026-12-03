@@ -84,7 +84,7 @@ export default async function ConsultingPage() {
       {services.length > 0 && <section id="services" aria-labelledby="consulting-services" className={`${container} ${styles.section} py-12 md:py-16`}>
         <header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_consulting_services_areas_of_focus" /></p><h2 id="consulting-services"><SiteText name="copy_consulting_services_consulting_services" /></h2></div><p><SiteText name="copy_consulting_services_explore_the_areas_where_i_can_help_your_business_find_" /></p></header>
         <ul className={styles.serviceGrid}>
-          {services.map((s, i) => <li className={styles.service} key={`${s.title}-${i}`}><div className={styles.cardTop}><span className={styles.icon}><SmartIcon title={s.title} secondary={s.text} fields={s} legacyUrl={s.icon} size={27} /></span><span className={styles.index}>{number(i)}</span></div><h3>{s.title}</h3>{s.text && <p>{s.text}</p>}</li>)}
+          {services.map((s, i) => <li className={styles.service} key={`${s.title}-${i}`}><div className={styles.cardTop}><span className={styles.icon}><SmartIcon title={s.title} secondary={s.text} fields={s} legacyUrl={s.icon} size={27} /></span><span className={styles.index}>{number(i)}</span></div><h3>{s.title}</h3>{s.text && <p>{s.text}</p>}{s.detailPath && <Link href={s.detailPath} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">View service <ArrowRight size={15} aria-hidden="true"/></Link>}</li>)}
         </ul>
       </section>}
 

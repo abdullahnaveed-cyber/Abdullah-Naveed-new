@@ -51,7 +51,7 @@ const pageForm=(key,fields)=>{const f=new FormData();f.set('page',key);for(const
  assert(validateSeoInput(pageForm('about',{tags:'x'.repeat(41)}),true).error);
  assert(validateSeoInput(pageForm('about',{seoDescription:'x'.repeat(301)}),true).error);
  assert.equal(recordSeoPath('courses',undefined,'','Digital Marketing'),'/training/digital-marketing');
- assert.equal(recordSeoPath('services','id','','Test'),'');
+ assert.equal(recordSeoPath('services','id','','Test'),'/services/id');
  const meta=buildMetadata({title:'Visible course',description:'Visible summary',path:'/training/digital-marketing',seo:{seoTitle:'SEO course',seoDescription:'SEO summary'}});
  assert.equal(meta.title,'SEO course | Abdullah Naveed');assert.equal(meta.description,'SEO summary');assert.equal(meta.openGraph.title,meta.title);assert.equal(meta.twitter.description,meta.description);assert(!('keywords' in meta));assert(meta.alternates.canonical.endsWith('/training/digital-marketing'));
  assert.equal(buildMetadata({title:'Fallback',seo:{seoTitle:''}}).title,'Fallback | Abdullah Naveed');

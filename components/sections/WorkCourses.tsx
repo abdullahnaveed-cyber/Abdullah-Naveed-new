@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteText } from "@/components/edit/SiteText";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import type { WorkItem } from "@/data/work";
@@ -43,7 +44,7 @@ export function WorkCourses({
                 {services.map((s) => (
                   <li key={s.title} className={`group rounded-panel bg-card p-6 ${cardHover}`}>
                     <span className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white"><SmartIcon title={s.title} secondary={s.text} fields={s} legacyUrl={s.icon}/></span><h3 className="text-lg font-semibold leading-snug tracking-tight">{s.title}</h3>
-                    <p className="mt-2 text-sm text-muted">{s.text}</p>
+                    <p className="mt-2 text-sm text-muted">{s.text}</p>{s.detailPath && <Link className="mt-4 inline-flex text-sm font-semibold underline underline-offset-4" href={s.detailPath}>View service</Link>}
                   </li>
                 ))}
               </ul>

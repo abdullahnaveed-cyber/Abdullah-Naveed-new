@@ -25,6 +25,7 @@ export function SearchListing({initialTitle='',initialDescription='',fallbackTit
     </div>
     <div><label htmlFor="seo-title" className={label}>Page title</label><input id="seo-title" name="seoTitle" maxLength={SEO_TITLE_MAX} value={title} onChange={e=>setTitle(e.target.value)} placeholder={fallback.title||'Default page title'} className={input}/><p className="mt-1.5 text-xs text-[#616161]">{effectiveTitle.length} characters including site name · Aim for about 50–60. Leave empty to use the default.</p></div>
     <div><label htmlFor="seo-description" className={label}>Meta description</label><textarea id="seo-description" name="seoDescription" rows={4} maxLength={SEO_DESCRIPTION_MAX} value={description} onChange={e=>setDescription(e.target.value)} placeholder={fallback.description||'Default page description'} className={input}/><p className="mt-1.5 text-xs text-[#616161]">{effectiveDescription.length} characters · Aim for about 150–160. Leave empty to use the default.</p></div>
+    {recordKey==='services' && <p className="text-xs text-[#616161]">The metadata applies to the standalone service page only when published. The stable ID keeps old service links working. Use Visibility to publish or noindex the page.</p>}
     <p className="text-xs text-[#616161]">{planning?'No live search metadata is generated for this service.':'Preview is approximate. Search engines can rewrite titles and snippets. The existing URL and canonical rules are unchanged.'}</p>
   </div></Card>;
 }

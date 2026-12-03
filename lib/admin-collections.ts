@@ -1,3 +1,4 @@
+import { SERVICE_SLUG } from "./service-path";
 import { videoLayouts, videoShapes } from "./testimonial-video";
 import type { DatePrecision } from "./admin-dates";
 import { iconCollections, iconNames } from "./smart-icons";
@@ -139,6 +140,15 @@ export const collections: Record<string, CollectionConfig> = {
     fields: [
       { name: "title", label: "Service name", type: "text", required: true, max: 120 },
       { name: "text", label: "Description", type: "textarea", required: true, max: 400 },
+      { name: "slug", label: "Service URL handle (optional)", type: "text", max: 60, pattern: SERVICE_SLUG, help: "Use lowercase words separated by hyphens. A stable record ID is appended to prevent URL collisions. Old handles redirect to the current page." },
+      { name: "overview", label: "Full service overview (optional)", type: "longtext", max: 12000 },
+      { name: "audience", label: "Who this service is for (optional)", type: "textarea", max: 2000 },
+      { name: "deliverables", label: "Deliverables (one per line, optional)", type: "textarea", max: 4000 },
+      { name: "process", label: "How we work (optional)", type: "longtext", max: 6000 },
+      { name: "image", label: "Service cover (optional)", type: "image", maxImageChars: 300000 },
+      { name: "imageAlt", label: "Cover image alternative text", type: "text", max: 200 },
+      { name: "publishDetail", label: "Publish standalone service page", type: "checkbox" },
+      { name: "noindex", label: "Keep standalone page out of search results (noindex)", type: "checkbox" },
       { name: "showConsulting", label: "Show on the Consulting page", type: "checkbox" },
       { name: "showWorkWithMe", label: "Show on the Work With Me page", type: "checkbox" },
       order,

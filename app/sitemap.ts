@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { NOINDEX, SITE_URL } from "@/data/site";
 import { getPosts } from "@/lib/blog";
-import { getCourses, getWork } from "@/lib/content";
+import { getCourses, getWork, getServicePages } from "@/lib/content";
 import { getActivities } from "@/lib/activities";
 import { getPage } from "@/lib/pages";
 import { workPath } from "@/lib/home-content";
@@ -10,7 +10,7 @@ export const revalidate = 3600;
 const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (NOINDEX) return [];
-  const [posts,courses,activities,work,visibility] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const))]);
+  const [posts,courses,activities,work,servicePages,visibility] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),getServicePages(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const))]);
   const visible = new Map<string,boolean>(visibility);
   const allow=(key:string)=>visible.get(key)!==false;
   const paths = new Set<string>(['','/privacy','/terms','/activities']);
@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
   if(allow('blog'))for(const p of posts)if(/^[a-z0-9-]+$/.test(p.slug))paths.add('/blog/'+p.slug);
   if(allow('training'))for(const c of courses)if(c.slug&&c.title.trim())paths.add('/training/'+encodeURIComponent(c.slug));
+  for(const service of servicePages)if(!service.noindex)paths.add(service.detailPath);
   // Published dates are not necessarily the last content modification. Omit lastModified
   // until a trustworthy modification timestamp is carried by the public reader.
   return Array.from(paths,url=>({url:SITE_URL+url}));
