@@ -51,6 +51,17 @@ async function location(f) { try {const result=await saveItem(f);assert.fail(`Ex
  const page=await location(fd('pages','another',{slug:'about'}));assert.match(page,/\/pages\/new\?saved=1&fresh=about/);
  const photo=await location(fd('activityPhotos','another',{activitySlug:'test-slug',image:'data:image/png;base64,YQ=='}));assert.match(photo,/\/activityPhotos\/new\?saved=1/);
  const cv=await location(fd('cv'));assert.match(cv,/\/cv\/record-\d+\?saved=1$/);
+ // Published feedback must respect the original submitter's privacy preference.
+ tables('testimonialSubmissions').set('private',{photoPrivate:true});
+ tables('testimonials').set('submission-private',{name:'Private fixture',quote:'Feedback fixture'});
+ const privateEdit=fd('testimonials','save',{id:'submission-private',name:'Private fixture',quote:'Feedback fixture',image:'data:image/png;base64,YQ=='});
+ assert.match((await saveItem(privateEdit)).error,/photo is private/);
+ assert.equal(tables('testimonials').get('submission-private').image,undefined);
+ privateEdit.set('image','');await location(privateEdit);
+ tables('testimonialSubmissions').set('public',{photoPrivate:false});
+ tables('testimonials').set('submission-public',{name:'Public fixture',quote:'Feedback fixture'});
+ await location(fd('testimonials','save',{id:'submission-public',name:'Public fixture',quote:'Feedback fixture',image:'data:image/png;base64,YQ=='}));
+ assert.equal(tables('testimonials').get('submission-public').image,'data:image/png;base64,YQ==');
  const bad=new FormData();bad.set('collection','constructor');assert((await saveItem(bad)).error);
  auth=false;await assert.rejects(()=>saveItem(fd('services')),/Unauthorized/);auth=true;
  failWrite=true;const before=invalidations;assert.match((await saveItem(fd('services'))).error,/Could not save/);assert.equal(invalidations,before);assert.equal(tables('services').size,count);

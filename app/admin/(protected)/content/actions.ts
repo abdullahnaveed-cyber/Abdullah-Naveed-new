@@ -56,6 +56,13 @@ export async function saveItem(formData: FormData): Promise<Result> {
   }
 
   if (key === "testimonials") {
+    // A public submission's private portrait must not be added by the ordinary record editor later.
+    if (editId.startsWith("submission-") && data.image) {
+      try {
+        const original = (await adminDb().collection("testimonialSubmissions").doc(editId.slice("submission-".length)).get()).data();
+        if (!original || original.photoPrivate === true) return { error: "This testimonial's photo is private or its publication consent cannot be verified. Remove the picture before saving." };
+      } catch { return { error: "Could not verify photo publication permission. Please try again." }; }
+    }
     if (data.videoUrl && !testimonialVideo(data.videoUrl)) return { error: "Enter a valid public HTTPS video link." };
     if (!data.quote && !testimonialVideo(data.videoUrl)) return { error: "Enter testimonial text or a valid video link." };
   }
