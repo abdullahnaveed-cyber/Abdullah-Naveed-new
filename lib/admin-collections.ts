@@ -126,7 +126,7 @@ export const collections: Record<string, CollectionConfig> = {
   seoFaqs: {
     label: "SEO FAQs", singular: "SEO question",
     listLabel: (d) => s(d.q),
-    listMeta: () => "FAQ page only · /faq",
+    listMeta: () => "Private admin preview · /faq",
     fields: [
       { name: "q", label: "Question", type: "text", required: true, max: 200 },
       { name: "a", label: "Answer", type: "textarea", required: true, max: 800 },

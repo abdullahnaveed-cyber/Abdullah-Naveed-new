@@ -75,7 +75,7 @@ export function FaqBulkUpload() {
     <Card className="mb-6">
       <CardHeader title="Bulk upload — SEO FAQs" action={<Link href="/admin/content/seoFaqs" className={btnLight}>Manage SEO FAQs</Link>} />
       <div className="space-y-4 p-5">
-        <p className="text-sm text-[#616161]">Choose any .xlsx workbook, select a worksheet and map its columns. No fixed row limit or required template. New questions appear only at /faq; existing questions are skipped.</p>
+        <p className="text-sm text-[#616161]">Choose any .xlsx workbook, select a worksheet and map its columns. No fixed row limit or required template. New questions appear only in the private admin FAQ preview at /faq; existing questions are skipped.</p>
         <a href="/faq-bulk-upload-template.xlsx" download className="text-sm font-medium underline">Download optional Excel template</a>
         <div>
           <label htmlFor="faq-xlsx" className="mb-1 block text-sm font-medium">Excel workbook (.xlsx)</label>

@@ -32,11 +32,12 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       <PageHeader
         title={cfg.label}
         badges={<span className="text-sm text-[#616161]">{items.length} {items.length === 1 ? "item" : "items"}</span>}
-        actions={<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link>}
+        actions={<>{(collection === "faqs" || collection === "seoFaqs") && <Link href="/faq" target="_blank" rel="noopener noreferrer" prefetch={false} className={btnLight}>Preview FAQ page</Link>}<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link></>}
       />
       {error && <Notice kind="error">{error}</Notice>}
       {saved && <Notice kind="success">{saved === "1" ? "Saved. The site updates within a minute." : saved}</Notice>}
 
+      {(collection === "faqs" || collection === "seoFaqs") && <p className="mb-4 text-sm text-[#616161]">The full FAQ page is a private admin preview. Only regular FAQs selected for public sections appear on those sections.</p>}
       {collection === "faqs" && <FaqBulkUpload />}
       {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
       {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Only organizations saved in this module appear on the website. Add your current or past affiliations here.</p>}

@@ -65,8 +65,6 @@ export default async function Home() {
       <Faq
         items={faqItems}
         labels={{ heading: cfg.faqHeading, subheading: cfg.faqSubheading, cta: cfg.faqCta }}
-        viewAllHref="/faq"
-        viewAllLabel="View all FAQs"
       />
     ),
   };

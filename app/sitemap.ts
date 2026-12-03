@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts,courses,activities,work,visibility] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const))]);
   const visible = new Map<string,boolean>(visibility);
   const allow=(key:string)=>visible.get(key)!==false;
-  const paths = new Set<string>(['','/faq','/privacy','/terms','/activities']);
+  const paths = new Set<string>(['','/privacy','/terms','/activities']);
   for(const key of guardedPages)if(allow(key))paths.add('/'+key);
   if(allow('work-with-me'))for(const w of work){const path=workPath(w.id);if(path)paths.add(path);}
   for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
