@@ -33,6 +33,8 @@ export function mapSearchRecord(group:Exclude<ResultGroup,'pages'>,id:string,d:R
   }
   return path?{group,path,title,summary,keywords:[keywords,text(d.tags,2000)].join(" ")}:null;
 }
+// Conservative one-edit fallback for title words; no fuzzy expansion of private or body text.
+export function oneEdit(a:string,b:string){if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,edits=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++edits>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else {i++;j++;}}return edits+(a.length-i)+(b.length-j)<=1;}
 export function rankedSearch(entries:SearchEntry[],query:string,group:SearchGroup,redirects:ReadonlySet<string>=new Set()):SearchResult[]{
   const phrase=normalize(query);if(phrase.length<2)return [];
   const terms=[...new Set(phrase.split(' '))];
@@ -44,5 +46,9 @@ export function rankedSearch(entries:SearchEntry[],query:string,group:SearchGrou
     const score=(title===phrase?100:0)+(title.includes(phrase)?35:0)+(summary.includes(phrase)?10:0)+terms.reduce((n,t)=>n+(title.includes(t)?8:summary.includes(t)?3:1),0);
     return [{score,result:{group:e.group,path:e.path,title:e.title,summary:e.summary}}];
   });
+  // Preserve exact ranking; only offer title typo matches when no exact result exists.
+  if(!ranked.length&&terms.length<=4&&terms.every(t=>t.length>=4)){
+    const used=new Set<string>();for(const e of entries){if(redirects.has(e.path)||used.has(e.path)||(group!=='all'&&e.group!==group))continue;const words=normalize(e.title).split(' ');if(terms.every(t=>words.some(w=>w.length>=4&&oneEdit(t,w)))){used.add(e.path);ranked.push({score:0,result:{group:e.group,path:e.path,title:e.title,summary:e.summary}});}}
+  }
   return ranked.sort((a,b)=>b.score-a.score||a.result.title.localeCompare(b.result.title)||a.result.path.localeCompare(b.result.path)).map(r=>r.result);
 }

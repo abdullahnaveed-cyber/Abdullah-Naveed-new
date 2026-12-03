@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
 import { Search, ChevronLeft, ChevronRight } from "@/components/icons/FilledIcons";
+import {listCsv} from "@/lib/content-list-export";
 import { btnLight } from "./ui";
 import { bulkHidePatch } from "@/lib/content-bulk-policy";
 import { hideSelectedContent } from "@/app/admin/(protected)/content/bulk-actions";
@@ -25,6 +26,7 @@ export function ContentList({ rows, singular, collection }: { rows: ContentRow[]
   const visible=filtered.slice((current-1)*size,current*size);
   const canHide=!!bulkHidePatch(collection);
   const chosen=visible.filter(r=>selected.includes(r.id));
+  function exportList(){const url=URL.createObjectURL(new Blob([listCsv(filtered)],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download=`${collection}-list.csv`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   return <div>
     <div className="admin-record-filters flex flex-wrap items-center gap-2 border-b border-[#e3e3e3] p-3 sm:p-4">
       <label className="flex min-w-[130px] flex-1 items-center focus-within:ring-2 focus-within:ring-[#005bd3]/30 gap-2 rounded-lg border border-[#c9cccf] bg-white px-3 py-2"><Search size={14} className="shrink-0 text-[#616161]"/><input value={query} onChange={e=>{setQuery(e.target.value);setPage(1);setSelected([])}} placeholder={`Search ${singular}s…`} aria-label="Search records" className="w-full min-w-0 bg-transparent text-sm outline-none"/></label>
@@ -32,6 +34,7 @@ export function ContentList({ rows, singular, collection }: { rows: ContentRow[]
       {tags.length>0 && <select aria-label="Filter by tag" value={tag} onChange={e=>{setTag(e.target.value);setPage(1);setSelected([])}} className="max-w-full rounded-lg border border-[#c9cccf] bg-white px-3 py-2 text-sm"><option value="">All tags</option>{tags.map(t=><option key={t}>{t}</option>)}</select>}
       {collection==="testimonials"&&<select aria-label="Filter by rating" value={rating} onChange={e=>{setRating(e.target.value);setPage(1);setSelected([])}} className="rounded-lg border bg-white px-3 py-2 text-sm"><option value="all">All ratings</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} / 5</option>)}<option value="unrated">Not rated</option></select>}
       <select aria-label="Sort records" value={sort} onChange={e=>{setSort(e.target.value);setPage(1);setSelected([])}} className="rounded-lg border border-[#c9cccf] bg-white px-3 py-2 text-sm"><option value="default">Default order</option><option value="asc">Name A–Z</option><option value="desc">Name Z–A</option></select>
+      <button type="button" disabled={!filtered.length} className={btnLight} onClick={exportList}>Export filtered list CSV</button>
     </div>
     {canHide && <form action={hideSelectedContent} className="flex flex-wrap items-center gap-3 border-b border-[#e3e3e3] px-4 py-3" onSubmit={e=>{if(!window.confirm(`Hide or unpublish ${chosen.length} selected records?`))e.preventDefault()}}>
       <input type="hidden" name="collection" value={collection}/>

@@ -1,6 +1,6 @@
-export const workflows = ['testimonial-review','new-leads'] as const;
+export const workflows = ['testimonial-review','new-leads','due-followups'] as const;
 export type Workflow = typeof workflows[number];
-export const workflowLabels:Record<Workflow,string>={'testimonial-review':'Pending testimonial review','new-leads':'New lead inbox'};
+export const workflowLabels:Record<Workflow,string>={'testimonial-review':'Pending testimonial review','new-leads':'New lead inbox','due-followups':'Due CRM follow-ups'};
 export const isWorkflow=(v:unknown):v is Workflow=>workflows.some(k=>k===v);
 export function workflowConfig(data:Record<string,unknown>={}){
  return {enabled:data.enabled===true,threshold:typeof data.threshold==='number'&&Number.isInteger(data.threshold)&&data.threshold>=1&&data.threshold<=10000?data.threshold:1};

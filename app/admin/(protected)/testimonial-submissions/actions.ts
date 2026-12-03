@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-auth';
 import { editPendingSubmission, moderateSubmission } from '@/lib/testimonial-review';
 
+import { applyTestimonialPrivacy } from '@/lib/testimonial-privacy-management';
+
 const INBOX = '/admin/testimonial-submissions';
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
@@ -45,4 +47,11 @@ export async function reviewTestimonial(formData: FormData): Promise<void> {
   if (!saved) redirect(`${INBOX}?error=review`);
   revalidatePath('/', 'layout');
   redirect(`${INBOX}?saved=${decision === 'approve' ? 'approved' : 'rejected'}`);
+}
+
+export async function manageTestimonialPrivacy(form:FormData){
+ const admin=await requireAdmin(),id=form.get('id'),kind=form.get('kind');
+ if(typeof id!=='string'||!ID.test(id)||(kind!=='remove-photo'&&kind!=='withdraw'))redirect(`${INBOX}?error=invalid`);
+ try{await applyTestimonialPrivacy(id,kind,admin.uid);}catch{redirect(`${INBOX}?error=privacy`);}
+ revalidatePath('/','layout');redirect(`${INBOX}?status=${kind==='withdraw'?'withdrawn':(form.get('status')==='approved'?'approved':form.get('status')==='rejected'?'rejected':form.get('status')==='withdrawn'?'withdrawn':'pending')}&saved=${kind}`);
 }

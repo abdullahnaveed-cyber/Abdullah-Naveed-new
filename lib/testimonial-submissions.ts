@@ -31,7 +31,7 @@ export function validTestimonialImage(value: unknown): value is string {
   return false;
 }
 export type Submission = { name: string; email: string; role: string; audience: 'student' | 'client'; quote: string; rating: number; consent: true; image?: string; photoPrivate?: boolean };
-export type ReviewStatus = 'pending' | 'approved' | 'rejected';
+export type ReviewStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn';
 export function parseSubmission(value: unknown): Submission | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const x = value as Record<string, unknown>;

@@ -23,6 +23,7 @@ const groups = [
     { label: "Legacy CV link", href: "/admin/content/cv", icon: Download },
   ] },
   { title: "Content management", items: [
+    { label: "Content recovery", href: "/admin/recovery", icon: FileText },
     { label: "Media library", href: "/admin/media", icon: Briefcase },
     { label: "Blog posts", href: "/admin/content/posts", icon: FileText },
     { label: "Courses", href: "/admin/content/courses", icon: GraduationCap },

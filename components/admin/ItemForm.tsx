@@ -47,10 +47,10 @@ function FieldInput({ f, id, value, locked, library = false }: { f: Field; id: s
     return (
       <div>
         <label htmlFor={fid} className={label}>{f.label}{f.required && " *"}</label>
-        <select id={fid} name={f.name} defaultValue={current} required={f.required} className={input}>
+        <select id={fid} name={f.name} defaultValue={current} disabled={locked} required={f.required} className={input}>
           {(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
-        {f.help && <p className="mt-1.5 text-xs text-[#616161]">{f.help}</p>}
+        {locked && <p className="mt-1.5 text-xs text-[#616161]">Locked to the original submitted value.</p>}{f.help && <p className="mt-1.5 text-xs text-[#616161]">{f.help}</p>}
       </div>
     );
   }
@@ -86,6 +86,8 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   error?: string;
 }) {
   const formId = "item-form";
+  const recoverableRecord = !!id && ["posts","activities"].includes(collectionKey) && /^[a-z0-9-]{1,80}$/.test(id);
+  const submittedRating = collectionKey === "testimonials" && !!id?.startsWith("submission-");
   const another = collectionKey !== "cv";
   const iconContext = iconCollections[collectionKey];
   const videoFields = collectionKey === "testimonials" ? cfg.fields.filter(f => ["videoUrl", "videoLayout", "videoShape", "videoPoster"].includes(f.name)) : [];
@@ -114,7 +116,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
             <CardHeader title="Record details" />
             <div className="space-y-5 p-4 sm:p-6">
               {mainFields.map((f) => (
-                <FieldInput library={["posts","courses","activities","work","services","affiliations","certifications","activityPhotos"].includes(collectionKey)} key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : collectionKey === "services" && f.name === "text" ? (values.text || values.description) : values[f.name]} locked={!!id && !!f.readonlyOnEdit} />
+                <FieldInput library={["posts","courses","activities","work","services","affiliations","certifications","activityPhotos"].includes(collectionKey)} key={f.name} f={f} id={id ?? "new"} value={collectionKey === "courses" && f.name === "slug" && id && !values.slug ? slugify(String(values.title ?? "")) : collectionKey === "services" && f.name === "text" ? (values.text || values.description) : values[f.name]} locked={!!id && (!!f.readonlyOnEdit || (submittedRating && f.name === "rating"))} />
               ))}
               {iconContext && <SmartIconPicker context={iconContext} initialTitle={String(values.title || values.degree || values.institution || "")} initialSecondary={String(values.category || values.summary || values.text || "")} initialMode={typeof values.iconMode === "string" ? values.iconMode : undefined} initialName={typeof values.iconName === "string" ? values.iconName : undefined} initialUrl={typeof values.iconUrl === "string" ? values.iconUrl : undefined} legacyUrl={collectionKey === "services" && typeof values.icon === "string" ? values.icon : undefined} />}
             </div>
@@ -156,12 +158,12 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
           <div className="flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
               <p className="text-sm font-medium text-[#1a1d21]">Delete this {cfg.singular}</p>
-              <p className="text-sm text-[#616161]">This removes it from the site permanently.</p>
+              <p className="text-sm text-[#616161]">{recoverableRecord ? "Moves this record to private Content recovery. Restore as a draft later." : "This removes it from the site permanently."}</p>
             </div>
             <form action={deleteItem}>
               <input type="hidden" name="collection" value={collectionKey} />
               <input type="hidden" name="id" value={id} />
-              <ConfirmButton message={`Delete this ${cfg.singular} permanently? This cannot be undone.`} className={btnDanger}>Delete</ConfirmButton>
+              <ConfirmButton message={recoverableRecord ? `Move this ${cfg.singular} to Content recovery?` : `Delete this ${cfg.singular} permanently? This cannot be undone.`} className={btnDanger}>{recoverableRecord?"Move to recovery":"Delete"}</ConfirmButton>
             </form>
           </div>
         </Card>

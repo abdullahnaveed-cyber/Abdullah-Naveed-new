@@ -1,3 +1,5 @@
+import Link from "next/link";
+import {recoverable,recoveryId} from "@/lib/content-recovery";
 import {duplicateDraft} from "../../duplicate-actions";
 import {canDuplicate} from "@/lib/draft-copy";
 import {Card,btnLight} from "@/components/admin/ui";
@@ -16,5 +18,5 @@ export default async function EditItem({ params, searchParams }: { params: Promi
   if (!doc.exists) notFound();
   const data = doc.data() as Record<string, unknown>;
   const { error, saved } = await searchParams;
-  return <>{canDuplicate(collection)&&<Card className="mb-4 p-4"><form action={duplicateDraft} className="flex flex-wrap items-center justify-between gap-3"><input type="hidden" name="collection" value={collection}/><input type="hidden" name="id" value={id}/><p className="text-sm text-[#616161]">Copy this record into a new unpublished draft. Gallery photos are not duplicated.</p><button className={btnLight}>Duplicate as draft</button></form></Card>}<ItemForm collectionKey={collection} cfg={cfg} id={id} title={cfg.listLabel(data) || cfg.singular} values={data} error={error} saved={saved} /></>;
+  return <>{recoverable(collection)&&recoveryId(id)&&<Card className="mb-4 p-4 flex flex-wrap gap-2"><Link className={btnLight} href={`/admin/recovery?collection=${collection}&id=${id}`} prefetch={false}>Revision history & private preview</Link><Link className={btnLight} href="/admin/recovery">Content recovery</Link></Card>}{canDuplicate(collection)&&<Card className="mb-4 p-4"><form action={duplicateDraft} className="flex flex-wrap items-center justify-between gap-3"><input type="hidden" name="collection" value={collection}/><input type="hidden" name="id" value={id}/><p className="text-sm text-[#616161]">Copy this record into a new unpublished draft. Gallery photos are not duplicated.</p><button className={btnLight}>Duplicate as draft</button></form></Card>}<ItemForm collectionKey={collection} cfg={cfg} id={id} title={cfg.listLabel(data) || cfg.singular} values={data} error={error} saved={saved} /></>;
 }

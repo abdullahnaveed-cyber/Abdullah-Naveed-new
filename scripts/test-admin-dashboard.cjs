@@ -8,9 +8,9 @@ const tables = key => { if (!store.has(key)) store.set(key, new Map()); return s
 const snapshot = (id, data) => ({id, exists: data !== undefined, data: () => data});
 const db = {collection(key) { const rows=tables(key); return {
   get: async()=>({docs:[...rows].map(([id,data])=>snapshot(id,data))}),
-  doc(id) { return {get:async()=>snapshot(id, rows.get(id)), set:async(data,opts)=>{if(failWrite)throw Error('write failed');rows.set(id,opts?.merge?{...rows.get(id),...data}:data)},create:async(data)=>{if(failWrite)throw Error('write failed');if(rows.has(id))throw Object.assign(Error('duplicate'),{code:6});rows.set(id,data)},delete:async()=>rows.delete(id)}; },
+  doc(id) { return {key,id,get:async()=>snapshot(id, rows.get(id)), set:async(data,opts)=>{if(failWrite)throw Error('write failed');rows.set(id,opts?.merge?{...rows.get(id),...data}:data)},create:async(data)=>{if(failWrite)throw Error('write failed');if(rows.has(id))throw Object.assign(Error('duplicate'),{code:6});rows.set(id,data)},delete:async()=>rows.delete(id)}; },
   add:async data=>{if(failWrite)throw Error('write failed');const id=`record-${++seq}`;rows.set(id,data);return {id};}
-}; }};
+}; }, async runTransaction(fn){const writes=[];const result=await fn({get:r=>r.get(),update:(r,d)=>writes.push([r,d])});if(failWrite)throw Error("write failed");for(const [r,d] of writes)await r.set(d,{merge:true});return result;} };
 const mods = new Map();
 function load(file) {
   let abs=path.resolve(root,file);if(!fs.existsSync(abs))abs+='.ts';if(mods.has(abs))return mods.get(abs).exports;
@@ -20,7 +20,7 @@ function load(file) {
     if(id==='next/cache')return {revalidatePath(){invalidations++}};
     if(id==='next/navigation')return {redirect(url){throw Object.assign(Error('redirect'),{url})}};
     if(id==='firebase-admin/firestore')return {FieldValue:{serverTimestamp:()=>123}};
-    if(id.endsWith('/admin-auth'))return {requireAdmin:async()=>{if(!auth)throw Error('Unauthorized')}};
+    if(id.endsWith('/admin-auth'))return {requireAdmin:async()=>{if(!auth)throw Error('Unauthorized');return {uid:"admin"}}};
     if(id.endsWith('/firebase-admin'))return {adminDb:()=>db};
     if(id.endsWith('/activities'))return {publicHttps:v=>/^https:\/\//.test(v)};
     if(id.endsWith('/home-content'))return {safeLink:v=>/^https:\/\//.test(v)};
@@ -54,16 +54,16 @@ async function location(f) { try {const result=await saveItem(f);assert.fail(`Ex
  const photo=await location(fd('activityPhotos','another',{activitySlug:'test-slug',image:'data:image/png;base64,YQ=='}));assert.match(photo,/\/activityPhotos\/new\?saved=1/);
  const cv=await location(fd('cv'));assert.match(cv,/\/cv\/record-\d+\?saved=1$/);
  // Published feedback must respect the original submitter's privacy preference.
- tables('testimonialSubmissions').set('private',{photoPrivate:true});
+ tables('testimonialSubmissions').set('private',{photoPrivate:true,status:'approved',publishedId:'submission-private',rating:2});
  tables('testimonials').set('submission-private',{name:'Private fixture',quote:'Feedback fixture'});
  const privateEdit=fd('testimonials','save',{id:'submission-private',name:'Private fixture',quote:'Feedback fixture',image:'data:image/png;base64,YQ=='});
  assert.match((await saveItem(privateEdit)).error,/photo is private/);
  assert.equal(tables('testimonials').get('submission-private').image,undefined);
  privateEdit.set('image','');await location(privateEdit);
- tables('testimonialSubmissions').set('public',{photoPrivate:false});
+ tables('testimonialSubmissions').set('public',{photoPrivate:false,status:'approved',publishedId:'submission-public',rating:4});
  tables('testimonials').set('submission-public',{name:'Public fixture',quote:'Feedback fixture'});
  await location(fd('testimonials','save',{id:'submission-public',name:'Public fixture',quote:'Feedback fixture',image:'data:image/png;base64,YQ=='}));
- assert.equal(tables('testimonials').get('submission-public').image,'data:image/png;base64,YQ==');
+ assert.equal(tables('testimonials').get('submission-public').image,'data:image/png;base64,YQ==');assert.equal(tables('testimonials').get('submission-public').rating,4);
  const bad=new FormData();bad.set('collection','constructor');assert((await saveItem(bad)).error);
  auth=false;await assert.rejects(()=>saveItem(fd('services')),/Unauthorized/);auth=true;
  failWrite=true;const before=invalidations;assert.match((await saveItem(fd('services'))).error,/Could not save/);assert.equal(invalidations,before);assert.equal(tables('services').size,count);

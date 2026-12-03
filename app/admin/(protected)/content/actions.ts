@@ -13,6 +13,9 @@ import { testimonialVideo } from "@/lib/testimonial-video";
 import { safeLink } from "@/lib/home-content";
 import { parseServiceAnswers, serviceReferences } from "@/lib/service-answers";
 
+import { updateApprovedTestimonial } from "@/lib/testimonial-privacy-management";
+import { recoverable, recoveryId, saveVersioned, archiveContent } from "@/lib/content-recovery";
+
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 // Images are stored inside the Firestore document (1 MiB limit), so keep them small.
 const MAX_IMAGE_CHARS = 700_000;
@@ -20,7 +23,7 @@ type Result = { error?: string } | void;
 
 // Server actions are public endpoints: always re-check the admin session first.
 export async function saveItem(formData: FormData): Promise<Result> {
-  await requireAdmin();
+  const actor = await requireAdmin();
   const key = String(formData.get("collection") ?? "");
   const cfg = collections[key];
   if (!cfg || !Object.prototype.hasOwnProperty.call(collections, key)) return { error: "Unknown content type." };
@@ -103,7 +106,9 @@ export async function saveItem(formData: FormData): Promise<Result> {
   let dest: string;
   try {
     if (editId) {
-      await col.doc(editId).set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      if (key === "testimonials" && editId.startsWith("submission-")) await updateApprovedTestimonial(editId,data);
+      else if (recoverable(key) && recoveryId(editId)) await saveVersioned(key, editId, data, actor.uid);
+      else await col.doc(editId).set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
       dest = `/admin/content/${key}/${editId}`;
     } else if (cfg.idField) {
       const id = String(data[cfg.idField]);
@@ -134,13 +139,18 @@ export async function saveItem(formData: FormData): Promise<Result> {
 }
 
 export async function deleteItem(formData: FormData) {
-  await requireAdmin();
+  const actor = await requireAdmin();
   const key = String(formData.get("collection") ?? "");
   const id = String(formData.get("id") ?? "");
   if (!collections[key] || !ID.test(id)) return;
   if (key === "activities") {
     const photos = await adminDb().collection("activityPhotos").where("activitySlug", "==", id).limit(1).get();
     if (!photos.empty) redirect(`/admin/content/activities/${id}?error=${encodeURIComponent("Remove this activity's gallery photos in Activity gallery before deleting it.")}`);
+  }
+  if (recoverable(key) && recoveryId(id)) {
+    try { await archiveContent(key,id,actor.uid); } catch { redirect(`/admin/content/${key}/${id}?error=${encodeURIComponent("Could not move this record to recovery. Check gallery links or record size.")}`); }
+    revalidatePath("/", "layout");
+    redirect(`/admin/content/${key}?saved=${encodeURIComponent("Moved to Content recovery.")}`);
   }
   await adminDb().collection(key).doc(id).delete();
   revalidatePath("/", "layout");
