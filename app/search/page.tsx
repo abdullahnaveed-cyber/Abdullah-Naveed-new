@@ -21,7 +21,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Re
   const pages=Math.max(1,Math.ceil(results.length/PAGE_SIZE));const current=Math.min(page,pages);
   return <div className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 md:pt-36">
     <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted"><Link href="/" className="hover:underline">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Search</span></nav>
-    <header className="rounded-panel border border-line bg-card p-6 sm:p-10">
+    <header className="rounded-panel border border-line bg-card p-4 sm:p-10">
       <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand-dark">Explore the website</p>
       <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Find what you need.</h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-muted">Search public services, courses, articles, activities and projects in one place.</p>
@@ -32,7 +32,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Re
         <button className="min-h-12 rounded-xl bg-ink px-7 font-semibold text-white hover:opacity-90">Search</button>
       </form>
     </header>
-    <nav aria-label="Filter search results" className="my-6 flex flex-wrap gap-2">{SEARCH_GROUPS.map(g=><Link key={g} prefetch={false} href={searchHref(query,g)} aria-current={g===group?'page':undefined} className={`rounded-full border px-4 py-2 text-sm font-medium ${g===group?'border-ink bg-ink text-white':'border-line bg-card hover:border-brand-dark'}`}>{GROUP_LABELS[g]}</Link>)}</nav>
+    <nav aria-label="Filter search results" className="my-6 flex flex-wrap gap-2">{SEARCH_GROUPS.map(g=><Link key={g} prefetch={false} href={searchHref(query,g)} aria-current={g===group?'page':undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium ${g===group?'border-ink bg-ink text-white':'border-line bg-card hover:border-brand-dark'}`}>{GROUP_LABELS[g]}</Link>)}</nav>
     {error?<p role="alert" className="rounded-card border border-line bg-card p-6">{error}</p>:!valid?<section className="rounded-card border border-line bg-card p-8"><h2 className="text-xl font-semibold">Start with a keyword</h2><p className="mt-2 text-muted">Enter at least two letters or numbers.</p></section>:<section aria-labelledby="search-results-heading">
       <h2 id="search-results-heading" className="text-xl font-semibold">{results.length} {results.length===1?'match':'matches'} for <span className="break-words">“{query}”</span></h2>
       {truncated&&<p className="mt-2 text-sm text-muted">Showing matches within the current search capacity (up to 200 records per content type). More records may exist.</p>}

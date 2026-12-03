@@ -39,7 +39,7 @@ body { background: var(--page); color: var(--ink); -webkit-font-smoothing: antia
 
 @keyframes footer-marquee-ltr {
   from {
-    transform: translateX(-50%);
+    transform: translateX(-25%);
   }
   to {
     transform: translateX(0);
@@ -47,7 +47,7 @@ body { background: var(--page); color: var(--ink); -webkit-font-smoothing: antia
 }
 
 .footer-marquee {
-  animation: footer-marquee-ltr 22s linear infinite;
+  animation: footer-marquee-ltr 11s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

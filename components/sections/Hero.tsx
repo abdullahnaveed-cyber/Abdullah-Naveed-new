@@ -30,7 +30,7 @@ export async function Hero() {
   const photoStyle = { transform: `scale(${zoom})`, transformOrigin: `${x}% ${y}%`, objectPosition: `${x}% ${y}%` } as CSSProperties;
 
   return (
-    <section className="grain relative isolate min-h-[100svh] overflow-hidden bg-[var(--hero-bg)]">
+    <section className="public-hero grain relative isolate min-h-[100svh] overflow-hidden bg-[var(--hero-bg)]">
       {/* Layer 0: full name behind the portrait (this is the page H1) */}
       <h1 aria-label={`${first} ${last}`} className={`absolute inset-x-0 bottom-[36%] z-0 px-3 text-[#c9a227]/25 md:bottom-[34%] ${size}`}>
         <Name first={first} last={last} />
@@ -73,13 +73,13 @@ export async function Hero() {
       </svg>
 
       {/* Intro line, top-left */}
-      <p className="absolute left-5 top-24 z-40 max-w-[15rem] text-left text-sm leading-snug text-ink/80 md:left-10 md:top-28 md:max-w-xs">
+      <p className="public-hero-intro absolute left-5 top-24 z-40 max-w-[15rem] text-left text-sm leading-snug text-ink/80 md:left-10 md:top-28 md:max-w-xs">
         <span className="block text-base italic text-ink">{(cfg.heroGreeting || "Hi, I’m {name}.").replaceAll("{name}", first)}</span>
         {cfg.valueStatement}
       </p>
 
       {/* Role lines, bottom-right (slightly bolder) */}
-      <div className="absolute right-5 bottom-8 z-40 md:right-10 md:bottom-12 [&_*]:!font-semibold">
+      <div className="public-hero-roles absolute right-5 bottom-8 z-40 md:right-10 md:bottom-12 [&_*]:!font-semibold">
         <HeroRoles roles={roles} />
       </div>
     </section>

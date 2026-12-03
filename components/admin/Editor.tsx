@@ -239,11 +239,11 @@ export function Editor({ sections, initial, fontOptions }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col bg-[#f1f2f4] text-[#1a1d21]">
+    <div className="ui-visual-editor fixed inset-0 z-[9999] flex flex-col bg-[#f1f2f4] text-[#1a1d21]">
       <header className="flex flex-wrap items-center gap-2 border-b border-[#e3e3e3] bg-white px-3 py-2">
         <Link href="/admin" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm hover:bg-[#f1f2f4]"><ArrowLeft size={16} aria-hidden="true" /><span className="hidden sm:inline">Admin</span></Link>
         <span className="text-sm font-semibold">Editor</span>
-        <select aria-label="Page to edit" value={pageId} onChange={(e) => { setPageId(e.target.value); setSectionQuery(""); setOpenId(null); setMsg(null); }} className="rounded-lg border border-[#c9cccf] bg-white px-2.5 py-1.5 text-sm">
+        <select aria-label="Page to edit" value={pageId} onChange={(e) => { setPageId(e.target.value); setSectionQuery(""); setOpenId(null); setMsg(null); }} className="min-w-0 max-w-full rounded-lg border border-[#c9cccf] bg-white px-2.5 py-1.5 text-sm">
           {PAGES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
         <div className="ml-auto flex items-center gap-2">
@@ -280,7 +280,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
                 <h2 className="text-base font-semibold">{open.title}</h2>
                 <p className="text-xs text-[#616161]">{open.help}</p>
               </div>
-              <div className="flex-1 space-y-5 overflow-y-auto p-4">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
                 {open.manage?.map(link => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="block rounded-lg border bg-white p-3 text-sm font-medium text-[#005bd3]">{link.label} ↗</a>)}
                 {open.fields.map((f) => (
                   <FieldInput key={f.key} f={f} value={values[f.key] ?? ""} fontOptions={fontOptions} onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))} />
@@ -294,14 +294,14 @@ export function Editor({ sections, initial, fontOptions }: Props) {
           )}
         </aside>
 
-        <main className={`${tab === "preview" ? "flex" : "hidden"} min-w-0 flex-1 justify-center bg-[#e4e5e7] lg:flex lg:p-4`}>
+        <section aria-label="Website preview" className={`${tab === "preview" ? "flex" : "hidden"} min-w-0 flex-1 justify-center bg-[#e4e5e7] lg:flex lg:p-4`}>
           <iframe
             key={previewKey}
             title="Site preview"
             src={`${page.path}?editor=${previewKey}`}
             className={`h-full border-0 bg-white lg:rounded-lg lg:shadow ${device === "mobile" ? "w-full lg:w-[390px]" : "w-full"}`}
           />
-        </main>
+        </section>
       </div>
 
       <nav aria-label="Editor view" className="flex border-t border-[#e3e3e3] bg-white lg:hidden">

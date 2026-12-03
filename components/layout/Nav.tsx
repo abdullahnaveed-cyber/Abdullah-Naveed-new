@@ -19,6 +19,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
   // Hide on scroll down, show again as soon as the visitor scrolls up.
   useEffect(() => {
     let ticking = false;
+    let frame = 0;
     const update = () => {
       const y = window.scrollY;
       const delta = y - lastY.current;
@@ -30,11 +31,11 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
       ticking = false;
     };
     const onScroll = () => {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      if (!ticking) { ticking = true; frame = requestAnimationFrame(update); }
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
   }, []);
 
   // Close the mobile menu whenever the page changes.
@@ -54,6 +55,13 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const close = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
 
   if (pathname.startsWith("/admin")) return null;
 

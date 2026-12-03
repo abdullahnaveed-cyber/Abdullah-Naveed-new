@@ -77,11 +77,11 @@ function TestimonialCarousel({ items }: { items: Testimonial[] }) {
       {items.map(item => <TestimonialCard key={item.id} item={item} />)}
     </ul>
     {pages.length > 1 && <div className="mt-4 flex items-center justify-center gap-3">
-      <button type="button" aria-label="Previous testimonials" disabled={page === 0} onClick={() => goTo(page - 1)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/10 bg-card text-ink transition-colors hover:bg-brand hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"><ChevronLeft size={20} aria-hidden="true" /></button>
+      <button type="button" aria-label="Previous testimonials" disabled={page === 0} onClick={() => goTo(page - 1)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/10 bg-card text-ink transition-colors hover:bg-brand hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"><ChevronLeft size={20} aria-hidden="true" /></button>
       <div className="flex max-w-full flex-wrap justify-center gap-1" aria-label="Testimonial pages">
-        {pages.map((_, i) => <button key={i} type="button" aria-label={`Go to testimonial page ${i + 1}`} aria-current={i === page ? "page" : undefined} onClick={() => goTo(i)} className="grid h-9 min-w-6 place-items-center px-0.5"><span className={`h-1 w-5 rounded-full transition-colors ${i === page ? "bg-brand-dark" : "bg-ink/20"}`} /></button>)}
+        {pages.map((_, i) => <button key={i} type="button" aria-label={`Go to testimonial page ${i + 1}`} aria-current={i === page ? "page" : undefined} onClick={() => goTo(i)} className="grid h-11 min-w-8 place-items-center px-0.5"><span className={`h-1 w-5 rounded-full transition-colors ${i === page ? "bg-brand-dark" : "bg-ink/20"}`} /></button>)}
       </div>
-      <button type="button" aria-label="Next testimonials" disabled={page === pages.length - 1} onClick={() => goTo(page + 1)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/10 bg-card text-ink transition-colors hover:bg-brand hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"><ChevronRight size={20} aria-hidden="true" /></button>
+      <button type="button" aria-label="Next testimonials" disabled={page === pages.length - 1} onClick={() => goTo(page + 1)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/10 bg-card text-ink transition-colors hover:bg-brand hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"><ChevronRight size={20} aria-hidden="true" /></button>
     </div>}
   </>;
 }
@@ -99,7 +99,7 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
         <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark"><SiteText name="copy_home_testimonials_testimonials" /></p>
         <h2 id="testimonials-heading" className="mt-2 text-2xl font-semibold tracking-tight text-ink md:text-3xl"><SiteText name="copy_home_testimonials_what_people_say_about_me" /></h2>
         {available.length > 1 && <div role="group" aria-label="Testimonial audience" className="mt-5 inline-flex max-w-full flex-wrap justify-center rounded-full bg-card p-1">
-          {available.map(t => <button key={t.key} type="button" aria-pressed={active === t.key} onMouseEnter={() => setSelected(t.key)} onFocus={() => setSelected(t.key)} onClick={() => setSelected(t.key)} className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${active === t.key ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{copy[t.key === "client" ? "copy_home_testimonials_client" : "copy_home_testimonials_student"]}</button>)}
+          {available.map(t => <button key={t.key} type="button" aria-pressed={active === t.key} onMouseEnter={() => setSelected(t.key)} onFocus={() => setSelected(t.key)} onClick={() => setSelected(t.key)} className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium transition-colors ${active === t.key ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{copy[t.key === "client" ? "copy_home_testimonials_client" : "copy_home_testimonials_student"]}</button>)}
         </div>}
       </header>
       <TestimonialCarousel key={active} items={current} />

@@ -1,6 +1,6 @@
 "use client";
 import { SiteText } from "@/components/edit/SiteText";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { send, type Status } from "./send";
 import { Honeypot } from "./Honeypot";
 
@@ -8,11 +8,14 @@ const topics = ["Consulting", "Training", "Hiring", "Start a Project", "Event In
 const field = "w-full rounded-card border border-line bg-white px-4 py-3 text-sm";
 
 export function ContactForm({ defaultTopic }: { defaultTopic: string }) {
+  const submitting = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     const f = new FormData(e.currentTarget);
     setStatus("sending"); setError("");
     try {
@@ -25,14 +28,14 @@ export function ContactForm({ defaultTopic }: { defaultTopic: string }) {
       setStatus("done");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong."); setStatus("error");
-    }
+    } finally { submitting.current = false; }
   }
 
   if (status === "done") {
     return <p role="status" className="rounded-card bg-white p-6 text-sm"><SiteText name="copy_contact_contact_form_thanks_your_message_is_sent_i_ll_reply_by_email" /></p>;
   }
   return (
-    <form onSubmit={onSubmit} className="relative space-y-4 rounded-panel bg-card p-6 md:p-8">
+    <form onSubmit={onSubmit} aria-busy={status === "sending"} className="relative space-y-4 rounded-panel border border-line bg-card p-4 sm:p-6 md:p-8">
       <Honeypot />
       <div>
         <label htmlFor="c-name" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_name" /></label>
@@ -52,10 +55,10 @@ export function ContactForm({ defaultTopic }: { defaultTopic: string }) {
         <label htmlFor="c-message" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_message" /></label>
         <textarea id="c-message" name="message" required minLength={10} maxLength={2000} rows={5} className={field} />
       </div>
-      <button type="submit" disabled={status === "sending"} data-cta="contact-submit" className="rounded-full bg-brand px-6 py-3 text-sm font-medium text-ink hover:bg-brand-dark hover:text-white disabled:opacity-60">
+      <button type="submit" disabled={status === "sending"} data-cta="contact-submit" className="min-h-11 w-full rounded-full bg-brand px-6 py-3 sm:w-auto text-sm font-medium text-ink hover:bg-brand-dark hover:text-white disabled:opacity-60">
         {status === "sending" ? "Sending…" : <SiteText name="copy_contact_contact_form_send_message" />}
       </button>
-      <p aria-live="polite" className="min-h-5 text-sm text-red-700">{status === "error" ? error : ""}</p>
+      <p aria-live="polite" className="min-h-5 text-sm text-red-700">{status === "error" ? error : status === "sending" ? "Sending…" : ""}</p>
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import { FooterMarquee } from "./FooterMarquee";
 import { CookiePreferencesButton } from "./CookieNotice";
 import { NavigationLabel, SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
@@ -36,15 +37,8 @@ export async function Footer() {
   ].filter((s) => s.href);
 
   return (
-    <footer style={{ backgroundColor: bg, color: text }} className="relative overflow-hidden">
-      <div className="overflow-hidden py-6">
-        <div className="footer-marquee flex w-max whitespace-nowrap text-6xl font-semibold tracking-tight md:text-8xl">
-          {[0, 1].map((k) => (
-            <span key={k} className="flex items-center gap-12 pr-12"><SiteText name="copy_global_footer_contact_me" /><span style={{ color: accent }}>•</span>
-            </span>
-          ))}
-        </div>
-      </div>
+    <footer style={{ backgroundColor: bg, color: text }} className="site-footer relative overflow-hidden">
+      <FooterMarquee accent={accent} />
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-5 pb-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.4fr)] lg:gap-8 md:px-8">
         {/* Column 1: Logo */}
@@ -70,12 +64,12 @@ export async function Footer() {
           <ul className="flex flex-col gap-2 text-sm">
             {navLinks.map((p) => (
               <li key={p.href}>
-                <Link href={p.href} className="opacity-80 transition hover:opacity-100">
+                <Link href={p.href} className="footer-nav-link opacity-90 transition hover:opacity-100">
                   <NavigationLabel href={p.href} fallback={p.label} />
                 </Link>
               </li>
             ))}
-            <li><Link href="/testimonials" className="opacity-80 transition hover:opacity-100">Leave a testimonial</Link></li>
+            <li><Link href="/testimonials" className="footer-nav-link opacity-90 transition hover:opacity-100">Leave a testimonial</Link></li>
           </ul>
         </nav>
 
@@ -115,10 +109,10 @@ export async function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="site-footer-social flex h-8 w-8 items-center justify-center rounded-full transition hover:scale-110"
+                      className="site-footer-social flex h-11 w-11 items-center justify-center rounded-full transition hover:scale-110"
                       style={{ "--social-accent": accent } as CSSProperties}
                     >
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
@@ -129,7 +123,7 @@ export async function Footer() {
       </div>
 
       <div
-        className="flex items-center justify-center px-5 pb-24 pt-4 text-xs opacity-80 md:px-8"
+        className="footer-legal flex items-center justify-center px-5 pb-24 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
         <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>

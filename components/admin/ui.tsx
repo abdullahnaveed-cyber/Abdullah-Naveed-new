@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const btn = "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+export const btn = "inline-flex min-h-10 max-w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
 export const btnDark = `${btn} bg-[#303030] text-white shadow-sm hover:bg-[#1a1a1a]`;
 export const btnLight = `${btn} border border-[#c9cccf] bg-white text-[#1a1d21] hover:bg-[#f6f6f7]`;
 export const btnDanger = `${btn} bg-[#d72c0d] text-white hover:bg-[#b52208]`;
-export const input = "w-full rounded-lg border border-[#c9cccf] bg-white px-3 py-2 text-sm text-[#1a1d21] focus:border-[#005bd3] focus:outline-none focus:ring-2 focus:ring-[#005bd3]/20";
+export const input = "min-h-10 w-full min-w-0 rounded-lg border border-[#c9cccf] bg-white px-3 py-2 text-sm text-[#1a1d21] focus:border-[#005bd3] focus:outline-none focus:ring-2 focus:ring-[#005bd3]/20";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`min-w-0 rounded-xl border border-[#e3e3e3] bg-white shadow-sm ${className}`}>{children}</section>;
@@ -47,7 +47,7 @@ export function PageHeader({ title, crumb, actions, badges }: { title: string; c
           <h1 className="break-words text-2xl font-semibold tracking-tight text-[#1a1d21]">{title}</h1>
           {badges}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="admin-page-actions flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </div>
   );

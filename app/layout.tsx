@@ -63,7 +63,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <SiteCopyProvider values={Object.fromEntries(COPY_KEYS.map(key => [key, cfg[key]])) as Record<CopyKey, string>}>
         <Nav logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>{children}</main>
         <HideOnAdmin><Footer /></HideOnAdmin>
         <HideOnAdmin><CookieNotice trackingOn={Object.values(tracking).some(Boolean)} /></HideOnAdmin>
         {enabled(integrations,"chat") && process.env.ANTHROPIC_API_KEY && <HideOnAdmin><ChatWidget name={integrations.chatName} welcome={integrations.chatWelcome} /></HideOnAdmin>}

@@ -61,3 +61,51 @@
 @media (min-width: 768px) { .ui-recovery-card { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: stretch; } }
 @media (max-width: 479px) { .ui-recovery-actions > * { flex: 1 1 100%; } }
 @media (prefers-reduced-motion: reduce) { [data-ui-public-header], [data-ui-public-header] * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Final shared polish: preserve editable type, colors and section spacing. */
+#main { min-width: 0; scroll-margin-top: 5.5rem; }
+#main :where(h1,h2,h3) { overflow-wrap: anywhere; }
+#main :where(p,a,li) { overflow-wrap: break-word; }
+#main :where(section[id],h2[id],h3[id]) { scroll-margin-top: 6rem; }
+#main :where(button, a, input, textarea, select, summary):focus-visible { scroll-margin-block: 6rem 5rem; }
+#main :where(textarea) { resize: vertical; }
+#main :where(img, video, iframe) { max-width: 100%; }
+
+/* Four copies cover the visible strip while preserving one-item travel per loop. */
+.footer-marquee-item { min-width: 33.34vw; justify-content: space-between; }
+.footer-marquee[data-paused="true"] { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .footer-marquee-window:hover .footer-marquee { animation-play-state: paused; } }
+.footer-marquee-control { min-height: 44px; border: 1px solid currentColor; color: inherit; opacity: .85; }
+.footer-marquee-control:hover { opacity: 1; }
+.footer-marquee-static { display: none; overflow-wrap: anywhere; }
+.site-footer :where(a,button,input):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.site-footer .footer-nav-link { display: inline-flex; align-items: center; min-height: 36px; overflow-wrap: anywhere; }
+.site-footer .footer-signup-field { background: color-mix(in srgb, currentColor 12%, transparent); border: 1px solid transparent; }
+.site-footer .footer-signup-field:focus-within { border-color: currentColor; }
+.site-footer .footer-signup-field input { min-height: 44px; font-size: max(16px, 1em); }
+.site-footer .footer-legal { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 767px) {
+  .site-footer .footer-nav-link { min-height: 44px; }
+  [data-ui-admin] .admin-page-actions > *, [data-ui-admin] .admin-record-save > * { min-height: 44px; }
+  [data-ui-admin] .admin-record-filters > label { flex-basis: 100%; min-height: 44px; }
+  [data-ui-admin] .admin-record-filters > select { flex: 1 1 8rem; min-height: 44px; min-width: 0; }
+}
+@media (max-width: 479px) {
+  [data-ui-admin] .admin-page-actions { width: 100%; }
+  [data-ui-admin] .admin-page-actions > *, [data-ui-admin] .admin-record-save > * { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-marquee-window, .footer-marquee-controls { display: none; }
+  .footer-marquee-static { display: block; }
+  .footer-marquee { animation: none !important; }
+}
+
+/* Short mobile viewports and unusually long saved role labels. */
+.public-hero-roles { max-width: calc(100% - 2.5rem); overflow-wrap: anywhere; }
+.public-hero-intro { max-width: min(15rem, calc(100% - 2.5rem)); }
+@media (min-width: 768px) { .public-hero-intro { max-width: min(20rem, calc(100% - 5rem)); } .public-hero-roles { max-width: calc(100% - 5rem); } }
+@media (max-width: 767px) and (max-height: 700px) { .public-hero { min-height: max(100svh, 38rem); } }
+
+.ui-visual-editor :where(button, a, select):focus-visible { outline: 2px solid #005bd3; outline-offset: 2px; }
+.ui-visual-editor :where(aside,section) { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 767px) { .ui-visual-editor header > select { font-size: 16px; min-height: 44px; } .ui-visual-editor nav button { min-height: 44px; } }

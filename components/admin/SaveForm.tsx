@@ -5,7 +5,7 @@ import { Notice, btnDark, btnLight } from "./ui";
 const PendingContext = createContext(false);
 export function RecordSaveButtons({ another }: { another: boolean }) {
   const pending = useContext(PendingContext);
-  return <div className="flex flex-wrap items-center gap-2">
+  return <div className="admin-record-save flex flex-wrap items-center gap-2">
     <button type="submit" name="saveIntent" value="save" disabled={pending} className={btnDark}>{pending ? "Saving…" : "Save"}</button>
     {another && <button type="submit" name="saveIntent" value="another" disabled={pending} className={btnLight}>Save &amp; add another</button>}
   </div>;
@@ -61,7 +61,7 @@ export function SaveForm({ id, action, children, onSaved }: { id: string; action
   return (
     <form id={id} onSubmit={onSubmit} onChange={() => setDirty(true)} onInput={() => setDirty(true)} aria-busy={pending} className="space-y-6">
       {error && <div ref={errorRef} tabIndex={-1} className="scroll-mt-24"><Notice kind="error">{error}</Notice></div>}
-      {dirty && !pending && !error && <p className="text-xs text-[#8a6100]">You have unsaved changes.</p>}
+      {dirty && !pending && !error && <p role="status" className="text-xs text-[#8a6100]">You have unsaved changes.</p>}
       <PendingContext.Provider value={pending}>{children}</PendingContext.Provider>
     </form>
   );
