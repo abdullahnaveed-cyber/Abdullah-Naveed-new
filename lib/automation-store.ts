@@ -27,4 +27,4 @@ export async function runWorkflow(key:Workflow,mode:'manual'|'scheduled',now=new
  return state;
  });
 }
-export async function runScheduledWorkflows(){const results:Record<string,string>={};for(const key of workflows){try{results[key]=await runWorkflow(key,'scheduled');}catch{results[key]='retry';}}return results;}
+export async function runScheduledWorkflows(now=new Date()){const results:Record<string,string>={};for(const key of workflows){try{results[key]=await runWorkflow(key,'scheduled',now);}catch{results[key]='retry';}}return results;}
