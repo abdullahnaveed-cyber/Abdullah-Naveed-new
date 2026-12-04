@@ -1,3 +1,5 @@
+import {canTransfer} from "@/lib/content-transfer";
+import {canReorder} from "@/lib/content-order-policy";
 import {savedRating,testimonialRatingSummary} from "@/lib/testimonial-rating-summary";
 import { parseTags, tagText } from "@/lib/seo-fields";
 import Link from "next/link";
@@ -16,7 +18,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
   await requireAdmin();
   const { collection } = await params;
   const cfg = collections[collection];
-  if (!cfg) notFound();
+  if (!cfg || !Object.prototype.hasOwnProperty.call(collections, collection)) notFound();
   const { error, saved } = await searchParams;
 
   const snap = await adminDb().collection(collection).get();
@@ -34,7 +36,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       <PageHeader
         title={cfg.label}
         badges={<span className="text-sm text-[#616161]">{items.length} {items.length === 1 ? "item" : "items"}</span>}
-        actions={<>{collection === "testimonials" && <><Link href="/admin/testimonial-submissions" className={btnLight}>Review submissions</Link><Link href="/testimonials" target="_blank" rel="noopener noreferrer" className={btnLight}>Public feedback form</Link></>}{(collection === "faqs" || collection === "seoFaqs") && <Link href="/faq" target="_blank" rel="noopener noreferrer" prefetch={false} className={btnLight}>Preview FAQ page</Link>}<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link></>}
+        actions={<>{canTransfer(collection)&&<Link className={btnLight} href={`/admin/content-tools/${collection}/transfer`}>Import / export</Link>}{canReorder(collection)&&<Link className={btnLight} href={`/admin/content-tools/${collection}/order`}>Display order</Link>}{collection === "testimonials" && <><Link href="/admin/testimonial-submissions" className={btnLight}>Review submissions</Link><Link href="/testimonials" target="_blank" rel="noopener noreferrer" className={btnLight}>Public feedback form</Link></>}{(collection === "faqs" || collection === "seoFaqs") && <Link href="/faq" target="_blank" rel="noopener noreferrer" prefetch={false} className={btnLight}>Preview FAQ page</Link>}<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link></>}
       />
       {error && <Notice kind="error">{error}</Notice>}
       {saved && <Notice kind="success">{saved === "1" ? "Saved. The site updates within a minute." : saved}</Notice>}

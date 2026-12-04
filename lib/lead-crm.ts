@@ -33,3 +33,10 @@ export function followUpLabel(date: string, status: LeadStatus, today = todayKar
   if (!date || status === 'converted' || status === 'closed') return '';
   return date < today ? 'Overdue' : date === today ? 'Due today' : 'Scheduled';
 }
+
+// Stage-only updates must not overwrite notes, priorities or follow-up dates.
+export function validateLeadStage(form:FormData){
+ const id=form.get('id'),status=form.get('status'),revision=form.get('revision');
+ if(!validLeadId(id)||!validStatus(status)||typeof revision!=='string'||revision.length>80)return null;
+ return {id,status,revision};
+}

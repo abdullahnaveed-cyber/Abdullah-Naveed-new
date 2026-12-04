@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/indexnow",
       "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/automation",
+      "schedule": "0 6 * * *"
     }
   ]
 }

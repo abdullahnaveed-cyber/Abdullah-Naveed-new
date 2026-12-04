@@ -13,7 +13,7 @@ export default async function EditItem({ params, searchParams }: { params: Promi
   await requireAdmin();
   const { collection, id } = await params;
   const cfg = collections[collection];
-  if (!cfg || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) notFound();
+  if (!cfg || !Object.prototype.hasOwnProperty.call(collections, collection) || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) notFound();
   const doc = await adminDb().collection(collection).doc(id).get();
   if (!doc.exists) notFound();
   const data = doc.data() as Record<string, unknown>;

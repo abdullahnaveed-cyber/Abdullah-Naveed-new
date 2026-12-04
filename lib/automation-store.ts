@@ -3,6 +3,10 @@ import {randomUUID} from 'node:crypto';
 import {adminDb} from './firebase-admin';
 import {todayKarachi} from './lead-crm';
 import {workflowConfig,workflowResult,workflows,isWorkflow,type Workflow} from './automation-policy';
+export async function workflowCount(key:Workflow,day:string){
+ if(!isWorkflow(key))throw Error('Invalid workflow');const db=adminDb();
+ return key==='pending-appointments'?(await db.collection('appointments').where('status','==','pending').count().get()).data().count:key==='draft-articles'?(await db.collection('posts').where('published','==',false).count().get()).data().count:key==='due-followups'? (await db.collection('leads').where('status','in',['new','contacted','qualified','proposal_sent']).where('followUpDate','>=','0001-01-01').where('followUpDate','<=',day).count().get()).data().count : (key==='testimonial-review'?await db.collection('testimonialSubmissions').where('status','==','pending').count().get():await db.collection('leads').where('status','==','new').count().get()).data().count;
+}
 export async function runWorkflow(key:Workflow,mode:'manual'|'scheduled',now=new Date()){
  if(!isWorkflow(key))throw Error('Invalid workflow');
  const db=adminDb(),configRef=db.collection('automationSettings').doc(key);
@@ -11,7 +15,7 @@ export async function runWorkflow(key:Workflow,mode:'manual'|'scheduled',now=new
  const day=todayKarachi(now),id=mode==='scheduled'?`${day}-${key}`:randomUUID();
  const ref=db.collection('automationRuns').doc(id);
  if(mode==='scheduled'&&(await ref.get()).exists)return 'already-run';
- const count=key==='pending-appointments'?(await db.collection('appointments').where('status','==','pending').count().get()).data().count:key==='draft-articles'?(await db.collection('posts').where('published','==',false).count().get()).data().count:key==='due-followups'? (await db.collection('leads').where('status','in',['new','contacted','qualified','proposal_sent']).where('followUpDate','>=','0001-01-01').where('followUpDate','<=',day).count().get()).data().count : (key==='testimonial-review'?await db.collection('testimonialSubmissions').where('status','==','pending').count().get():await db.collection('leads').where('status','==','new').count().get()).data().count;
+ const count=await workflowCount(key,day);
  return db.runTransaction(async tx=>{
  const current=workflowConfig((await tx.get(configRef)).data());
  const existing=await tx.get(ref);

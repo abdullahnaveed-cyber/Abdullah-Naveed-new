@@ -31,7 +31,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const message = typeof p.result === 'string' && Object.prototype.hasOwnProperty.call(messages,p.result) ? messages[p.result] : '';
   return (
     <>
-      <PageHeader title="Lead management" badges={<span className="text-sm text-[#616161]">CRM workspace</span>} />
+      <PageHeader title="Lead management" actions={<Link className={btnDark} href="/admin/leads/pipeline">Sales pipeline</Link>} badges={<span className="text-sm text-[#616161]">CRM workspace</span>} />
       {message && <Notice kind={p.result==='saved'||p.result==='deleted'?'success':'error'}>{message}</Notice>}
       {!page && <Notice kind="error">Could not load this lead list. If a filtered view is unavailable, check the CRM Firestore indexes or return to all requests.</Notice>}
       {page?.staleCursor && <Notice kind="error">The previous page marker no longer exists. Showing the first available page.</Notice>}

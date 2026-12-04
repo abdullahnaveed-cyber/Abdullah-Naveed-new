@@ -8,7 +8,7 @@ export default async function NewItem({ params, searchParams }: { params: Promis
   const { collection } = await params;
   const { error, saved, fresh } = await searchParams;
   const cfg = collections[collection];
-  if (!cfg) notFound();
+  if (!cfg || !Object.prototype.hasOwnProperty.call(collections, collection)) notFound();
 
   return (
     <ItemForm

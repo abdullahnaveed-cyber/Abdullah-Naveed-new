@@ -1,0 +1,30 @@
+import {isWorkflow,workflowResult,type Comparison,type Workflow} from './automation-policy';
+export const MAX_CUSTOM_WORKFLOWS=10;
+export type Condition={source:Workflow;comparison:Comparison;threshold:number};
+export type CustomWorkflow={name:string;enabled:boolean;match:'all'|'any';conditions:Condition[]};
+export const validCustomId=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(v);
+export function readCustomWorkflow(data:unknown):CustomWorkflow|null{
+  if(!data||typeof data!=='object')return null;
+  const d=data as Record<string,unknown>;
+  if(typeof d.name!=='string'||!d.name.trim()||d.name.length>80||typeof d.enabled!=='boolean'||(d.match!=='all'&&d.match!=='any')||!Array.isArray(d.conditions)||!d.conditions.length||d.conditions.length>3)return null;
+  const conditions:Condition[]=[];
+  for(const item of d.conditions){
+    if(!item||!isWorkflow(item.source)||(item.comparison!=='at-least'&&item.comparison!=='at-most')||!Number.isInteger(item.threshold)||item.threshold<(item.comparison==='at-least'?1:0)||item.threshold>10000)return null;
+    conditions.push({source:item.source,comparison:item.comparison,threshold:item.threshold});
+  }
+  return {name:d.name.trim(),enabled:d.enabled,match:d.match,conditions};
+}
+export function parseCustomForm(form:FormData){
+  const conditions=[];
+  for(let i=0;i<3;i++){
+    const source=form.get(`source${i}`);if(i>0&&source==='none')continue;
+    const raw=form.get(`threshold${i}`);if(typeof raw!=='string'||!/^\d{1,5}$/.test(raw))return null;
+    conditions.push({source,comparison:form.get(`comparison${i}`),threshold:Number(raw)});
+  }
+  return readCustomWorkflow({name:form.get('name'),enabled:form.get('enabled')==='on',match:form.get('match'),conditions});
+}
+export function evaluateCustom(config:CustomWorkflow,counts:number[]){
+  if(counts.length!==config.conditions.length)throw Error('Incomplete counts');
+  const steps=config.conditions.map((c,i)=>({...c,count:counts[i],matched:workflowResult(counts[i],c.threshold,c.comparison)==='attention'}));
+  return {steps,state:(config.match==='all'?steps.every(s=>s.matched):steps.some(s=>s.matched))?'attention' as const:'clear' as const};
+}

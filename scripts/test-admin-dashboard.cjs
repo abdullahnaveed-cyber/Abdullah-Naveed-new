@@ -8,9 +8,9 @@ const tables = key => { if (!store.has(key)) store.set(key, new Map()); return s
 const snapshot = (id, data) => ({id, exists: data !== undefined, data: () => data});
 const db = {collection(key) { const rows=tables(key); return {
   get: async()=>({docs:[...rows].map(([id,data])=>snapshot(id,data))}),
-  doc(id) { return {key,id,get:async()=>snapshot(id, rows.get(id)), set:async(data,opts)=>{if(failWrite)throw Error('write failed');rows.set(id,opts?.merge?{...rows.get(id),...data}:data)},create:async(data)=>{if(failWrite)throw Error('write failed');if(rows.has(id))throw Object.assign(Error('duplicate'),{code:6});rows.set(id,data)},delete:async()=>rows.delete(id)}; },
+  doc(id=`revision-${++seq}`) { return {key,id,collection:name=>db.collection(`${key}/${id}/${name}`),get:async()=>snapshot(id, rows.get(id)), set:async(data,opts)=>{if(failWrite)throw Error('write failed');rows.set(id,opts?.merge?{...rows.get(id),...data}:data)},create:async(data)=>{if(failWrite)throw Error('write failed');if(rows.has(id))throw Object.assign(Error('duplicate'),{code:6});rows.set(id,data)},delete:async()=>rows.delete(id)}; },
   add:async data=>{if(failWrite)throw Error('write failed');const id=`record-${++seq}`;rows.set(id,data);return {id};}
-}; }, async runTransaction(fn){const writes=[];const result=await fn({get:r=>r.get(),update:(r,d)=>writes.push([r,d])});if(failWrite)throw Error("write failed");for(const [r,d] of writes)await r.set(d,{merge:true});return result;} };
+}; }, async runTransaction(fn){const writes=[];const result=await fn({get:r=>r.get(),update:(r,d)=>writes.push([r,d,"update"]),create:(r,d)=>writes.push([r,d,"create"])});if(failWrite)throw Error("write failed");for(const [r,d,mode] of writes){if(mode==="create")await r.create(d);else await r.set(d,{merge:true});}return result;} };
 const mods = new Map();
 function load(file) {
   let abs=path.resolve(root,file);if(!fs.existsSync(abs))abs+='.ts';if(mods.has(abs))return mods.get(abs).exports;

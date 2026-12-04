@@ -5,6 +5,7 @@ import { DateInput } from "./DateInput";
 import { SmartIconPicker } from "./SmartIconPicker";
 import { iconCollections } from "@/lib/smart-icons";
 import type { CollectionConfig, Field } from "@/lib/admin-collections";
+import { recoverable, recoveryId } from "@/lib/content-recovery-policy";
 import { saveItem, deleteItem } from "@/app/admin/(protected)/content/actions";
 import { ImageInput } from "./ImageInput";
 import Link from "next/link";
@@ -86,7 +87,7 @@ export function ItemForm({ collectionKey, cfg, title, id, values, saved, error }
   error?: string;
 }) {
   const formId = "item-form";
-  const recoverableRecord = !!id && ["posts","activities"].includes(collectionKey) && /^[a-z0-9-]{1,80}$/.test(id);
+  const recoverableRecord = recoverable(collectionKey) && recoveryId(id);
   const submittedRating = collectionKey === "testimonials" && !!id?.startsWith("submission-");
   const another = collectionKey !== "cv";
   const iconContext = iconCollections[collectionKey];

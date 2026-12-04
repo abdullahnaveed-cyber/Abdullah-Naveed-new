@@ -142,7 +142,7 @@ export async function deleteItem(formData: FormData) {
   const actor = await requireAdmin();
   const key = String(formData.get("collection") ?? "");
   const id = String(formData.get("id") ?? "");
-  if (!collections[key] || !ID.test(id)) return;
+  if (!Object.prototype.hasOwnProperty.call(collections,key) || !ID.test(id)) return;
   if (key === "activities") {
     const photos = await adminDb().collection("activityPhotos").where("activitySlug", "==", id).limit(1).get();
     if (!photos.empty) redirect(`/admin/content/activities/${id}?error=${encodeURIComponent("Remove this activity's gallery photos in Activity gallery before deleting it.")}`);

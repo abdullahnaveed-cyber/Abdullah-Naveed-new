@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "check:todo": "node scripts/check-todo.mjs"
+    "check:todo": "node scripts/check-todo.mjs",
+    "test:remaining": "node scripts/test-remaining-development.cjs",
+    "check:release": "node scripts/check-release.cjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
