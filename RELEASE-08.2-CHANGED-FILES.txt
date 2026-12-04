@@ -1,0 +1,6 @@
+components/layout/Footer.tsx
+components/layout/FooterMarquee.tsx
+app/consulting/page.tsx
+app/ui-experience.css
+RELEASE-08.2-FOOTER-CONSULTING-GUIDE.md
+RELEASE-08.2-CHANGED-FILES.txt

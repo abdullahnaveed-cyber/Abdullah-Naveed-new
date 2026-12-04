@@ -57,20 +57,20 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
     <div className={styles.page}>
       <JsonLd data={breadcrumb([["Home", "/"], ["Contact", "/contact"]])} />
       <JsonLd data={contactPageLd(address)} />
-      <section className={`${styles.hero} mx-auto max-w-7xl px-5 md:px-8`} aria-labelledby="contact-title">
-        <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/"><SiteText name="copy_contact_contact_title_home" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_contact_contact_title_contact" /></span></nav>
-        <div className={styles.heroGrid}>
+      <section className={`${styles.hero} mx-auto max-w-7xl px-5 md:px-8 site-page-hero`} aria-labelledby="contact-title">
+        <nav aria-label="Breadcrumb" className={`${styles.breadcrumb} site-page-hero-breadcrumb`}><Link href="/"><SiteText name="copy_contact_contact_title_home" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_contact_contact_title_contact" /></span></nav>
+        <div className={`${styles.heroGrid} site-page-hero-grid`}>
           <div>
-            <p className={styles.eyebrow}><SiteText name="copy_contact_contact_title_connect_collaborate_grow" /></p>
+            <p className={`${styles.eyebrow} site-page-hero-eyebrow`}><SiteText name="copy_contact_contact_title_connect_collaborate_grow" /></p>
             <h1 id="contact-title"><SiteText name="copy_contact_contact_title_let_s_start_a" /><br className="hidden sm:block" /> {" "}<SiteText name="copy_contact_contact_title_conversation" /><span className={styles.accent}>.</span></h1>
-            <p className={styles.intro}><SiteText name="copy_contact_contact_title_have_a_business_challenge_a_project_in_mind_or_a_quest" /></p>
-            <div className={styles.actions}>
+            <p className={`${styles.intro} site-page-hero-intro`}><SiteText name="copy_contact_contact_title_have_a_business_challenge_a_project_in_mind_or_a_quest" /></p>
+            <div className={`${styles.actions} site-page-hero-actions`}>
               <a href="#message" className={styles.primary} data-cta="contact-message"><SiteText name="copy_contact_contact_title_send_a_message" />{" "}<ArrowDown size={17}/></a>
               <a href="#book" className={styles.secondary} data-cta="contact-call"><SiteText name="copy_contact_contact_title_book_a_free_call" />{" "}<ArrowUpRight size={17}/></a>
             </div>
           </div>
           <EditableSection id="contact" label="Contact and social">
-            <aside className={styles.connect} aria-labelledby="direct-heading">
+            <aside className={`${styles.connect} site-page-hero-panel`} aria-labelledby="direct-heading">
               <p className={styles.lightLabel}><SiteText name="copy_contact_contact_direct_contact" /></p>
               <h2 id="direct-heading"><SiteText name="copy_contact_contact_let_s_connect" /></h2>
               <div className={styles.channelList}>

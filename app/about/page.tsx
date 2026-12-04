@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import { SiteText } from "@/components/edit/SiteText";
 import { SmartIcon } from "@/components/icons/SmartIcon";
@@ -29,7 +30,7 @@ const container = "mx-auto max-w-7xl px-5 md:px-8";
 function Section({ id, title, children, label }: { id: string; title: ReactNode; children: ReactNode; label?: ReactNode }) {
   return <section id={id} aria-labelledby={`${id}-heading`} className={`${container} ${styles.section} py-12 md:py-14`}>
     <div className={styles.sectionHeader}>
-      {label && <p className={styles.eyebrow}>{label}</p>}
+      {label && <p className={`${styles.eyebrow} site-page-hero-eyebrow`}>{label}</p>}
       <h2 id={`${id}-heading`} className={styles.sectionTitle}>{title}</h2>
     </div>
     {children}
@@ -94,23 +95,24 @@ export default async function AboutPage() {
     <JsonLd data={breadcrumb([["Home", "/"], ["About", "/about"]])} />
 
     <EditableSection id="copy-about-about-title" label="About page: heading">
-      <section className={`${container} ${styles.hero}`} aria-labelledby="about-title">
-        <div className={styles.heroGrid}>
+      <section className={`${container} ${styles.hero} site-page-hero`} aria-labelledby="about-title">
+        <nav className="site-page-hero-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_about_about_title_about" /></span></nav>
+        <div className={`${styles.heroGrid} site-page-hero-grid`}>
           <div className={styles.heroMain}>
-            <p className={styles.eyebrow}><SiteText name="copy_about_about_title_about_me" /></p>
+            <p className={`${styles.eyebrow} site-page-hero-eyebrow`}><SiteText name="copy_about_about_title_about_me" /></p>
             <h1 id="about-title"><SiteText name="copy_about_about_title_about" />{" "}<span>{name}</span></h1>
             {entity.alternateName && <p className="mt-2 text-sm text-muted">{entity.alternateName}</p>}
             {entity.profiles.length>0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Official profiles">{entity.profiles.map(url=><a key={url} href={url} target="_blank" rel="noopener noreferrer" className="max-w-full break-all rounded-full border px-3 py-1 text-xs underline">{new URL(url).hostname}{new URL(url).pathname!=="/"?new URL(url).pathname:""}</a>)}</div>}
             {profile.title && <p className={styles.heroTitle}>{profile.title}</p>}
-            {intro && <p className={styles.intro}>{intro}</p>}
-            <div className={styles.actions}>
+            {intro && <p className={`${styles.intro} site-page-hero-intro`}>{intro}</p>}
+            <div className={`${styles.actions} site-page-hero-actions`}>
               <Button href="/contact#book" data-cta="about-hero"><SiteText name="copy_about_about_title_book_free_call" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Button>
               {hasStory && <a href="#story" className={styles.textLink}><SiteText name="copy_about_about_title_read_my_story" />{" "}<ArrowDown size={16} aria-hidden="true" /></a>}
             </div>
           </div>
-          {links.length > 0 && <nav aria-label="On this page" className={styles.chapterNav}>
-            <p className={styles.eyebrow}><SiteText name="copy_about_about_title_explore_my_profile" /></p>
-            <ol>{links.map((link, i) => <li key={link.id}><a href={`#${link.id}`}><span className={styles.chapterNumber}>{String(i + 1).padStart(2, "0")}</span><span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" /></a></li>)}</ol>
+          {links.length > 0 && <nav aria-label="On this page" className={`${styles.chapterNav} site-page-hero-panel site-page-hero-profile`}>
+            <p className={`${styles.eyebrow} site-page-hero-panel-label`}><SiteText name="copy_about_about_title_explore_my_profile" /></p>
+            <ol>{links.map((link, i) => <li key={link.id}><a href={`#${link.id}`}><span className={`${styles.chapterNumber} site-page-hero-panel-number`}>{String(i + 1).padStart(2, "0")}</span><span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" /></a></li>)}</ol>
           </nav>}
         </div>
         {stats.length > 0 && <dl className={styles.stats} data-count={stats.length}>{stats.map((s, i) => <div key={`${s.label}-${i}`}><dt>{s.label}</dt><dd><CountUp value={s.value} /></dd></div>)}</dl>}

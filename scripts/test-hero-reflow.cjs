@@ -44,6 +44,9 @@ const byClass=(tree,cls)=>nodes(tree).find(n=>n.props?.className?.split(' ').inc
   const css=read('app/ui-experience.css');
   assert.match(css,/\.public-hero-heading \{ padding-top: clamp/);
   assert.match(css,/\.public-hero-greeting \{[^}]*font-size: clamp/);
-  assert.match(css,/@media \(max-width: 767px\) \{\s*\.public-hero-heading/);
+  assert.match(css,/@media \(max-width: 767px\) \{[^]*?\.public-hero\.public-hero-reflow \{ min-height: 0; \}/);
+  assert.match(css,/\.public-hero-heading \{ padding-top: clamp\(6rem, 18vw, 7rem\)/);
+  assert.match(css,/\.public-hero-reflow \.public-hero-portrait \{\s*position: relative; inset: auto/);
+  assert.match(css,/\.public-hero-reflow \.public-hero-role-flow \{\s*margin-top: 0/);
   console.log('PASS: greeting normalization, custom copy, heading order, typography, single accessible H1, portrait controls, unchanged roles and responsive layout rules.');
 })().catch(e=>{console.error(e);process.exitCode=1});

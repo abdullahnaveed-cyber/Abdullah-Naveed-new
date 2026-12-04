@@ -55,20 +55,20 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
     {faqs.length > 0 && <JsonLd data={faqLd(faqs)} />}
     <JsonLd data={breadcrumb([["Home", "/"], ["Training", "/training"]])} />
     <EditableSection id="training" label="Training page: heading">
-      <section className={`${container} ${styles.hero}`} aria-labelledby="training-heading">
-        <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/"><SiteText name="copy_training_training_home" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_training_training_training" /></span></nav>
-        <div className={styles.heroGrid}>
+      <section className={`${container} ${styles.hero} site-page-hero`} aria-labelledby="training-heading">
+        <nav className={`${styles.breadcrumb} site-page-hero-breadcrumb`} aria-label="Breadcrumb"><Link href="/"><SiteText name="copy_training_training_home" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_training_training_training" /></span></nav>
+        <div className={`${styles.heroGrid} site-page-hero-grid`}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}><SiteText name="copy_training_training_training_practical_digital_skills" /></p>
+            <p className={`${styles.eyebrow} site-page-hero-eyebrow`}><SiteText name="copy_training_training_training_practical_digital_skills" /></p>
             <h1 id="training-heading">{cfg.trainingTitle}</h1>
-            <p className={styles.intro}>{cfg.trainingIntro}</p>
-            <div className={styles.actions}><a href="#courses" className={styles.primary}><SiteText name="copy_training_training_explore_courses" />{" "}<ArrowDown size={18} aria-hidden="true" /></a><Link href={enroll} data-cta="training-hero" className={styles.secondary}><SiteText name="copy_training_training_enroll_now" />{" "}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+            <p className={`${styles.intro} site-page-hero-intro`}>{cfg.trainingIntro}</p>
+            <div className={`${styles.actions} site-page-hero-actions`}><a href="#courses" className={styles.primary}><SiteText name="copy_training_training_explore_courses" />{" "}<ArrowDown size={18} aria-hidden="true" /></a><Link href={enroll} data-cta="training-hero" className={styles.secondary}><SiteText name="copy_training_training_enroll_now" />{" "}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
             <div className={styles.stats}>
               <div><strong>{courses.length}</strong><span><SiteText name="copy_training_training_listed_courses" /></span></div><div><strong>{open.length}</strong><span><SiteText name="copy_training_training_admissions_open" /></span></div>
 
             </div>
           </div>
-          <aside className={styles.spotlight} aria-labelledby="training-spotlight">
+          <aside className={`${styles.spotlight} site-page-hero-panel`} aria-labelledby="training-spotlight">
             <div className={styles.spotlightTop}><span className={styles.status}><span aria-hidden="true" />{open.length ? "ADMISSIONS OPEN" : "EXPLORE LEARNING OPTIONS"}</span><GraduationCap size={29} aria-hidden="true" /></div>
             <h2 id="training-spotlight"><SiteText name="copy_training_training_build_skills" /><br /><SiteText name="copy_training_training_create_your_next_opportunity" /></h2>
             {spotlight.length > 0 ? <ul className={styles.spotlightList}>{spotlight.map(c => <li key={c.slug}><Link href={`/training/${encodeURIComponent(c.slug)}`}><span className={styles.darkIcon}><SmartIcon title={c.title} secondary={c.summary} context="course" fields={c} size={23} /></span><span className={styles.spotlightCopy}><strong>{c.title}</strong>{c.duration && <small>{c.duration}</small>}</span><ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ul> : <p className={styles.lightText}><SiteText name="copy_training_training_get_in_touch_to_discuss_available_training_options" /></p>}

@@ -63,7 +63,7 @@ export async function Hero() {
       </div>
 
       {/* Layer 1: portrait */}
-      <div className="absolute inset-x-0 bottom-0 top-14 z-10 mx-auto w-[min(100%,760px)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]">
+      <div className="public-hero-portrait absolute inset-x-0 bottom-0 top-14 z-10 mx-auto w-[min(100%,760px)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]">
         {cfg.heroImage ? (
           <img src={cfg.heroImage} fetchPriority="high" alt={cfg.heroImageAlt || `Portrait of ${cfg.heroName || site.name}`} style={photoStyle} className="absolute inset-0 h-full w-full object-contain grayscale contrast-110" />
         ) : (

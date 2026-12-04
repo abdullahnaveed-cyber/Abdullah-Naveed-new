@@ -11,9 +11,12 @@ for(const page of ['about','consulting','training','activities','work-with-me','
   for(const marker of ['site-page-hero-grid','site-page-hero-panel','site-page-hero-breadcrumb','site-page-hero-eyebrow','site-page-hero-intro','site-page-hero-actions']) assert.ok(source.includes(marker),`${page}: ${marker}`);
 }
 const css=read('app/ui-experience.css');
-assert.match(css,/\.site-page-hero \.site-page-hero-grid \{\s*display: grid; grid-template-columns: minmax\(0, 1fr\)/);
-assert.match(css,/@media \(min-width: 1024px\) \{\s*\.site-page-hero \.site-page-hero-grid \{ grid-template-columns: minmax\(0, 1.2fr\) minmax\(0, 1fr\)/);
+assert.match(css,/\.site-page-hero\.site-page-hero \.site-page-hero-grid \{\s*display: grid; grid-template-columns: minmax\(0, 1fr\)/);
+assert.match(css,/@media \(min-width: 1024px\) \{\s*\.site-page-hero\.site-page-hero \.site-page-hero-grid \{ grid-template-columns: minmax\(0, 1.2fr\) minmax\(0, 1fr\)/);
 assert.match(css,/\.public-hero\.public-hero-reflow \{ min-height: 0; \}/);
+assert.match(css,/\.site-page-hero\.site-page-hero \.site-page-hero-panel \{[\s\S]*?background: var\(--hero-panel-surface\)/);
+assert.match(css,/\.site-page-hero\.site-page-hero \.site-page-hero-panel::before \{ content: none; \}/);
+assert.match(css,/align-self: start; margin: 0/);
 const consulting=read('app/consulting/page.tsx');
 // Approved consulting-only structure.
 for(const section of ['services','problems','process','client-feedback','faq']) assert.ok(consulting.includes(`id="${section}"`),section);

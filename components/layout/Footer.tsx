@@ -49,7 +49,7 @@ export async function Footer() {
       <FooterMarquee accent={accent} />
 
       <div className="footer-content mx-auto max-w-7xl px-5 md:px-8">
-        <div className="min-w-0 space-y-3">
+        <div className="footer-brand min-w-0">
           <Link href="/" className="inline-block max-w-full" aria-label={`${site.wordmark} — Home`}>
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -63,61 +63,9 @@ export async function Footer() {
               <span className="text-lg font-semibold">{site.wordmark}</span>
             )}
           </Link>
-        </div>
-
-        <nav aria-label="Footer navigation" className="min-w-0">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_quick_links" /></p>
-          <ul className="footer-quick-links grid gap-x-4 text-sm">
-            {navLinks.map((p) => (
-              <li key={p.href}>
-                <Link href={p.href} className="footer-nav-link opacity-90 transition hover:opacity-100">
-                  <NavigationLabel href={p.href} fallback={p.label} />
-                </Link>
-              </li>
-            ))}
-            <li><Link href="/testimonials" className="footer-nav-link opacity-90 transition hover:opacity-100">Leave a testimonial</Link></li>
-          </ul>
-        </nav>
-
-        <div className="min-w-0 space-y-3">
-          {cfg.email && (
-            <div>
-              <p className="mb-1 text-xs uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_email" /></p>
-              <a href={`mailto:${cfg.email}`} className="block break-words text-sm hover:opacity-80">{cfg.email}</a>
-            </div>
-          )}
-          {cfg.phone && (
-            <div>
-              <p className="mb-1 text-xs uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_phone" /></p>
-              <a href={`tel:${cfg.phone}`} className="block break-words text-sm hover:opacity-80">{cfg.phone}</a>
-            </div>
-          )}
-          <div className="footer-contact-actions">
-            <Link href="/contact#book" className="footer-book-call">Book Free Call</Link>
-            <Link href="/contact" className="footer-nav-link text-sm">Contact Me</Link>
-          </div>
-        </div>
-
-        <div className="min-w-0 space-y-3">
-          {newsletterEnabled() ? (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">{cfg.copy_global_footer_ready_to_transform_your_mindset || "Email updates"}</p>
-              <Link href="/newsletter" className="footer-book-call">{cfg.copy_global_footer_subscribe || "Subscribe"}</Link>
-              <p className="text-xs opacity-70">Confirm your email before receiving updates.</p>
-            </div>
-          ) : (
-            <LeadForm
-              source="footer"
-              variant="footer"
-              label={cfg.copy_global_footer_ready_to_transform_your_mindset}
-              cta={cfg.copy_global_footer_subscribe}
-              success={cfg.copy_global_footer_thanks_for_signing_up}
-            />
-          )}
-          <Link href="/newsletter" className="inline-block text-sm underline underline-offset-4">Newsletter preferences</Link>
           {socials.length > 0 && (
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_follow_me" /></p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_follow_me" /></p>
               <ul className="flex flex-wrap gap-2">
                 {socials.map(({ label, href, Icon }) => (
                   <li key={label}>
@@ -136,18 +84,77 @@ export async function Footer() {
             </div>
           )}
         </div>
+
+        <nav aria-label="Footer navigation" className="min-w-0">
+          <p className="footer-heading"><SiteText name="copy_global_footer_quick_links" /></p>
+          <ul className="footer-quick-links grid text-sm">
+            {navLinks.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} className="footer-nav-link opacity-90 transition hover:opacity-100">
+                  <NavigationLabel href={p.href} fallback={p.label} />
+                </Link>
+              </li>
+            ))}
+            <li><Link href="/testimonials" className="footer-nav-link opacity-90 transition hover:opacity-100">Leave a testimonial</Link></li>
+          </ul>
+        </nav>
+
+        <div className="footer-contact min-w-0">
+          <p className="footer-heading">Contact Me</p>
+          {cfg.email && (
+            <div>
+              <p className="mb-1 text-xs uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_email" /></p>
+              <a href={`mailto:${cfg.email}`} className="block break-words text-sm hover:opacity-80">{cfg.email}</a>
+            </div>
+          )}
+          {cfg.phone && (
+            <div>
+              <p className="mb-1 text-xs uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_phone" /></p>
+              <a href={`tel:${cfg.phone}`} className="block break-words text-sm hover:opacity-80">{cfg.phone}</a>
+            </div>
+          )}
+          <div className="footer-contact-actions">
+            <Link href="/contact#book" className="footer-book-call">Book Free Call</Link>
+          </div>
+        </div>
+
+        <div className="footer-newsletter min-w-0">
+          <p className="footer-heading">Newsletter</p>
+          {newsletterEnabled() ? (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">{cfg.copy_global_footer_ready_to_transform_your_mindset || "Email updates"}</p>
+              <Link href="/newsletter" className="footer-book-call">{cfg.copy_global_footer_subscribe || "Subscribe"}</Link>
+              <p className="text-xs opacity-70">Confirm your email before receiving updates.</p>
+            </div>
+          ) : (
+            <LeadForm
+              source="footer"
+              variant="footer"
+              label={cfg.copy_global_footer_ready_to_transform_your_mindset}
+              cta={cfg.copy_global_footer_subscribe}
+              success={cfg.copy_global_footer_thanks_for_signing_up}
+            />
+          )}
+          <Link href="/newsletter" className="footer-preferences inline-flex text-sm underline underline-offset-4">Newsletter preferences</Link>
+
+        </div>
       </div>
 
-      <div
-        className="footer-legal flex items-center justify-center px-5 pb-12 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
-      >
-        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a>{" · "}<Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>{" · "}<Link href="/terms" className="underline underline-offset-2">Terms &amp; Conditions</Link><CookiePreferencesButton /></p>
+      <div className="footer-legal">
+        <div className="footer-legal-inner mx-auto max-w-7xl px-5 md:px-8">
+          <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" /></p>
+          <nav aria-label="Legal and preferences" className="footer-legal-links">
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms &amp; Conditions</Link>
+            <CookiePreferencesButton />
+            <a href="/icon-credits.txt">Icon credits</a>
+          </nav>
+        </div>
       </div>
 
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 opacity-35"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 opacity-20"
         style={{ background: `radial-gradient(ellipse at bottom, ${glow}, transparent 70%)` }}
       />
     </footer>
