@@ -90,17 +90,16 @@
 
 /* Four copies cover the visible strip while preserving one-item travel per loop. */
 .footer-marquee-item { min-width: 33.34vw; justify-content: space-between; }
-.footer-marquee[data-paused="true"] { animation-play-state: paused; }
 @media (hover: hover) and (pointer: fine) { .footer-marquee-window:hover .footer-marquee { animation-play-state: paused; } }
-.footer-marquee-control { min-height: 44px; border: 1px solid currentColor; color: inherit; opacity: .85; }
-.footer-marquee-control:hover { opacity: 1; }
 .footer-marquee-static { display: none; overflow-wrap: anywhere; }
 .site-footer :where(a,button,input):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.site-footer .footer-nav-link { display: inline-flex; align-items: center; min-height: 36px; overflow-wrap: anywhere; }
+.site-footer .footer-nav-link { display: inline-flex; align-items: center; min-height: 34px; overflow-wrap: anywhere; }
 .site-footer .footer-signup-field { background: color-mix(in srgb, currentColor 12%, transparent); border: 1px solid transparent; }
 .site-footer .footer-signup-field:focus-within { border-color: currentColor; }
 .site-footer .footer-signup-field input { min-height: 44px; font-size: max(16px, 1em); }
-.site-footer .footer-legal { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+.site-footer .site-footer-social { background: var(--footer-accent); color: var(--footer-bg); box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--footer-accent) 75%, #000); }
+.site-footer .site-footer-social:hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 10px 18px -12px color-mix(in srgb, var(--footer-accent) 78%, #000); }
+.site-footer .footer-legal { padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 767px) {
   .site-footer .footer-nav-link { min-height: 44px; }
   [data-ui-admin] .admin-page-actions > *, [data-ui-admin] .admin-record-save > * { min-height: 44px; }
@@ -112,7 +111,7 @@
   [data-ui-admin] .admin-page-actions > *, [data-ui-admin] .admin-record-save > * { flex: 1 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .footer-marquee-window, .footer-marquee-controls { display: none; }
+  .footer-marquee-window { display: none; }
   .footer-marquee-static { display: block; }
   .footer-marquee { animation: none !important; }
 }
@@ -150,7 +149,90 @@
   .public-hero-role-flow { margin-right: 2.5rem; padding-bottom: 3rem; }
 }
 @media (max-width: 767px) {
-  .public-hero-heading { padding-top: clamp(9.5rem, 25svh, 15rem); }
+  /* Fixed glass header is about 80px tall. Let the content determine the hero height,
+     rather than positioning the text and image against a minimum viewport height. */
+  .public-hero.public-hero-reflow { min-height: 0; }
+  .public-hero-heading { padding-top: clamp(6rem, 18vw, 7rem); padding-inline: clamp(1rem, 4vw, 1.75rem); }
+  .public-hero-reflow .public-hero-portrait {
+    position: relative; inset: auto; flex: 0 0 auto; width: min(100%, 31rem);
+    height: clamp(12.5rem, 72vw, 23rem); margin: .5rem auto 0;
+  }
+  .public-hero-reflow .public-hero-role-flow {
+    margin-top: 0; padding-top: .25rem; padding-bottom: 3.25rem;
+    margin-right: clamp(1rem, 4vw, 1.75rem); max-width: calc(100% - 2rem);
+  }
+  .public-hero-role-flow ol { gap: .35rem; }
+  .public-hero-role-flow li > span:last-child { font-size: .75rem; line-height: 1.4; }
+  .public-hero-role-flow li > span:first-child { flex-shrink: 0; }
+  .public-hero-role-flow li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .public-hero-description { max-width: min(20rem, calc(100% - 1rem)); }
   .public-hero-greeting, .public-hero-description { text-shadow: 0 1px 8px var(--hero-bg), 0 0 3px var(--hero-bg); }
 }
+
+/* Release 08.1 — shared landing-page hero hierarchy. Only the seven public
+   landing pages opt in; details, homepage and admin are not affected. */
+.site-page-hero.site-page-hero {
+  padding-top: 6.25rem; padding-bottom: 2.25rem;
+}
+.site-page-hero .site-page-hero-breadcrumb {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .65rem;
+  margin-bottom: 1.5rem; font-size: .82rem; color: var(--muted);
+}
+.site-page-hero .site-page-hero-breadcrumb a:hover { color: var(--brand-dark); text-decoration: underline; }
+.site-page-hero .site-page-hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem;
+  align-items: start;
+}
+.site-page-hero .site-page-hero-grid > * { min-width: 0; }
+.site-page-hero .site-page-hero-grid h1 {
+  margin: .7rem 0 0; font-size: clamp(2.15rem, 5.1vw, 4.45rem);
+  line-height: 1.07; font-weight: 600; letter-spacing: -.052em;
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.site-page-hero .site-page-hero-eyebrow {
+  margin: 0; display: block; color: var(--brand-dark); font-size: .73rem;
+  font-weight: 600; text-transform: uppercase; letter-spacing: .105em; line-height: 1.5;
+}
+.site-page-hero .site-page-hero-eyebrow::before { content: none; }
+.site-page-hero .site-page-hero-intro {
+  margin-top: 1.1rem; font-size: clamp(1rem, 1.5vw, 1.125rem);
+  max-width: 40rem; line-height: 1.7; color: var(--muted);
+}
+.site-page-hero .site-page-hero-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1.5rem;
+}
+.site-page-hero .site-page-hero-actions > a { min-height: 44px; }
+.site-page-hero .site-page-hero-panel {
+  min-width: 0; border-radius: 1.5rem; border: 1px solid rgb(255 255 255 / .12);
+  background: radial-gradient(ellipse at 100% 0%, rgb(var(--brand-rgb) / .24), transparent 65%), #202124;
+  color: #fff; padding: clamp(1.15rem, 2.5vw, 2rem);
+  box-shadow: 0 12px 28px -24px #11182780;
+}
+.site-page-hero .site-page-hero-media { padding: 0; overflow: hidden; }
+.site-page-hero .site-page-hero-profile a { border-color: rgb(255 255 255 / .16); }
+.site-page-hero .site-page-hero-profile a:hover { color: #f0ce77; }
+.site-page-hero .site-page-hero-panel-label { color: #fff; }
+.site-page-hero .site-page-hero-panel-number { color: #f0ce77; }
+.site-page-hero .site-page-hero-panel :where(a, button):focus-visible { outline-color: #fff; }
+@media (min-width: 768px) {
+  .site-page-hero.site-page-hero { padding-top: 7.75rem; padding-bottom: 2.75rem; }
+}
+@media (min-width: 1024px) {
+  .site-page-hero .site-page-hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); }
+}
+
+/* 08.3: compact footer, same four-column desktop composition. */
+.site-footer .footer-content { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:1.25rem; padding-top:.5rem; padding-bottom:1.25rem; position:relative; z-index:1; }
+.site-footer .footer-quick-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.site-footer .footer-nav-link { min-height:32px; }
+.site-footer .footer-contact-actions { display:flex; flex-wrap:wrap; gap:.5rem .9rem; align-items:center; }
+.site-footer .footer-book-call { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.55rem 1rem; background:#CC991D; color:var(--footer-bg); border-radius:999px; font-size:.875rem; font-weight:600; transition:filter .25s ease; }
+.site-footer .footer-book-call:hover { filter:brightness(1.1); }
+.site-footer .footer-signup-field { margin-top:.65rem; padding:.25rem .25rem .25rem .85rem; border-color:color-mix(in srgb,currentColor 12%,transparent); }
+.site-footer .footer-signup-field button { background:#CC991D; color:var(--footer-bg); transition:filter .25s ease; }
+.site-footer .footer-signup-field button:hover { filter:brightness(1.1); }
+.site-footer .site-footer-social:focus-visible { background:#CC991D; color:var(--footer-bg); }
+.site-footer .footer-legal { position:relative; z-index:1; padding-top:.8rem; padding-bottom:calc(3.75rem + env(safe-area-inset-bottom,0px)); }
+@media (min-width:640px) { .site-footer .footer-content { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; } }
+@media (min-width:1024px) { .site-footer .footer-content { grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr); gap:1.5rem; } }
+@media (max-width:767px) { .site-footer .footer-nav-link { min-height:44px; } }

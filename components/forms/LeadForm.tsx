@@ -44,7 +44,7 @@ export function LeadForm({ source, variant, label, cta, success }: Props) {
           <button type="submit" aria-label={cta} disabled={status === "sending"} data-cta="footer-email" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--glow-orange)] text-ink disabled:opacity-60">{status === "sending" ? <span className="text-xs" aria-hidden="true">…</span> : <ArrowRight size={18} aria-hidden="true" />}</button>
         </div>
       )}
-      <p aria-live="polite" className={`mt-2 min-h-5 text-sm ${variant === "footer" ? "text-inherit" : "text-red-300"}`}>{status === "error" ? error : status === "sending" ? "Sending…" : ""}</p>
+      <p aria-live="polite" className={`text-sm ${variant === "footer" ? (status === "idle" ? "sr-only" : "mt-2 text-inherit") : "mt-2 min-h-5 text-red-300"}`}>{status === "error" ? error : status === "sending" ? "Sending…" : ""}</p>
     </form>
   );
 }

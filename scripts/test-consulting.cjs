@@ -53,7 +53,7 @@ async function page(data) {
 (async()=>{
  const html=await page(fixture);
  assert.match(html,/Saved business title/);assert.doesNotMatch(html,/Old visual-editor title|Student-only problem|Student only|Excluded preview|Blank service|Incomplete FAQ/);
- assert.match(html,/href="\/work-with-me\/project-1"/);assert.match(html,/href="\/contact\?topic=consulting"/);
+ assert.doesNotMatch(html,/Portfolio project|href="\/work-with-me\/project-1"/);assert.match(html,/href="\/contact\?topic=consulting"/);
  assert.match(html,/data-cta="consulting-hero"/);assert.match(html,/data-cta="consulting-band"/);assert.match(html,/data-edit-section="consulting"/);
  assert.match(html,/data-test-icon="target"/);assert.match(html,/data-test-icon="workflow"/);
  assert.equal((html.match(/out of 5 stars/g)||[]).length,1);assert.match(html,/4 out of 5 stars/);

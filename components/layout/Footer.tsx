@@ -20,9 +20,8 @@ export async function Footer() {
   const cfg = await getSettings();
   const legacy = cfg as Record<string, string | undefined>;
 
-  // Prefer the dedicated footer logo; fall back to the header logo.
   const logo = cfg.footerLogoImage || cfg.logoImage || "";
-  const logoHeight = Math.min(80, Math.max(20, Number(cfg.footerLogoHeight) || 48));
+  const logoHeight = Math.min(88, Math.max(24, Number(cfg.footerLogoHeight) || 52));
 
   const bg = legacy.footerBgColor || DEFAULTS.bg;
   const text = legacy.footerTextColor || DEFAULTS.text;
@@ -38,12 +37,19 @@ export async function Footer() {
   ].filter((s) => s.href);
 
   return (
-    <footer style={{ backgroundColor: bg, color: text }} className="site-footer relative overflow-hidden">
+    <footer
+      style={{
+        backgroundColor: bg,
+        color: text,
+        '--footer-accent': '#CC991D',
+        '--footer-bg': bg,
+      } as CSSProperties}
+      className="site-footer relative overflow-hidden"
+    >
       <FooterMarquee accent={accent} />
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-5 pb-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.4fr)] lg:gap-8 md:px-8">
-        {/* Column 1: Logo */}
-        <div className="min-w-0">
+      <div className="footer-content mx-auto max-w-7xl px-5 md:px-8">
+        <div className="min-w-0 space-y-3">
           <Link href="/" className="inline-block max-w-full" aria-label={`${site.wordmark} — Home`}>
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -59,10 +65,9 @@ export async function Footer() {
           </Link>
         </div>
 
-        {/* Column 2: Quick Links */}
         <nav aria-label="Footer navigation" className="min-w-0">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_quick_links" /></p>
-          <ul className="flex flex-col gap-2 text-sm">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_quick_links" /></p>
+          <ul className="footer-quick-links grid gap-x-4 text-sm">
             {navLinks.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className="footer-nav-link opacity-90 transition hover:opacity-100">
@@ -74,8 +79,7 @@ export async function Footer() {
           </ul>
         </nav>
 
-        {/* Column 3: Email and phone */}
-        <div className="min-w-0 space-y-2">
+        <div className="min-w-0 space-y-3">
           {cfg.email && (
             <div>
               <p className="mb-1 text-xs uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_email" /></p>
@@ -88,17 +92,28 @@ export async function Footer() {
               <a href={`tel:${cfg.phone}`} className="block break-words text-sm hover:opacity-80">{cfg.phone}</a>
             </div>
           )}
+          <div className="footer-contact-actions">
+            <Link href="/contact#book" className="footer-book-call">Book Free Call</Link>
+            <Link href="/contact" className="footer-nav-link text-sm">Contact Me</Link>
+          </div>
         </div>
 
-        {/* Column 4: Email signup and social media */}
-        <div className="min-w-0 space-y-5">
-          {newsletterEnabled()?<div className="space-y-2"><p className="text-sm font-medium">{cfg.copy_global_footer_ready_to_transform_your_mindset || "Email updates"}</p><Link href="/newsletter" className="footer-nav-link inline-flex min-h-10 items-center rounded-lg border border-current px-4 py-2 text-sm font-semibold">{cfg.copy_global_footer_subscribe || "Subscribe"}</Link><p className="text-xs opacity-70">Confirm your email before receiving updates.</p></div>:<LeadForm
-            source="footer"
-            variant="footer"
-            label={cfg.copy_global_footer_ready_to_transform_your_mindset}
-            cta={cfg.copy_global_footer_subscribe}
-            success={cfg.copy_global_footer_thanks_for_signing_up}
-          />}
+        <div className="min-w-0 space-y-3">
+          {newsletterEnabled() ? (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">{cfg.copy_global_footer_ready_to_transform_your_mindset || "Email updates"}</p>
+              <Link href="/newsletter" className="footer-book-call">{cfg.copy_global_footer_subscribe || "Subscribe"}</Link>
+              <p className="text-xs opacity-70">Confirm your email before receiving updates.</p>
+            </div>
+          ) : (
+            <LeadForm
+              source="footer"
+              variant="footer"
+              label={cfg.copy_global_footer_ready_to_transform_your_mindset}
+              cta={cfg.copy_global_footer_subscribe}
+              success={cfg.copy_global_footer_thanks_for_signing_up}
+            />
+          )}
           <Link href="/newsletter" className="inline-block text-sm underline underline-offset-4">Newsletter preferences</Link>
           {socials.length > 0 && (
             <div>
@@ -111,10 +126,9 @@ export async function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="site-footer-social flex h-11 w-11 items-center justify-center rounded-full transition hover:scale-110"
-                      style={{ "--social-accent": accent } as CSSProperties}
+                      className="site-footer-social flex h-11 w-11 items-center justify-center rounded-full transition"
                     >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
@@ -125,15 +139,15 @@ export async function Footer() {
       </div>
 
       <div
-        className="footer-legal flex items-center justify-center px-5 pb-24 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
+        className="footer-legal flex items-center justify-center px-5 pb-12 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
-        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>
+        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a>{" · "}<Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>{" · "}<Link href="/terms" className="underline underline-offset-2">Terms &amp; Conditions</Link><CookiePreferencesButton /></p>
       </div>
 
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 opacity-40"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 opacity-35"
         style={{ background: `radial-gradient(ellipse at bottom, ${glow}, transparent 70%)` }}
       />
     </footer>

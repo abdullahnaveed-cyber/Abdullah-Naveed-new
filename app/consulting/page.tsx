@@ -3,17 +3,16 @@ import TestimonialVideo from "@/components/sections/TestimonialVideo";
 import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowRight, ArrowUpRight, Briefcase, ChevronDown, Quote, Star, UserRound } from "@/components/icons/FilledIcons";
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Quote, Star, UserRound } from "@/components/icons/FilledIcons";
 import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb, faqLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
 import { SmartIcon } from "@/components/icons/SmartIcon";
-import { getAudienceTestimonials, getFaqs, getProblems, getServices, getWork } from "@/lib/content";
+import { getAudienceTestimonials, getFaqs, getProblems, getServices } from "@/lib/content";
 import { getSettings, type SettingsKey } from "@/lib/settings";
 import { buildProblemItems } from "@/lib/problems";
 import { getPage } from "@/lib/pages";
-import { workPath } from "@/lib/home-content";
 import styles from "./consulting.module.css";
 
 export async function generateMetadata() { return buildPageMetadata("consulting"); }
@@ -30,8 +29,8 @@ function BookCall({ id, dark = false }: { id: string; dark?: boolean }) {
 }
 
 export default async function ConsultingPage() {
-  const [cfg, serviceRecords, faqRecords, problemItems, page, workRecords, feedback] = await Promise.all([
-    getSettings(), getServices("consulting"), getFaqs("consulting"), getProblems(), getPage("consulting"), getWork(), getAudienceTestimonials(),
+  const [cfg, serviceRecords, faqRecords, problemItems, page, feedback] = await Promise.all([
+    getSettings(), getServices("consulting"), getFaqs("consulting"), getProblems(), getPage("consulting"), getAudienceTestimonials(),
   ]);
   if (page?.visible === false) notFound();
 
@@ -39,14 +38,11 @@ export default async function ConsultingPage() {
   const problems = buildProblemItems(problemItems, cfg).business.filter(p => p.title.trim());
   const faqs = faqRecords.filter(f => f.q.trim() && f.a.trim());
   const steps = [1, 2, 3].map(i => ({ title: cfg[`step${i}Title` as SettingsKey], text: cfg[`step${i}Text` as SettingsKey] })).filter(s => s.title.trim());
-  // Selected work is a general portfolio preview, not a claim that every project was consulting.
-  const work = workRecords.filter(w => !w.hideOnHome && w.title.trim()).slice(0, 3);
   const reviews = feedback.client.slice(0, 3);
   const chapters = [
     { id: "services", label: cfg.copy_consulting_chapters_services, show: services.length > 0 },
     { id: "problems", label: cfg.copy_consulting_chapters_challenges, show: problems.length > 0 },
     { id: "process", label: cfg.copy_consulting_chapters_approach, show: steps.length > 0 },
-    { id: "selected-work", label: cfg.copy_consulting_chapters_selected_work, show: work.length > 0 },
     { id: "client-feedback", label: cfg.copy_consulting_chapters_client_feedback, show: reviews.length > 0 },
     { id: "faq", label: cfg.copy_consulting_chapters_faqs, show: faqs.length > 0 },
   ].filter(c => c.show);
@@ -55,22 +51,22 @@ export default async function ConsultingPage() {
     <div className={styles.page}>
       {faqs.length > 0 && <JsonLd data={faqLd(faqs)} />}
       <JsonLd data={breadcrumb([["Home", "/"], ["Consulting", "/consulting"]])} />
-      <section className={`${container} ${styles.hero}`} aria-labelledby="consulting-heading">
-        <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/"><SiteText name="copy_consulting_consulting_home" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_consulting_consulting_consulting" /></span></nav>
-        <div className={styles.heroGrid}>
+      <section className={`${container} ${styles.hero} site-page-hero`} aria-labelledby="consulting-heading">
+        <nav className={`${styles.breadcrumb} site-page-hero-breadcrumb`} aria-label="Breadcrumb"><Link href="/"><SiteText name="copy_consulting_consulting_home" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_consulting_consulting_consulting" /></span></nav>
+        <div className={`${styles.heroGrid} site-page-hero-grid`}>
           <div className={styles.heroCopy}>
             <EditableSection id="consulting" label="Consulting page: heading and introduction">
-              <p className={styles.eyebrow}><SiteText name="copy_consulting_consulting_strategy_systems_growth" /></p>
-              <h1 id="consulting-heading">{cfg.consultingTitle || "Consulting"}</h1>
-              {cfg.consultingIntro && <p className={styles.intro}>{cfg.consultingIntro}</p>}
+              <p className={`${styles.eyebrow} site-page-hero-eyebrow`}><SiteText name="copy_consulting_consulting_strategy_systems_growth" /></p>
+              <h1 id="consulting-heading">{cfg.consultingTitle?.trim() && cfg.consultingTitle.trim() !== "Consulting" ? cfg.consultingTitle : "Strategic consulting for meaningful growth."}</h1>
+              <p className={`${styles.intro} site-page-hero-intro`}>{cfg.consultingIntro?.trim() || "Find a clearer direction for your business, brand and marketing. We identify priorities and turn them into a practical action plan."}</p>
             </EditableSection>
-            <div className={styles.actions}>
+            <div className={`${styles.actions} site-page-hero-actions`}>
               <BookCall id="consulting-hero" />
               {services.length > 0 && <Link href="#services" className={styles.secondary}><SiteText name="copy_consulting_consulting_explore_services" />{" "}<ArrowDown size={16} aria-hidden="true" /></Link>}
             </div>
             <p className={styles.heroNote}><SiteText name="copy_consulting_consulting_for_business_owners_and_teams_looking_for_a_clearer_di" /></p>
           </div>
-          <aside className={styles.roadmap} aria-label="Consulting at a glance">
+          <aside className={`${styles.roadmap} site-page-hero-panel`} aria-label="Consulting at a glance">
             <div className={styles.roadmapTop}><span className={styles.roadmapTag}><span /> {" "}<SiteText name="copy_consulting_consulting_the_consulting_approach" /></span><ArrowUpRight size={24} aria-hidden="true" /></div>
             <p className={styles.roadmapTitle}><SiteText name="copy_consulting_consulting_clarity_first" /><br /><SiteText name="copy_consulting_consulting_growth_with_purpose" /></p>
             {steps.length > 0 && <ol className={styles.roadmapList}>
@@ -99,24 +95,6 @@ export default async function ConsultingPage() {
       {steps.length > 0 && <section id="process" aria-labelledby="consulting-process" className={`${container} ${styles.section} py-12 md:py-16`}>
         <header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_consulting_process_the_process" /></p><h2 id="consulting-process">{cfg.methodName || "How it works"}</h2></div><p><SiteText name="copy_consulting_process_a_structured_approach_to_working_through_your_business" /></p></header>
         <ol className={styles.processGrid} data-count={steps.length}>{steps.map((s,i) => <li key={i}><div className={styles.processTop}><span>{number(i)}</span><span className={styles.icon}><SmartIcon title={s.title} secondary={s.text} context="method" size={26} /></span></div><h3>{s.title}</h3>{s.text && <p>{s.text}</p>}</li>)}</ol>
-      </section>}
-
-      <section aria-labelledby="consulting-fit" className={`${container} ${styles.section} py-12 md:py-16`}>
-        <div className={styles.fit}><header><p className={styles.eyebrow}><SiteText name="copy_consulting_consulting_fit_find_the_right_fit" /></p><h2 id="consulting-fit"><SiteText name="copy_consulting_consulting_fit_guidance_or_execution" /></h2><p><SiteText name="copy_consulting_consulting_fit_choose_the_kind_of_support_your_business_needs" /></p></header><div className={styles.fitGrid}>
-          <div><span className={styles.icon}><SmartIcon title="Brand strategy" size={24} /></span><h3><SiteText name="copy_consulting_consulting_fit_consulting" /></h3><p><SiteText name="copy_consulting_consulting_fit_strategy_and_a_practical_plan_that_you_and_your_team_c" /></p><BookCall id="consulting-fit" /></div>
-          <div><span className={styles.icon}><SmartIcon title="Business projects" size={24} /></span><h3><SiteText name="copy_consulting_consulting_fit_work_with_me_or_my_agency" /></h3><p><SiteText name="copy_consulting_consulting_fit_for_businesses_that_need_a_team_to_carry_out_brand_mar" /></p><Link href="/work-with-me" className={styles.secondary}><SiteText name="copy_consulting_consulting_fit_explore_agency_work" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Link></div>
-        </div></div>
-      </section>
-
-      {work.length > 0 && <section id="selected-work" aria-labelledby="consulting-work" className={`${container} ${styles.section} py-12 md:py-16`}>
-        <header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_consulting_selected_work_portfolio" /></p><h2 id="consulting-work"><SiteText name="copy_consulting_selected_work_selected_work_case_studies" /></h2></div><Link href="/work-with-me" className={styles.secondary}><SiteText name="copy_consulting_selected_work_view_all_projects" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></Link></header>
-        <ul className={styles.workGrid}>{work.map((w,i) => {
-          const detail = workPath(w.id); const href = detail || w.href;
-          return <li key={w.id || i} className={styles.workCard}>
-            <div className={styles.projectImage}>{w.image ? <img src={w.image} alt={w.title} loading="lazy" decoding="async" /> : <Briefcase size={40} aria-hidden="true" />}</div>
-            <div className={styles.workCopy}>{w.category && <p className={styles.eyebrow}>{w.category}</p>}<h3>{w.title}</h3>{w.client && <p className={styles.client}>{w.client}</p>}{w.summary && <p>{w.summary}</p>}{href && <Link className={styles.textLink} href={href}>{detail ? "View Case Study" : "View Project"} <ArrowUpRight size={17} aria-hidden="true" /></Link>}</div>
-          </li>;
-        })}</ul>
       </section>}
 
       {reviews.length > 0 && <section id="client-feedback" aria-labelledby="consulting-feedback" className={styles.challengeSection}><div className={`${container} ${styles.section} py-12 md:py-16`}>
