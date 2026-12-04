@@ -3,12 +3,12 @@
 [data-ui-public-header] nav { padding-top: .5rem; padding-bottom: .5rem; }
 [data-ui-public-header] [data-ui-nav-row] {
   min-width: 0; border-radius: 999px; border: 1px solid rgb(255 255 255 / .75);
-  background: rgb(255 255 255 / .56); backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  background: rgb(255 255 255 / .42); backdrop-filter: blur(38px) saturate(160%);
+  -webkit-backdrop-filter: blur(38px) saturate(160%);
   box-shadow: 0 8px 32px -18px rgb(15 17 21 / .35), inset 0 1px 0 rgb(255 255 255 / .8);
   transition: background-color .32s ease, box-shadow .32s ease;
 }
-[data-ui-public-header] [data-ui-nav-row][data-scrolled="true"] { background: rgb(255 255 255 / .83); }
+[data-ui-public-header] [data-ui-nav-row][data-scrolled="true"] { background: rgb(255 255 255 / .64); }
 [data-ui-public-header] [data-ui-nav-actions] { gap: .5rem; }
 [data-ui-public-header] [data-ui-menu-toggle] { min-width: 44px; min-height: 44px; }
 [data-ui-public-header] .public-book-call {
@@ -19,14 +19,20 @@
 [data-ui-public-header] .public-book-call:hover { box-shadow: 0 7px 18px -6px #72530b; transform: translateY(-1px); }
 [data-ui-public-header] .public-book-call:active { transform: translateY(0); }
 [data-ui-public-header] #mobile-menu {
-  overscroll-behavior: contain; scrollbar-width: thin; background: rgb(250 249 247 / .96);
-  backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
+  overscroll-behavior: contain; scrollbar-width: thin; background: rgb(250 249 247 / .88);
+  backdrop-filter: blur(38px) saturate(160%); -webkit-backdrop-filter: blur(38px) saturate(160%);
   border: 1px solid rgb(255 255 255 / .8); box-shadow: 0 12px 32px -16px rgb(15 17 21 / .35);
   max-height: 0; padding: 0 .65rem; margin-top: 0; opacity: 0; visibility: hidden; pointer-events: none;
   transform: translateY(-8px); transition: opacity .22s ease, transform .36s cubic-bezier(.22,1,.36,1), max-height .36s cubic-bezier(.22,1,.36,1), margin .36s ease, padding .36s ease, visibility .36s;
 }
 [data-ui-public-header] #mobile-menu[data-open="true"] { max-height: calc(100dvh - 6rem); padding: .65rem; margin-top: .55rem; opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 [data-ui-public-header] #mobile-menu a { min-height: 44px; overflow-wrap: anywhere; }
+/* Keep navigation readable in browsers without backdrop-filter support. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-ui-public-header] [data-ui-nav-row],
+  [data-ui-public-header] [data-ui-nav-row][data-scrolled="true"],
+  [data-ui-public-header] #mobile-menu { background: rgb(250 249 247 / .97); }
+}
 @media (min-width: 1280px) and (max-width: 1439px) {
   [data-ui-public-header] [data-ui-nav-row] { column-gap: .5rem; }
   [data-ui-public-header] [data-ui-nav-row] > ul { gap: .125rem; }
