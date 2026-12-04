@@ -51,7 +51,8 @@ export function LoginForm() {
       });
       await signOut(auth); // the server cookie is the session; no client-side session needed
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Sign-in failed.");
-      router.replace("/admin");
+      const result = await res.json();
+      router.replace(result.role === "staff" ? "/admin/staff" : "/admin");
       router.refresh();
     } catch (err) {
       console.error("admin login failed", err);
