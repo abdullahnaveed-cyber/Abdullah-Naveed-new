@@ -45,6 +45,7 @@ export async function Footer() {
         '--footer-bg': bg,
       } as CSSProperties}
       className="site-footer relative overflow-hidden"
+      data-footer-release="08.5"
     >
       <FooterMarquee accent={accent} />
 

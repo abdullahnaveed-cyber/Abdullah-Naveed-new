@@ -200,13 +200,13 @@
 .site-page-hero .site-page-hero-actions > a { min-height: 44px; }
 .site-page-hero.site-page-hero .site-page-hero-panel {
   --hero-panel-surface: #252525;
-  --hero-panel-surface: color-mix(in srgb, var(--navy) 40%, #191919);
+  --hero-panel-gradient: radial-gradient(ellipse at 100% 0%, rgb(var(--brand-rgb, 204 153 29) / .26), transparent 70%);
   min-width: 0; width: 100%; align-self: start; margin: 0; border-radius: 1.5rem;
-  border: 1px solid rgb(255 255 255 / .12); background: var(--hero-panel-surface);
+  border: 1px solid rgb(255 255 255 / .12); background: var(--hero-panel-gradient), var(--hero-panel-surface);
   color: #fff; padding: clamp(1.15rem, 2.5vw, 2rem);
   box-shadow: 0 12px 28px -24px #11182780; isolation: isolate;
 }
-/* Consulting previously painted a second gold gradient via a pseudo-element. */
+/* Only the shared gradient is allowed; suppress legacy overlay gradients. */
 .site-page-hero.site-page-hero .site-page-hero-panel::before { content: none; }
 .site-page-hero.site-page-hero .site-page-hero-media { padding: 0; overflow: hidden; }
 .site-page-hero.site-page-hero .site-page-hero-media > :last-child { min-width: 0; }
@@ -223,7 +223,7 @@
 }
 
 /* 08.4 — compact footer with separate brand, navigation, contact and newsletter groups. */
-.site-footer .footer-content { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:1.5rem; padding-top:.75rem; padding-bottom:1.5rem; position:relative; z-index:1; }
+.site-footer .footer-content { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:1.25rem; padding-top:.85rem; padding-bottom:1.25rem; position:relative; z-index:1; }
 .site-footer .footer-brand, .site-footer .footer-contact, .site-footer .footer-newsletter { display:flex; flex-direction:column; align-items:flex-start; gap:.75rem; }
 .site-footer .footer-brand > a { margin-bottom:.2rem; }
 .site-footer .footer-heading { margin:0 0 .55rem; font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.075em; opacity:.7; }
@@ -243,9 +243,15 @@
 .site-footer .footer-legal-inner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem 1.25rem; }
 .site-footer .footer-legal-links { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; }
 .site-footer .footer-legal-links :where(a,button) { margin:0; text-decoration:underline; text-underline-offset:3px; min-height:32px; display:inline-flex; align-items:center; }
-.site-footer .footer-marquee-region { padding-block:.7rem .9rem; }
+.site-footer .footer-marquee-region { padding-block:.75rem; border-bottom:1px solid rgb(255 255 255 / .08); }
+.site-footer .footer-marquee-controls, .site-footer .footer-marquee-control { display:none; }
+.site-footer .footer-brand > a { line-height:1; }
+.site-footer .footer-brand ul { gap:.4rem; }
+.site-footer .footer-newsletter { gap:.55rem; }
+.site-footer .footer-quick-links > li { min-width:0; }
+.site-footer .footer-legal-inner p { margin:0; }
 @media (min-width:640px) { .site-footer .footer-content { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem 2rem; } }
-@media (min-width:1024px) { .site-footer .footer-content { grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.25fr); gap:clamp(1.25rem,2.5vw,2.5rem); } }
+@media (min-width:1024px) { .site-footer .footer-content { grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.25fr); gap:clamp(1.25rem,2.5vw,2.5rem); padding-top:1.35rem; } }
 @media (max-width:767px) { .site-footer .footer-nav-link, .site-footer .footer-legal-links :where(a,button), .site-footer .footer-preferences { min-height:44px; } }
-@media (max-width:639px) { .site-footer .footer-legal-inner { justify-content:flex-start; } .site-footer .footer-content > * + * { border-top:1px solid rgb(255 255 255 / .09); padding-top:1rem; } }
+@media (max-width:639px) { .site-footer .footer-legal-inner { justify-content:flex-start; } .site-footer .footer-content > * + * { border-top:1px solid rgb(255 255 255 / .09); padding-top:.8rem; } }
 @media (prefers-reduced-motion:reduce) { .site-footer .site-footer-social, .site-footer .footer-book-call { transition:none; } }
