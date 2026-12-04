@@ -49,6 +49,6 @@ function walk(folder){for(const entry of fs.readdirSync(path.join(root,folder),{
 for(const folder of ['app','components','lib','data'])walk(folder);
 assert.match(read('app/contact/contact.module.css'),/\.socials a \{[^}]+color:var\(--brand\)/);
 assert.match(read('app/globals.css'),/\.site-footer-social \{[^}]+color: var\(--social-accent/);
-assert.match(read('components/layout/Footer.tsx'),/--social-accent/);
+assert.match(read('components/layout/Footer.tsx'),/backgroundColor: "#CC991D", color: bg/);
 console.log(`PASS: ${count} source files, ${names.length} icon ${mock?'mock bindings':'installed exports'}, all ${Object.keys(catalogue.iconNames).length} Smart Icon selections, star states, custom upload preservation and social theme rules.`);
 if(mock)console.log('Mock mode: real React Icons exports, SVG rendering and production build are not verified.');

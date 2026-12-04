@@ -93,13 +93,17 @@
 @media (hover: hover) and (pointer: fine) { .footer-marquee-window:hover .footer-marquee { animation-play-state: paused; } }
 .footer-marquee-static { display: none; overflow-wrap: anywhere; }
 .site-footer :where(a,button,input):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.site-footer .footer-nav-link { display: inline-flex; align-items: center; min-height: 34px; overflow-wrap: anywhere; }
+.site-footer .footer-nav-link { display: inline-flex; align-items: center; min-height: 36px; overflow-wrap: anywhere; }
 .site-footer .footer-signup-field { background: color-mix(in srgb, currentColor 12%, transparent); border: 1px solid transparent; }
 .site-footer .footer-signup-field:focus-within { border-color: currentColor; }
 .site-footer .footer-signup-field input { min-height: 44px; font-size: max(16px, 1em); }
-.site-footer .site-footer-social { background: var(--footer-accent); color: var(--footer-bg); box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--footer-accent) 75%, #000); }
-.site-footer .site-footer-social:hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 10px 18px -12px color-mix(in srgb, var(--footer-accent) 78%, #000); }
-.site-footer .footer-legal { padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px)); }
+/* 08.6 — original footer layout; inverted brand social icons only. */
+.site-footer .site-footer-social,
+.site-footer .site-footer-social:hover,
+.site-footer .site-footer-social:focus-visible { background: var(--footer-accent, #CC991D); color: var(--footer-bg, #1a1a1a); }
+.site-footer .footer-marquee-controls, .site-footer .footer-marquee-control { display: none; }
+@media (prefers-reduced-motion: reduce) { .site-footer .site-footer-social { transition: none; transform: none; } }
+.site-footer .footer-legal { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 767px) {
   .site-footer .footer-nav-link { min-height: 44px; }
   [data-ui-admin] .admin-page-actions > *, [data-ui-admin] .admin-record-save > * { min-height: 44px; }
@@ -221,37 +225,3 @@
 @media (min-width: 1024px) {
   .site-page-hero.site-page-hero .site-page-hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); }
 }
-
-/* 08.4 — compact footer with separate brand, navigation, contact and newsletter groups. */
-.site-footer .footer-content { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:1.25rem; padding-top:.85rem; padding-bottom:1.25rem; position:relative; z-index:1; }
-.site-footer .footer-brand, .site-footer .footer-contact, .site-footer .footer-newsletter { display:flex; flex-direction:column; align-items:flex-start; gap:.75rem; }
-.site-footer .footer-brand > a { margin-bottom:.2rem; }
-.site-footer .footer-heading { margin:0 0 .55rem; font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.075em; opacity:.7; }
-.site-footer .footer-contact > .footer-heading, .site-footer .footer-newsletter > .footer-heading { margin-bottom:0; }
-.site-footer .footer-quick-links { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1rem; row-gap:.15rem; }
-.site-footer .footer-nav-link { min-height:32px; line-height:1.45; }
-.site-footer .footer-contact-actions { display:flex; align-items:center; margin-top:.15rem; }
-.site-footer .footer-book-call { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.55rem 1rem; background:#CC991D; color:var(--footer-bg); border-radius:999px; font-size:.875rem; font-weight:600; transition:filter .25s ease; text-align:center; }
-.site-footer .footer-book-call:hover { filter:brightness(1.1); }
-.site-footer .footer-newsletter > form, .site-footer .footer-newsletter > div { width:100%; }
-.site-footer .footer-signup-field { margin-top:.55rem; padding:.2rem .25rem .2rem .85rem; border-color:color-mix(in srgb,currentColor 12%,transparent); }
-.site-footer .footer-signup-field button { background:#CC991D; color:var(--footer-bg); transition:filter .25s ease; }
-.site-footer .footer-signup-field button:hover { filter:brightness(1.1); }
-.site-footer .site-footer-social:focus-visible { background:#CC991D; color:var(--footer-bg); }
-.site-footer .footer-preferences { opacity:.85; min-height:32px; align-items:center; }
-.site-footer .footer-legal { position:relative; z-index:1; border-top:1px solid rgb(255 255 255 / .1); padding-top:.75rem; padding-bottom:calc(4.25rem + env(safe-area-inset-bottom,0px)); font-size:.75rem; line-height:1.5; }
-.site-footer .footer-legal-inner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem 1.25rem; }
-.site-footer .footer-legal-links { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; }
-.site-footer .footer-legal-links :where(a,button) { margin:0; text-decoration:underline; text-underline-offset:3px; min-height:32px; display:inline-flex; align-items:center; }
-.site-footer .footer-marquee-region { padding-block:.75rem; border-bottom:1px solid rgb(255 255 255 / .08); }
-.site-footer .footer-marquee-controls, .site-footer .footer-marquee-control { display:none; }
-.site-footer .footer-brand > a { line-height:1; }
-.site-footer .footer-brand ul { gap:.4rem; }
-.site-footer .footer-newsletter { gap:.55rem; }
-.site-footer .footer-quick-links > li { min-width:0; }
-.site-footer .footer-legal-inner p { margin:0; }
-@media (min-width:640px) { .site-footer .footer-content { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem 2rem; } }
-@media (min-width:1024px) { .site-footer .footer-content { grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.25fr); gap:clamp(1.25rem,2.5vw,2.5rem); padding-top:1.35rem; } }
-@media (max-width:767px) { .site-footer .footer-nav-link, .site-footer .footer-legal-links :where(a,button), .site-footer .footer-preferences { min-height:44px; } }
-@media (max-width:639px) { .site-footer .footer-legal-inner { justify-content:flex-start; } .site-footer .footer-content > * + * { border-top:1px solid rgb(255 255 255 / .09); padding-top:.8rem; } }
-@media (prefers-reduced-motion:reduce) { .site-footer .site-footer-social, .site-footer .footer-book-call { transition:none; } }
