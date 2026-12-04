@@ -1,0 +1,77 @@
+RELEASE 07 SOURCE AUDIT
+Static syntax/import checks: 357 files; 63 page contracts passed.
+Targeted strict TypeScript: 45 files passed with mocked dependencies.
+New master regression: 7 groups passed.
+Standalone test scripts: 40 passed, 9 unsuccessful.
+FAIL test-about.cjs
+FAIL test-blog-redesign.cjs
+FAIL test-consulting.cjs
+FAIL test-contact-redesign.cjs
+FAIL test-filled-icons.cjs
+FAIL test-home-polish.cjs
+FAIL test-home-upgrade.cjs
+FAIL test-training.cjs
+FAIL test-work-page.cjs
+PASS test-admin-dashboard.cjs
+PASS test-admin-dates.cjs
+PASS test-app-catalog.cjs
+PASS test-appointments.cjs
+PASS test-content-moderation.cjs
+PASS test-cookie-crm.cjs
+PASS test-cv.cjs
+PASS test-data-only.cjs
+PASS test-discovery.cjs
+PASS test-enrollment.cjs
+PASS test-faq-import.cjs
+PASS test-faq-preview.cjs
+PASS test-final-ui.cjs
+PASS test-geo-publishing.cjs
+PASS test-integration-files.cjs
+PASS test-integrations.cjs
+PASS test-master-release.cjs
+PASS test-priority-tools.cjs
+PASS test-private-faq.cjs
+PASS test-problems.cjs
+PASS test-public-search.cjs
+PASS test-recovery-privacy.cjs
+PASS test-release-06e.cjs
+PASS test-remaining-development.cjs
+PASS test-request-security.cjs
+PASS test-restored-home-helpers.cjs
+PASS test-resume-import.cjs
+PASS test-review-notifications.cjs
+PASS test-search-ai-optimization.cjs
+PASS test-search-console.cjs
+PASS test-search-listings.cjs
+PASS test-seo-health.cjs
+PASS test-service-pages.cjs
+PASS test-site-editor.cjs
+PASS test-smart-icons.cjs
+PASS test-testimonial-review-hotfix.cjs
+PASS test-testimonial-submissions.cjs
+PASS test-testimonial-video.cjs
+PASS test-ui-experience.cjs
+PASS test-url-redirects.cjs
+
+--- test-about.cjs
+Error: Unexpected import @/components/seo/PublicGeoSection
+--- test-blog-redesign.cjs
+Error: firebase-admin/app
+--- test-consulting.cjs
+Error: Unexpected import @/components/seo/PublicGeoSection
+--- test-contact-redesign.cjs
+Error: node:crypto
+--- test-filled-icons.cjs
+Error: Cannot find module 'react-icons/fa'
+--- test-home-polish.cjs
+Error: Unexpected module: ./testimonial-video
+--- test-home-upgrade.cjs
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+--- test-training.cjs
+Error: Unexpected import @/components/edit/SiteText
+--- test-work-page.cjs
+Error: @/components/seo/PublicGeoSection
+
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/zwitch/-/zwitch-2.0.4.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-04T20_41_35_593Z-debug-0.log

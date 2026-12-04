@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { firebaseConfigured } from '@/lib/firebase-admin';
 import { MAX_TESTIMONIAL_BODY, parseSubmission } from '@/lib/testimonial-submissions';
-import { saveSubmission } from '@/lib/testimonial-inbox';
+import { saveSubmissionWithReference } from '@/lib/testimonial-inbox';
 export const runtime = 'nodejs';
 const fail = (error: string, status: number) => NextResponse.json({error}, {status, headers: {'Cache-Control':'no-store'}});
 export async function POST(req: Request) {
@@ -28,7 +28,8 @@ export async function POST(req: Request) {
   const data = parseSubmission(value);
   if (!data) return fail('Please check your details, choose 1–5 stars, write 10–800 characters and agree to publication.',400);
   try {
-    if (!(await saveSubmission(data))) return fail('Submission limit reached. Please try again later.',429);
-    return NextResponse.json({ok:true,status:'pending'},{status:201,headers:{'Cache-Control':'no-store'}});
+    const reference=await saveSubmissionWithReference(data);
+    if (!reference) return fail('Submission limit reached. Please try again later.',429);
+    return NextResponse.json({ok:true,status:'pending',reference},{status:201,headers:{'Cache-Control':'no-store'}});
   } catch { console.error('Testimonial submission failed'); return fail('Could not save your feedback. Please try again.',503); }
 }

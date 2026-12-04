@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube, FaFacebookF } from "react-icons/fa";
 import { getSettings } from "@/lib/settings";
+import { newsletterEnabled } from "@/lib/newsletter-store";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { navLinks, site } from "@/data/site";
 
@@ -91,13 +92,14 @@ export async function Footer() {
 
         {/* Column 4: Email signup and social media */}
         <div className="min-w-0 space-y-5">
-          <LeadForm
+          {newsletterEnabled()?<div className="space-y-2"><p className="text-sm font-medium">{cfg.copy_global_footer_ready_to_transform_your_mindset || "Email updates"}</p><Link href="/newsletter" className="footer-nav-link inline-flex min-h-10 items-center rounded-lg border border-current px-4 py-2 text-sm font-semibold">{cfg.copy_global_footer_subscribe || "Subscribe"}</Link><p className="text-xs opacity-70">Confirm your email before receiving updates.</p></div>:<LeadForm
             source="footer"
             variant="footer"
             label={cfg.copy_global_footer_ready_to_transform_your_mindset}
             cta={cfg.copy_global_footer_subscribe}
             success={cfg.copy_global_footer_thanks_for_signing_up}
-          />
+          />}
+          <Link href="/newsletter" className="inline-block text-sm underline underline-offset-4">Newsletter preferences</Link>
           {socials.length > 0 && (
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_follow_me" /></p>

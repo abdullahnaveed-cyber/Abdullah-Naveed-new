@@ -42,7 +42,7 @@ export async function reviewTestimonial(formData: FormData): Promise<void> {
   }
   let saved = false;
   try {
-    saved = await moderateSubmission(id, decision, admin.uid);
+    saved = await moderateSubmission(id, decision, admin.uid, formData.get("videoReviewed") === "on");
   } catch (error) {
     console.error('Testimonial review failed', error);
   }

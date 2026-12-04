@@ -1,0 +1,6 @@
+import Link from 'next/link';
+import {newsletterEnabled} from '@/lib/newsletter-store';
+import NewsletterForm from './NewsletterForm';
+export const dynamic='force-dynamic';
+export const metadata={title:'Newsletter preferences',robots:{index:false,follow:false}};
+export default function NewsletterPage(){return <main className="mx-auto max-w-xl px-6 py-24"><h1 className="mb-4 text-3xl font-semibold">Newsletter preferences</h1><p className="mb-8 text-sm opacity-80">Manage your own email subscription. No contact enquiries or course registrations are automatically enrolled. <Link href="/privacy" className="underline">Privacy policy</Link>.</p><NewsletterForm enabled={newsletterEnabled()}/><p className="mt-6 text-sm opacity-80">Lost your unsubscribe code? <Link href="/contact" className="underline">Contact us</Link> for assistance.</p></main>;}

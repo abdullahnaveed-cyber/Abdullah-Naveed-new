@@ -11,7 +11,8 @@
     "check:todo": "node scripts/check-todo.mjs",
     "test:remaining": "node scripts/test-remaining-development.cjs",
     "check:release": "node scripts/check-release.cjs",
-    "test:security-release": "node scripts/test-release-06e.cjs"
+    "test:security-release": "node scripts/test-release-06e.cjs",
+    "test:master": "node scripts/test-master-release.cjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

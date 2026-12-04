@@ -1,3 +1,4 @@
+import {queueOutbound} from './outbound-store';
 import {FieldValue} from 'firebase-admin/firestore';
 import {createHash,randomUUID} from 'node:crypto';
 import {adminDb} from './firebase-admin';
@@ -33,7 +34,7 @@ export async function runCustomWorkflow(id:string,mode:'manual'|'scheduled'|'web
     if(existing.exists)return 'already-run';
     if(!current.exists||current.get('revision')!==revision)return 'configuration-changed';
     if(mode==='scheduled'&&current.get('enabled')!==true||mode==='webhook'&&current.get('webhookEnabled')!==true)return 'disabled';
-    tx.create(run,{workflowId:id,workflowName:config.name,revision,mode,day,match:config.match,...result,createdAt:FieldValue.serverTimestamp()});return result.state;
+    tx.create(run,{workflowId:id,workflowName:config.name,revision,mode,day,match:config.match,...result,createdAt:FieldValue.serverTimestamp()});if(config.outboundEnabled&&result.state==='attention'&&mode!=='webhook')queueOutbound(tx,run.id,id,revision,now.getTime());return result.state;
   });
 }
 export async function runScheduledCustomWorkflows(now=new Date()){

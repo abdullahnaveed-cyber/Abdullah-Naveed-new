@@ -6,6 +6,7 @@ const field = 'mt-2 w-full rounded-xl border border-ink/15 bg-page px-4 py-3 tex
 const labels = ['Very dissatisfied','Dissatisfied','Neutral','Satisfied','Very satisfied'];
 export function TestimonialSubmissionForm() {
   const [rating,setRating] = useState(0), [hover,setHover] = useState(0), [busy,setBusy] = useState(false), [error,setError] = useState(''), [sent,setSent] = useState(false);
+  const [reference,setReference]=useState('');
   const lock = useRef(false), photoLock = useRef(false);
   const [image,setImage] = useState(''), [photoBusy,setPhotoBusy] = useState(false), [photoError,setPhotoError] = useState('');
   async function choosePhoto(e: ChangeEvent<HTMLInputElement>) {
@@ -27,14 +28,15 @@ export function TestimonialSubmissionForm() {
     const data = new FormData(e.currentTarget);
     lock.current=true;setBusy(true);setError('');
     try {
-      const response = await fetch('/api/testimonials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),role:data.get('role'),audience:data.get('audience'),quote:data.get('quote'),image,photoPrivate: Boolean(image && data.get('photoPrivate')==='on'),rating,reviewEmail:data.get('reviewEmail')==='on',consent:data.get('consent')==='on',website:data.get('website')})});
+      const response = await fetch('/api/testimonials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),role:data.get('role'),audience:data.get('audience'),quote:data.get('quote'),image,photoPrivate: Boolean(image && data.get('photoPrivate')==='on'),rating,videoUrl:data.get('videoUrl'),videoConsent:data.get('videoConsent')==='on',reviewEmail:data.get('reviewEmail')==='on',consent:data.get('consent')==='on',website:data.get('website')})});
       const result = await response.json();
       if (!response.ok || result.status !== 'pending') throw new Error(typeof result.error === 'string' ? result.error : 'Could not submit your feedback.');
+      if(typeof result.reference==='string')setReference(result.reference);
       setSent(true);
     } catch (err) {setError(err instanceof Error ? err.message : 'Please try again.');}
     finally {lock.current=false;setBusy(false);}
   }
-  if (sent) return <div role="status" className="rounded-card border border-brand/30 bg-card p-7 sm:p-10"><p className="text-xs font-semibold uppercase tracking-widest text-brand-dark">Received · Pending review</p><h2 className="mt-3 text-2xl font-semibold text-ink">Thank you for your feedback.</h2><p className="mt-3 leading-relaxed text-muted">Your testimonial has been submitted. It will only appear on the website if approved.</p><a href="/" className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 font-semibold text-ink">Back to homepage</a></div>;
+  if (sent) return <div role="status" className="rounded-card border border-brand/30 bg-card p-7 sm:p-10"><p className="text-xs font-semibold uppercase tracking-widest text-brand-dark">Received · Pending review</p><h2 className="mt-3 text-2xl font-semibold text-ink">Thank you for your feedback.</h2><p className="mt-3 leading-relaxed text-muted">Your testimonial has been submitted. It will only appear on the website if approved.</p><p className="mt-3 break-all text-sm">Save your private reference: {reference||'Contact support'}. <a href="/testimonials/preferences" className="underline">Verify your email or withdraw feedback</a>.</p><a href="/" className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 font-semibold text-ink">Back to homepage</a></div>;
   return <form onSubmit={submit} className="min-w-0 space-y-6 rounded-card border border-ink/10 bg-card p-5 shadow-sm sm:p-8">
     <div><h2 className="text-xl font-semibold text-ink">Share your feedback</h2><p className="mt-2 text-sm text-muted">Required fields are marked with an asterisk.</p></div>
     <fieldset className="min-w-0"><legend className="text-sm font-semibold text-ink">Your overall rating *</legend><div className="mt-3 flex flex-wrap gap-1" onMouseLeave={()=>setHover(0)}>{labels.map((label,i)=><label key={label} onMouseEnter={()=>setHover(i+1)} className="relative cursor-pointer"><input type="radio" name="rating" value={i+1} checked={rating===i+1} onChange={()=>setRating(i+1)} required className="peer sr-only" aria-label={`${i+1} out of 5 — ${label}`}/><span className="grid h-11 w-11 place-items-center rounded-lg peer-focus-visible:ring-2 peer-focus-visible:ring-brand-dark"><Star size={30} fill={i<(hover||rating)?'currentColor':'none'} className={i<(hover||rating)?'text-brand-dark':'text-muted'} aria-hidden="true"/></span></label>)}</div><p className="mt-2 text-sm text-muted">{rating ? `${rating}/5 — ${labels[rating-1]}` : 'Select your rating'}</p></fieldset>
@@ -52,6 +54,7 @@ export function TestimonialSubmissionForm() {
       {photoBusy && <p role="status" className="mt-2 text-xs text-muted">Processing picture…</p>}
       {photoError && <p role="alert" className="mt-2 text-sm text-red-700">{photoError}</p>}
     </div>
+    <label className="block text-sm font-semibold">Video link (optional)<input name="videoUrl" type="url" maxLength={500} placeholder="Public YouTube or Vimeo link" className={field}/></label><label className="flex gap-3 text-sm"><input type="checkbox" name="videoConsent"/><span>If I supplied a video link, I have permission and agree that the video may be displayed publicly after review.</span></label>
     <div hidden aria-hidden="true"><label>Leave blank<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     <label className="flex items-start gap-3 text-sm leading-relaxed text-muted"><input type="checkbox" name="consent" required className="mt-1 h-4 w-4 shrink-0 accent-current"/><span>I agree that my name, role, rating and feedback may be published after review. My optional photo may be published only if I have not chosen to keep it private. My email will remain private. <a href="/privacy" className="underline">Privacy policy</a>.</span></label>
     <label className="flex items-start gap-3 text-sm leading-relaxed text-muted"><input type="checkbox" name="reviewEmail" className="mt-1 h-4 w-4 shrink-0 accent-current"/><span>Email me once my testimonial has been reviewed (optional). This is not a marketing subscription.</span></label>

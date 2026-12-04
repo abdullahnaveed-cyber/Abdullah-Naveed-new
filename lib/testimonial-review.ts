@@ -28,7 +28,7 @@ export async function editPendingSubmission(id: string, input: unknown, adminId:
 
 // Create the public record and record the decision atomically. The deterministic
 // public ID keeps the existing content-editor privacy check working.
-export async function moderateSubmission(id: string, decision: 'approve' | 'reject', adminId: string): Promise<boolean> {
+export async function moderateSubmission(id: string, decision: 'approve' | 'reject', adminId: string, videoReviewed = false): Promise<boolean> {
   if (!ID.test(id) || !adminId || (decision !== 'approve' && decision !== 'reject')) return false;
   const db = adminDb();
   const ref = db.collection('testimonialSubmissions').doc(id);
@@ -44,7 +44,7 @@ export async function moderateSubmission(id: string, decision: 'approve' | 'reje
       return true;
     }
     const data = reviewedSubmission(raw);
-    if (!data) return false;
+    if (!data || (data.videoUrl && !videoReviewed)) return false;
     if ((await tx.get(publicRef)).exists) return false;
     tx.create(publicRef, {
       ...publicationFields(data),

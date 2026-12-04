@@ -13,7 +13,7 @@ export async function applyTestimonialPrivacy(id:string,kind:'remove-photo'|'wit
  if(!ID.test(id)||!actor||!['remove-photo','withdraw'].includes(kind))throw Error('Invalid privacy request');
  const db=adminDb(),privateRef=db.collection('testimonialSubmissions').doc(id),publicRef=db.collection('testimonials').doc('submission-'+id);
  await db.runTransaction(async tx=>{const original=(await tx.get(privateRef)).data(),current=await tx.get(publicRef);if(!original||!['pending','approved','rejected','withdrawn'].includes(original.status))throw Error('Missing submission');
- if(kind==='withdraw'){if(current.exists)tx.delete(publicRef);tx.update(privateRef,{status:'withdrawn',photoPrivate:true,image:FieldValue.delete(),withdrawnAt:FieldValue.serverTimestamp(),withdrawnBy:actor});}
+ if(kind==='withdraw'){if(current.exists)tx.delete(publicRef);tx.update(privateRef,{status:'withdrawn',photoPrivate:true,image:FieldValue.delete(),videoUrl:FieldValue.delete(),videoConsent:FieldValue.delete(),withdrawnAt:FieldValue.serverTimestamp(),withdrawnBy:actor});}
  else {if(current.exists)tx.update(publicRef,{image:FieldValue.delete(),updatedAt:FieldValue.serverTimestamp()});tx.update(privateRef,{image:FieldValue.delete(),photoPrivate:true,photoRemovedAt:FieldValue.serverTimestamp(),photoRemovedBy:actor});}
  });
 }

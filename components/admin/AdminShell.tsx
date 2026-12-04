@@ -11,6 +11,8 @@ const groups = [
     { label: "Automation studio", href: "/admin/automation", icon: Wrench },
     { label: "Leads", href: "/admin/leads", icon: Inbox },
     { label: "Appointments", href: "/admin/appointments", icon: CalendarDays },
+    { label: "Business reports", href: "/admin/reports", icon: LayoutDashboard },
+    { label: "Newsletter", href: "/admin/marketing", icon: Inbox },
   ] },
   { title: "Professional profile", items: [
     { label: "Work experience", href: "/admin/content/roles", icon: UserRound },
@@ -26,6 +28,8 @@ const groups = [
     { label: "Content recovery", href: "/admin/recovery", icon: FileText },
     { label: "Media library", href: "/admin/media", icon: Briefcase },
     { label: "Blog posts", href: "/admin/content/posts", icon: FileText },
+    { label: "Scheduled publishing", href: "/admin/publishing", icon: CalendarDays },
+    { label: "Staff draft review", href: "/admin/staff-review", icon: FileText },
     { label: "Courses", href: "/admin/content/courses", icon: GraduationCap },
     { label: "Professional affiliations", href: "/admin/content/affiliations", icon: Briefcase },
     { label: "Selected work", href: "/admin/content/work", icon: Briefcase },

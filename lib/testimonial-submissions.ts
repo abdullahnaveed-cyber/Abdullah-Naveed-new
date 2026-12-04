@@ -1,3 +1,4 @@
+import {testimonialVideo} from './testimonial-video';
 // Public submission validation and an explicit publication allowlist.
 export const MAX_TESTIMONIAL_TEXT_BODY = 8192;
 export const MAX_TESTIMONIAL_IMAGE = 150_000;
@@ -30,7 +31,7 @@ export function validTestimonialImage(value: unknown): value is string {
   }
   return false;
 }
-export type Submission = { name: string; email: string; role: string; audience: 'student' | 'client'; quote: string; rating: number; consent: true; image?: string; photoPrivate?: boolean; reviewEmail?: true };
+export type Submission = { name: string; email: string; role: string; audience: 'student' | 'client'; quote: string; rating: number; consent: true; image?: string; photoPrivate?: boolean; reviewEmail?: true; videoUrl?:string; videoConsent?:true };
 export type ReviewStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn';
 export function parseSubmission(value: unknown): Submission | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -41,11 +42,13 @@ export function parseSubmission(value: unknown): Submission | null {
   if (x.photoPrivate !== undefined && typeof x.photoPrivate !== 'boolean') return null;
   if (x.reviewEmail !== undefined && typeof x.reviewEmail !== 'boolean') return null;
   const image = x.image;
+  let videoUrl:string|undefined;
+  if(x.videoUrl!==undefined&&x.videoUrl!==''){if(typeof x.videoUrl!=='string'||x.videoUrl.length>500||x.videoConsent!==true)return null;const video=testimonialVideo(x.videoUrl);if(!video||!(['youtube','vimeo'].includes(video.kind)))return null;videoUrl=video.src;}
   if (image !== undefined && image !== '' && !validTestimonialImage(image)) return null;
-  return { name, email, role, quote, audience: x.audience, rating: x.rating, consent: true, ...(x.reviewEmail === true ? {reviewEmail:true as const} : {}), ...(typeof image === 'string' && image ? {image, ...(x.photoPrivate === true ? {photoPrivate:true} : {})} : {}) };
+  return { name, email, role, quote, audience: x.audience, rating: x.rating, consent: true, ...(videoUrl?{videoUrl,videoConsent:true as const}:{}), ...(x.reviewEmail === true ? {reviewEmail:true as const} : {}), ...(typeof image === 'string' && image ? {image, ...(x.photoPrivate === true ? {photoPrivate:true} : {})} : {}) };
 }
 export function publicationFields(data: Submission) {
-  return { name: data.name, role: data.role, quote: data.quote, audience: data.audience, rating: data.rating, ...(data.image && data.photoPrivate !== true ? {image: data.image} : {}), hidden: false, order: 0 };
+  return { name: data.name, role: data.role, quote: data.quote, audience: data.audience, rating: data.rating, ...(data.image && data.photoPrivate !== true ? {image: data.image} : {}), ...(data.videoConsent===true&&data.videoUrl?{videoUrl:data.videoUrl}:{}), hidden: false, order: 0 };
 }
 // Check both a per-email quota and an installation-wide hourly quota in a transaction.
 export function nextQuota(data: { count?: unknown; until?: unknown } | undefined, now: number, max: number, windowMs: number) {

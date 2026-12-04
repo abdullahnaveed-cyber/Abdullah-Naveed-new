@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from './firebase-admin';
 import { nextQuota, parseSubmission, publicationFields, type Submission } from './testimonial-submissions';
-export async function saveSubmission(data: Submission): Promise<boolean> {
+export async function saveSubmissionWithReference(data: Submission): Promise<string|null> {
   const db = adminDb();
   const emailKey = createHash('sha256').update(data.email).digest('hex');
   const quota = db.collection('testimonialSubmissionLimits');
@@ -14,12 +14,13 @@ export async function saveSubmission(data: Submission): Promise<boolean> {
     const [a,b] = await Promise.all([tx.get(perEmail),tx.get(global)]);
     const one = nextQuota(a.data(), now, 3, 24 * 60 * 60_000);
     const all = nextQuota(b.data(), now, 150, 60 * 60_000);
-    if (!one || !all) return false;
+    if (!one || !all) return null;
     tx.set(perEmail, one); tx.set(global, all);
     tx.create(ref, {...data, status: 'pending', createdAt: FieldValue.serverTimestamp()});
-    return true;
+    return ref.id;
   });
 }
+export async function saveSubmission(data:Submission):Promise<boolean>{return Boolean(await saveSubmissionWithReference(data));}
 // Never write public records before this explicit, authenticated admin action.
 export async function moderateSubmission(id: string, decision: 'approve' | 'reject', reviewer: string) {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || (decision !== 'approve' && decision !== 'reject')) throw new Error('Invalid review action.');

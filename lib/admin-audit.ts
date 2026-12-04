@@ -2,7 +2,7 @@ import { FieldValue, type Transaction } from 'firebase-admin/firestore';
 import { adminDb } from './firebase-admin';
 import type { WorkspaceRole } from './access-policy';
 export const AUDIT_COLLECTION = 'adminAuditEvents';
-export const auditActions = ['session-created','content-edited','content-archived','content-restored','revision-restored','content-backup-exported'] as const;
+export const auditActions = ['session-created','content-edited','content-archived','content-restored','revision-restored','content-backup-exported','content-scheduled','content-schedule-cancelled','content-scheduled-published','staff-proposal-reviewed'] as const;
 export type AuditAction = typeof auditActions[number];
 export function auditRecord(actor: string, role: WorkspaceRole, action: AuditAction, collection = '') {
   if (!actor || actor.length > 128) throw Error('Invalid audit actor');

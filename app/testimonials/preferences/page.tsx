@@ -1,0 +1,5 @@
+import Link from 'next/link';
+import {testimonialPreferencesEnabled} from '@/lib/testimonial-preferences';
+import PreferencesForm from './PreferencesForm';
+export const dynamic='force-dynamic';export const metadata={title:'Testimonial preferences',robots:{index:false,follow:false}};
+export default function PreferencesPage(){return <section className="mx-auto max-w-xl px-5 py-16"><h1 className="mb-4 text-3xl font-semibold">Testimonial preferences</h1><p className="mb-5 text-sm text-muted">Use your private reference and original email to verify mailbox access or withdraw publication. Verification does not establish your identity or approve feedback. Withdrawal removes the public testimonial and its active private portrait/video link; private text and rating may be retained.</p>{testimonialPreferencesEnabled()?<PreferencesForm/>:<p className="text-sm">Self-service is currently unavailable.</p>}<p className="mt-5 text-sm">Lost your reference? <Link className="underline" href="/contact">Contact us</Link> to request assistance.</p></section>;}
