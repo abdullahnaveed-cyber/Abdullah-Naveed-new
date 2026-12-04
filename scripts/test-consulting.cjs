@@ -1,3 +1,4 @@
+const pageFixtures=require('./page-test-fixtures.cjs');
 // Run from the project root with node scripts/test-consulting.cjs after npm install.
 // Exercises the actual server page with mocked readers/JSX, not a Next.js production build.
 const fs = require('node:fs');
@@ -25,7 +26,7 @@ const compile = file => {
 };
 function load(file, dependencies = {}) {
   const mod = {exports:{}};
-  new Function('require','module','exports',compile(file))(name=>{if(Object.hasOwn(dependencies,name))return dependencies[name];throw Error('Unexpected import '+name);},mod,mod.exports);
+  new Function('require','module','exports',compile(file))(name=>{if(Object.hasOwn(pageFixtures,name))return pageFixtures[name];if(Object.hasOwn(dependencies,name))return dependencies[name];throw Error('Unexpected import '+name);},mod,mod.exports);
   return mod.exports;
 }
 const icons = load('lib/smart-icons.ts');
@@ -46,7 +47,7 @@ async function page(data) {
   '@/lib/seo':{buildMetadata:x=>x},'@/lib/jsonld':{breadcrumb:x=>x,faqLd:x=>x},'@/components/JsonLd':{JsonLd:({data})=>el('script',{type:'application/ld+json',children:JSON.stringify(data)})},'@/components/EditableSection':{EditableSection:({children,id})=>el('div',{'data-edit-section':id,children})},
   '@/components/icons/SmartIcon':{SmartIcon:({title,context='service',secondary='',fields={},legacyUrl,size})=>el('span',{'data-test-icon':icons.resolveIcon(fields,title,context,secondary,legacyUrl).name,children:icon({size})})},'@/lib/content':reader,'@/lib/settings':{getSettings:async()=>data.cfg},'@/lib/problems':problems,'@/lib/pages':{getPage:async()=>data.page},'@/lib/home-content':home,'./consulting.module.css':{default:Object.fromEntries([...classes].map(c=>[c,c]))}
  });
- assert.equal(route.revalidate,60); assert.equal(route.metadata.path,'/consulting');
+ assert.equal(route.revalidate,60); assert.equal((await route.generateMetadata()).path,'/consulting');
  return render(await route.default());
 }
 (async()=>{

@@ -36,14 +36,14 @@ async function main() {
   const l = load(path.join(root,'lib/home-layout.ts'));
   const a = load(path.join(root,'lib/activities.ts'));
   const logo = 'data:image/png;base64,AAAA';
-  assert.equal((await c.getAffiliations()).length, 5);
+  assert.equal((await c.getAffiliations()).length, 0);
   rows.affiliations = { first: {name:'SMIT', status:'past', logo, href:'https://example.org', order:1}, hidden: {name:'NexSkill', hidden:true}, added: {name:'New Institute', status:'current', order:2} };
   const orgs = await c.getAffiliations();
   assert.equal(orgs.filter(o => o.name === 'SMIT').length,1);
   assert.equal(orgs.find(o => o.name === 'SMIT').logo,logo);
   assert.equal(orgs.find(o => o.name === 'SMIT').status,'past');
   assert.ok(!orgs.some(o => o.name === 'NexSkill'));
-  assert.ok(orgs.some(o => o.name === 'ASWA Digital'));
+  assert.ok(!orgs.some(o => o.name === 'ASWA Digital')); // no fabricated default records
   assert.ok(orgs.some(o => o.name === 'New Institute'));
   rows.work = { a:{title:'Legacy project',client:'Existing',summary:'Original',order:1,image:logo}, b:{title:'Hidden home',hideOnHome:true,order:2}, c:{title:'New',challenge:'C',strategy:'S',execution:'E',results:'R',order:3,href:'https://example.org'}, d:{title:'Fourth',order:4}, e:{title:'Fifth',order:5} };
   const work = await c.getWork();
@@ -56,11 +56,11 @@ async function main() {
   assert.equal(h.workPath('a'),'/work-with-me/a');
   assert.equal(h.workPath('../bad'),undefined);
   for (const bad of ['javascript:alert(1)','//evil.test','/\\evil.test','https://u:p@evil.test']) assert.equal(h.safeLink(bad),undefined);
-  rows.testimonials = { a:{name:'Old client',quote:'Feedback',order:2}, b:{name:'Student',quote:'Feedback',audience:'student',image:logo,videoUrl:'https://example.org/video'}, c:{name:'Hidden',quote:'Private',hidden:true}, d:{name:'Client 2',quote:'Feedback',order:1}, e:{name:'Empty',quote:''} };
+  rows.testimonials = { a:{name:'Old client',quote:'Feedback',order:2}, b:{name:'Student',quote:'Feedback',audience:'student',image:logo,videoUrl:'https://www.youtube.com/watch?v=dQw4w9WgXcQ'}, c:{name:'Hidden',quote:'Private',hidden:true}, d:{name:'Client 2',quote:'Feedback',order:1}, e:{name:'Empty',quote:''} };
   const ts = await c.getAudienceTestimonials();
   assert.deepEqual(ts.client.map(t=>t.name),['Client 2','Old client']);
   assert.equal(ts.student[0].image,logo);
-  assert.equal(ts.student[0].videoUrl,'https://example.org/video');
+  assert.equal(ts.student[0].videoUrl,'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   assert.deepEqual(await b.getLatestPublishedPosts(),[]);
   rows.posts = { one:{title:'One',published:true,date:'2025-01-01'}, two:{title:'Two',published:true,date:'2025-02-01'}, three:{title:'Three',published:true,date:'2025-03-01',image:logo}, four:{title:'Four',published:true,date:'2025-04-01'}, draft:{title:'Draft',published:false,date:'2030-01-01'} };
   const posts = await b.getLatestPublishedPosts();
@@ -76,7 +76,7 @@ async function main() {
   assert.deepEqual((await a.getActivities()).filter(x=>x.featured).map(x=>x.slug),['live']);
   configured=false;
   assert.deepEqual(await b.getLatestPublishedPosts(),[]);
-  assert.equal((await c.getAffiliations()).length,5);
-  console.log('Home upgrade mock tests passed: affiliations/legacy fallback, project selection and details, unsafe URLs, testimonial visibility and ordering, published articles, layout migration, activity visibility.');
+  assert.equal((await c.getAffiliations()).length,0);
+  console.log('Home upgrade mock tests passed: saved-only affiliations, project selection and details, unsafe URLs, testimonial visibility and ordering, published articles, layout migration, activity visibility.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

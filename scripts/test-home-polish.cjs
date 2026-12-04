@@ -1,3 +1,4 @@
+const pageFixtures=require('./page-test-fixtures.cjs');
 // Isolated source/JSX tests. Does not connect to Firebase or run Next.js.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,7 +14,7 @@ function load(rel, stubs = {}) {
   const m = { exports:{} };
   new Function('require','module','exports',out.outputText)(key => {
     if (key === 'react/jsx-runtime') return {jsx:element,jsxs:element,Fragment};
-    if (key in stubs) return stubs[key];
+    if (key in stubs) return stubs[key]; if(Object.hasOwn(pageFixtures,key))return pageFixtures[key]; if(key==='@/lib/settings')return {getSettings:async()=>pageFixtures['@/components/edit/SiteText'].useSiteCopy()}; if(key==='./TestimonialVideo')return {__esModule:true,default:()=>null}; if(key==='next/link')return {__esModule:true,default:p=>element('a',p)}; if(key==='./testimonial-video'||key==='@/lib/testimonial-video')return load('lib/testimonial-video.ts');
     throw new Error('Unexpected module: '+key);
   },m,m.exports);
   return m.exports;
@@ -50,21 +51,21 @@ async function main() {
   authorized=false;await assert.rejects(actions.showHomeTestimonials(),/unauthorized/);assert.equal(writes,2);
   const proof = load('components/sections/ProofStrip.tsx',{'@/lib/content':{getAffiliations:async()=>[{name:'Current',status:'current',logo:'/a.png'},{name:'Past',status:'past'}]}});
   const org = await proof.ProofStrip();assert.match(text(org),/Currently associated with Current Previously associated with Past/);
-  assert.equal(select(org,'li').length,2);assert.ok(select(org,'li').every(n=>n.props.className.includes('max-w-[160px]')));
+  assert.equal(select(org,'li').length,2);assert.ok(select(org,'li').every(n=>n.props.className.includes('min-w-0')));
   const icon = ()=>null;
-  const tsx = load('components/sections/Testimonials.tsx',{'react':{useState:()=>['client',()=>{}]},'@/components/icons/FilledIcons':{Quote:icon,UserRound:icon,ArrowUpRight:icon}}).default;
+  const tsx = load('components/sections/Testimonials.tsx',{'react':{useState:v=>[v,()=>{}],useRef:v=>({current:v}),useEffect:()=>{}},'@/components/icons/FilledIcons':{Quote:icon,UserRound:icon,ArrowUpRight:icon}}).default;
   const onlyStudent = tsx({items:[{id:'1',name:'Student',quote:'Actual feedback',kind:'student'}]});
   assert.match(text(onlyStudent),/Actual feedback/);assert.equal(select(onlyStudent,'section')[0].props.id,'testimonials');assert.equal(tsx({items:[]}),null);
   let project = {id:'a',title:'Example project',summary:'Overview',client:'Client',challenge:'Challenge text',results:'',image:'/project.png'};
   let visible=true;
   const page = load('app/work-with-me/[id]/page.tsx',{
     'next/link':p=>element('a',p),'next/navigation':{notFound:()=>{throw Error('404');}},'@/components/icons/FilledIcons':{ArrowLeft:icon,ArrowUpRight:icon},
-    '@/lib/content':{getWorkItem:async()=>project},'@/lib/pages':{getPage:async()=>({visible})},'@/lib/seo':{buildMetadata:p=>p},'@/lib/jsonld':{breadcrumb:()=>({})},'@/components/JsonLd':{JsonLd:()=>null},'@/components/layout/PageParts':{CtaBand:p=>element('div',{children:p.title})},'@/components/ui/button':{Button:p=>element('a',p)}
+    '@/lib/content':{getWorkItem:async()=>project,getWork:async()=>[project]},'@/lib/pages':{getPage:async()=>({visible})},'@/lib/seo':{buildMetadata:p=>p},'@/lib/jsonld':{breadcrumb:()=>({})},'@/components/JsonLd':{JsonLd:()=>null},'../ProjectCard':{WorkProjectCard:()=>null},'../work.module.css':{__esModule:true,default:new Proxy({},{get:(_,k)=>k})},'@/lib/home-content':load('lib/home-content.ts'),'@/components/layout/PageParts':{CtaBand:p=>element('div',{children:p.title})},'@/components/ui/button':{Button:p=>element('a',p)}
   });
   const params = {params:Promise.resolve({id:'a'})};
-  const detail=await page.default(params);assert.match(text(detail),/Example project/);assert.match(text(detail),/Challenge text/);assert.equal(select(detail,'img').length,1);assert.equal(select(detail,'section').length,1);assert.ok(select(detail,'a').some(a=>a.props.href==='/work-with-me#work'));
+  const detail=await page.default(params);assert.match(text(detail),/Example project/);assert.match(text(detail),/Challenge text/);assert.equal(select(detail,'img').length,1);assert.equal(select(detail,'section').length,2);assert.ok(select(detail,'a').some(a=>a.props.href==='/work-with-me#work'));
   assert.equal((await page.generateMetadata(params)).path,'/work-with-me/a');
-  project={id:'a',title:'No image',summary:'Overview',client:''};const sparse=await page.default(params);assert.equal(select(sparse,'img').length,0);assert.equal(select(sparse,'aside').length,0);assert.equal(select(sparse,'section').length,0);
+  project={id:'a',title:'No image',summary:'Overview',client:''};const sparse=await page.default(params);assert.equal(select(sparse,'img').length,0);assert.equal(select(sparse,'aside').length,0);assert.equal(select(sparse,'section').length,1);
   visible=false;await assert.rejects(page.default(params),/404/);
   console.log('Home polish checks passed: testimonial eligibility, authenticated targeted visibility update, compact affiliations, student-only rendering, case-study content/empty states/metadata and hidden-page protection.');
 }
