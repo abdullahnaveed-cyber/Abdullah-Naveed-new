@@ -137,3 +137,20 @@
 [data-ui-admin] .admin-overview-icon[data-tone="blue"] { background:#e4effc; color:#285886; }
 [data-ui-admin] .admin-quick-action { transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease; }
 [data-ui-admin] .admin-quick-action:hover { background:#faf8f3; border-color:#e5d8b6; box-shadow:0 3px 12px -8px #18191e44; }
+
+/* Release 07.2: shared hero text flow. Preserve portrait and original name tint. */
+.public-hero-reflow { min-height: max(100svh, 38rem); }
+.public-hero-heading { padding-top: clamp(10rem, 31svh, 22rem); }
+.public-hero-greeting { margin: 0 0 .45rem .12em; font-size: clamp(1.25rem, 3.1vw, 2.65rem); }
+.public-hero-description { margin: .85rem 0 0 .12em; overflow-wrap: anywhere; }
+.public-hero-role-flow { padding-top: 1.5rem; margin-right: 1.25rem; padding-bottom: 2rem; }
+@media (min-width: 768px) {
+  .public-hero-heading { padding-top: clamp(10rem, 31svh, 24rem); }
+  .public-hero-description { max-width: min(20rem, 30vw); }
+  .public-hero-role-flow { margin-right: 2.5rem; padding-bottom: 3rem; }
+}
+@media (max-width: 767px) {
+  .public-hero-heading { padding-top: clamp(9.5rem, 25svh, 15rem); }
+  .public-hero-description { max-width: min(20rem, calc(100% - 1rem)); }
+  .public-hero-greeting, .public-hero-description { text-shadow: 0 1px 8px var(--hero-bg), 0 0 3px var(--hero-bg); }
+}

@@ -3,7 +3,7 @@ import { site } from "@/data/site";
 import { getSettings } from "@/lib/settings";
 import { HeroRoles } from "./HeroRoles";
 
-// Same text rendered twice: back layer behind the portrait, front layer clipped to the right half.
+// Keep the original pixel name styling behind the portrait.
 function Name({ first, last, className = "" }: { first: string; last: string; className?: string }) {
   return (
     <span className={`block font-pixel font-bold uppercase leading-[0.9] tracking-normal ${className}`}>
@@ -22,6 +22,19 @@ export async function Hero() {
 
   const [first, ...rest] = (cfg.heroName || site.name).trim().split(/\s+/);
   const last = rest.join(" ") || first;
+  // The saved greeting may contain a name placeholder or the old literal name.
+  // The name already has its own H1; do not repeat it in the smaller greeting.
+  const savedGreeting = (cfg.heroGreeting || "Hi, I’m {name}.").trim();
+  const nameSuffixes = ["{name}", `${first} ${last}`, first];
+  let greeting = savedGreeting;
+  for (const suffix of nameSuffixes) {
+    const withoutPunctuation = greeting.replace(/[.!?,]+$/, "").trimEnd();
+    if (withoutPunctuation.toLowerCase().endsWith(` ${suffix.toLowerCase()}`)) {
+      greeting = withoutPunctuation.slice(0, -suffix.length).trimEnd();
+      break;
+    }
+  }
+  greeting = greeting.replaceAll("{name}", first).trim() || "Hi, I’m";
 
   // Photo controls from Site settings: size, and the point the photo is anchored to.
   const zoom = Math.min(200, Math.max(50, num(cfg.heroZoom, 100))) / 100;
@@ -30,11 +43,24 @@ export async function Hero() {
   const photoStyle = { transform: `scale(${zoom})`, transformOrigin: `${x}% ${y}%`, objectPosition: `${x}% ${y}%` } as CSSProperties;
 
   return (
-    <section className="public-hero grain relative isolate min-h-[100svh] overflow-hidden bg-[var(--hero-bg)]">
-      {/* Layer 0: full name behind the portrait (this is the page H1) */}
-      <h1 aria-label={`${first} ${last}`} className={`absolute inset-x-0 bottom-[36%] z-0 px-3 text-[#c9a227]/25 md:bottom-[34%] ${size}`}>
-        <Name first={first} last={last} />
-      </h1>
+    <section className="public-hero public-hero-reflow grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[var(--hero-bg)]">
+      {/* Intro, name and description share the same vertical flow. The portrait
+          still overlays the name, while greeting and copy stay readable above it. */}
+      <div className="public-hero-heading relative px-3">
+        <p className="public-hero-greeting relative z-40 font-pixel font-bold leading-none tracking-normal text-ink">
+          {greeting}
+        </p>
+        <h1 aria-label={`${first} ${last}`} className={`relative z-0 text-[#c9a227]/25 ${size}`}>
+          <Name first={first} last={last} />
+          {/* Preserve the original two-layer tint without duplicating accessible text. */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <Name first={first} last={last} />
+          </span>
+        </h1>
+        <p className="public-hero-intro public-hero-description relative z-40 text-left text-sm leading-snug text-ink/80">
+          {cfg.valueStatement}
+        </p>
+      </div>
 
       {/* Layer 1: portrait */}
       <div className="absolute inset-x-0 bottom-0 top-14 z-10 mx-auto w-[min(100%,760px)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]">
@@ -46,11 +72,6 @@ export async function Hero() {
             <path d="M30 520c0-120 80-190 170-190s170 70 170 190z" fill="currentColor" />
           </svg>
         )}
-      </div>
-
-      {/* Layer 2: right half of the name in front, semi-transparent and blended */}
-      <div aria-hidden="true" className={`absolute inset-x-0 bottom-[36%] z-0 px-3 text-[#c9a227]/25 md:bottom-[34%] ${size}`}>
-        <Name first={first} last={last} />
       </div>
 
       {/* Gradient: shaped like the reference. Strongest in the bottom-left corner, a second tone lower right,
@@ -72,14 +93,8 @@ export async function Hero() {
         <path d="M34 80 L58 44 L82 80 Z" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.55)" />
       </svg>
 
-      {/* Intro line, top-left */}
-      <p className="public-hero-intro absolute left-5 top-24 z-40 max-w-[15rem] text-left text-sm leading-snug text-ink/80 md:left-10 md:top-28 md:max-w-xs">
-        <span className="block text-base italic text-ink">{(cfg.heroGreeting || "Hi, I’m {name}.").replaceAll("{name}", first)}</span>
-        {cfg.valueStatement}
-      </p>
-
-      {/* Role lines, bottom-right (slightly bolder) */}
-      <div className="public-hero-roles absolute right-5 bottom-8 z-40 md:right-10 md:bottom-12 [&_*]:!font-semibold">
+      {/* Roles stay bottom-right; flow spacing prevents collisions with longer copy. */}
+      <div className="public-hero-roles public-hero-role-flow relative z-40 ml-auto mt-auto [&_*]:!font-semibold">
         <HeroRoles roles={roles} />
       </div>
     </section>
