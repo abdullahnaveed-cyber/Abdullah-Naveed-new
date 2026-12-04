@@ -1,3 +1,4 @@
+import { getPublicEntity } from "@/lib/public-entity";
 import { SiteText } from "@/components/edit/SiteText";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -32,7 +33,7 @@ const components = {
   h3: ({children}:{children?:ReactNode})=><h3 id={slugify(text(children))}>{children}</h3>,
 };
 export default async function PostPage({ params }: Params) {
-  const [post,page,cfg] = await Promise.all([getPost((await params).slug),getPage("blog"),getSettings()]);
+  const [post,page,cfg,entity] = await Promise.all([getPost((await params).slug),getPage("blog"),getSettings(),getPublicEntity()]);
   if (!post||page?.visible===false) notFound();
   const others=(await getPosts()).filter(p=>p.slug!==post.slug);
   const related=[...others.filter(p=>p.category===post.category),...others.filter(p=>p.category!==post.category)].slice(0,3);
@@ -41,7 +42,7 @@ export default async function PostPage({ params }: Params) {
   const toc=headings.filter((h,i)=>h.id&&headings.findIndex(x=>x.id===h.id)===i);
   const name=cfg.heroName||site.name;
   return <div className={s.page}>
-    <JsonLd data={siteGraphFromSettings(cfg)}/><JsonLd data={articleLd(meta)}/><JsonLd data={breadcrumb([["Home","/"],["Blog","/blog"],[post.title,`/blog/${post.slug}`]])}/>
+    <JsonLd data={siteGraphFromSettings(cfg, entity)}/><JsonLd data={articleLd(meta)}/><JsonLd data={breadcrumb([["Home","/"],["Blog","/blog"],[post.title,`/blog/${post.slug}`]])}/>
     <article className={`${s.container} ${s.hero}`} aria-labelledby="post-title">
       <nav className={s.breadcrumb} aria-label="Breadcrumb"><Link href="/"><SiteText name="copy_blog_detail_template_home" /></Link><span aria-hidden="true">/</span><Link href="/blog"><SiteText name="copy_blog_detail_template_blog" /></Link><span aria-hidden="true">/</span><span aria-current="page"><SiteText name="copy_blog_detail_template_article" /></span></nav>
       <header className={s.articleHero}><Link className={s.eyebrow} href={`${blogHref(post.category)}#articles`}>{post.category}</Link><h1 id="post-title">{post.title}</h1>{post.description&&<p className={s.intro}>{post.description}</p>}<div className={s.byline}><Link href="/about" className={s.bylineAuthor}>{photo?<img src={photo} alt=""/>:<span className={s.avatar}><UserRound size={19}/></span>}<span>{name}</span></Link><PostMetaLine post={post}/></div></header>

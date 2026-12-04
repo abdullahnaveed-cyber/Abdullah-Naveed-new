@@ -1,3 +1,4 @@
+import { getPublicEntity } from "@/lib/public-entity";
 import { PublicGeoSection } from "@/components/seo/PublicGeoSection";
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
@@ -29,8 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 60;
 
 export default async function Home() {
-  const [courses, work, testimonials, cfg, faqItems, layout, problemItems, services] = await Promise.all([
-    getCourses(), getWork(), getAudienceTestimonials(), getSettings(), getFaqs("home"), getHomeLayout(), getProblems(), getServices("workWithMe"),
+  const [courses, work, testimonials, cfg, faqItems, layout, problemItems, services, entity] = await Promise.all([
+    getCourses(), getWork(), getAudienceTestimonials(), getSettings(), getFaqs("home"), getHomeLayout(), getProblems(), getServices("workWithMe"), getPublicEntity(),
   ]);
 
   const sections: Record<SectionKey, ReactNode> = {
@@ -71,7 +72,7 @@ export default async function Home() {
 
   return (
     <>
-      <JsonLd data={siteGraphFromSettings(cfg)} />
+      <JsonLd data={siteGraphFromSettings(cfg, entity)} />
       {layout.some(s => s.key === "faq" && s.visible) && faqItems.length > 0 && <JsonLd data={faqLd(faqItems)} />}
       {layout.filter((s) => s.visible).map((s) => (
         <Fragment key={s.key}>

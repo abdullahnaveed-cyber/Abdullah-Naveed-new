@@ -11,7 +11,7 @@ export async function savePublicEntity(fd:FormData):Promise<{error?:string}|void
   await requireAdmin();
   let value;try{value=parsePublicEntity(fd);}catch(e){return {error:e instanceof Error?e.message:'Invalid fields.'};}
   try{await adminDb().collection('settings').doc('publicEntity').set(value,{merge:true});}catch{return {error:'Could not save public entity settings.'};}
-  revalidatePath('/about');revalidatePath('/contact');revalidatePath('/admin/seo/discovery');
+  revalidatePath('/');revalidatePath('/blog/[slug]','page');revalidatePath('/about');revalidatePath('/contact');revalidatePath('/admin/seo/discovery');
   redirect('/admin/seo/discovery?saved=1');
 }
 export async function submitIndexNow(fd:FormData):Promise<{ok:boolean;message:string}>{

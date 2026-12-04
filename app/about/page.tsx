@@ -89,7 +89,7 @@ export default async function AboutPage() {
   ].filter(x => x.show);
 
   return <div className={styles.page}>
-    <JsonLd data={siteGraphFromSettings(cfg)} />
+    <JsonLd data={siteGraphFromSettings(cfg, entity)} />
     <JsonLd data={profilePageLd(profile.expertise.map(item=>item.title), profile.title, name, entity)} />
     <JsonLd data={breadcrumb([["Home", "/"], ["About", "/about"]])} />
 

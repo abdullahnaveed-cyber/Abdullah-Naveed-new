@@ -2,15 +2,16 @@ import { SITE_URL, site } from "@/data/site";
 import type { Faq } from "@/data/faqs";
 import type { Course } from "@/data/courses";
 import type { PostMeta } from "./blog";
+import type { PublicEntity } from "./discovery-policy";
 
 const personId = `${SITE_URL}/#person`;
-export function siteGraph(s?: { name?: string; email?: string; phone?: string; sameAs?: string[]; roles?: string[]; description?: string }) {
+export function siteGraph(s?: { name?: string; email?: string; phone?: string; sameAs?: string[]; roles?: string[]; description?: string; alternateName?: string }) {
   return { "@context": "https://schema.org", "@graph": [
     { "@type": "Person", "@id": personId, name: s?.name || site.name, url: SITE_URL,
-      jobTitle: s?.roles?.length ? s.roles : undefined, description: s?.description || undefined,
+      alternateName: s?.alternateName || undefined, jobTitle: s?.roles?.length ? s.roles : undefined, description: s?.description || undefined,
       email: s?.email || undefined, telephone: s?.phone || undefined,
       sameAs: s?.sameAs?.length ? s.sameAs : undefined },
-    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: s?.name || site.name, url: SITE_URL },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: s?.name || site.name, url: SITE_URL, publisher: { "@id": personId } },
   ] };
 }
 
@@ -41,12 +42,12 @@ export const articleLd = (p: PostMeta) => ({
 
 type Contactish = { heroName?: string; heroRoles?: string; aboutLead?: string; aboutRest?: string; email: string; phone: string; instagram: string; linkedin: string; youtube: string; facebook: string; whatsapp: string };
 // Same graph as siteGraph, filled from the admin settings so every page agrees.
-export const siteGraphFromSettings = (c: Contactish) =>
-  siteGraph({ name: c.heroName, roles: (c.heroRoles || "").split("\n").map(x=>x.trim()).filter(Boolean), description: [c.aboutLead, c.aboutRest].filter(Boolean).join(" "), email: c.email, phone: c.phone, sameAs: [c.instagram, c.linkedin, c.youtube, c.facebook, c.whatsapp].filter(Boolean) });
+export const siteGraphFromSettings = (c: Contactish, entity?: PublicEntity) =>
+  siteGraph({ name: c.heroName, roles: (c.heroRoles || "").split("\n").map(x=>x.trim()).filter(Boolean), description: [c.aboutLead, c.aboutRest].filter(Boolean).join(" "), email: c.email, phone: c.phone, alternateName: entity?.alternateName, sameAs: [...new Set([c.instagram, c.linkedin, c.youtube, c.facebook, c.whatsapp, ...(entity?.profiles || [])].map(v=>typeof v==='string'?v.trim():'').filter(Boolean))] });
 
 // ProfilePage describes the public About page only. Never use the private CV address.
 export function profilePageLd(expertise: string[] = [], title = '', name: string = site.name, identity?: {alternateName:string;profiles:string[]}) {
-  const knowsAbout = [...new Set(expertise.map(v=>v.trim()).filter(Boolean))];
+  const knowsAbout = [...new Set(expertise.map(v=>typeof v==='string'?v.trim():'').filter(Boolean))];
   return { "@context":"https://schema.org", "@type":"ProfilePage", "@id":`${SITE_URL}/about#profile`, url:`${SITE_URL}/about`, mainEntity:{"@type":"Person","@id":personId, name:name.trim()||site.name, jobTitle:title.trim()||undefined, alternateName:identity?.alternateName||undefined, sameAs:identity?.profiles.length?identity.profiles:undefined, knowsAbout:knowsAbout.length?knowsAbout:undefined} };
 }
 export function contactPageLd(address: string) {

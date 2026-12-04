@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin-auth';
+import { recordTestimonialVerification } from '@/lib/testimonial-verification';
 import { editPendingSubmission, moderateSubmission } from '@/lib/testimonial-review';
 
 import {sendTestimonialReviewMail} from '@/lib/testimonial-notifications';
@@ -63,4 +64,13 @@ export async function sendReviewEmail(form:FormData){
  let result:string;
  try{result=await sendTestimonialReviewMail(id,admin.uid,true);}catch{result='failed';}
  redirect(`${INBOX}?status=${status}&mail=${encodeURIComponent(result)}`);
+}
+
+export async function saveIdentityVerification(form:FormData):Promise<void>{
+ const admin=await requireAdmin(),id=form.get('id'),method=form.get('method');
+ const status=form.get('status'),tab=status==='approved'||status==='rejected'?status:'pending';
+ let saved=false;
+ try{if(typeof id==='string')saved=await recordTestimonialVerification(id,method,form.get('confirmed')==='on',admin.uid);}catch{/* private failure, no details exposed */}
+ if(!saved)redirect(`${INBOX}?status=${tab}&error=verification`);
+ redirect(`${INBOX}?status=${tab}&saved=verification`);
 }
