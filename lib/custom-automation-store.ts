@@ -1,9 +1,9 @@
 import {FieldValue} from 'firebase-admin/firestore';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {adminDb} from './firebase-admin';
 import {todayKarachi} from './lead-crm';
 import {workflowCount} from './automation-store';
-import {evaluateCustom,readCustomWorkflow,validCustomId,MAX_CUSTOM_WORKFLOWS,type CustomWorkflow} from './custom-automation-policy';
+import {evaluateCustom,readCustomWorkflow,validCustomId,validWebhookEvent,MAX_CUSTOM_WORKFLOWS,type CustomWorkflow} from './custom-automation-policy';
 export async function saveCustomWorkflow(id:string|null,revision:string,config:CustomWorkflow,actor:string){
   if(!readCustomWorkflow(config)||!actor||(id!==null&&!validCustomId(id)))throw Error('Invalid workflow');
   const db=adminDb(),col=db.collection('customAutomationSettings'),ref=id?col.doc(id):col.doc();
@@ -17,12 +17,13 @@ export async function removeCustomWorkflow(id:string,revision:string){
   if(!validCustomId(id))throw Error('Invalid workflow');const db=adminDb(),ref=db.collection('customAutomationSettings').doc(id);
   await db.runTransaction(async tx=>{const current=await tx.get(ref);if(!current.exists||current.get('revision')!==revision)throw Error('Configuration changed');tx.delete(ref);});
 }
-export async function runCustomWorkflow(id:string,mode:'manual'|'scheduled',now=new Date()){
-  if(!validCustomId(id))throw Error('Invalid workflow');const db=adminDb(),ref=db.collection('customAutomationSettings').doc(id),snapshot=await ref.get();
+export async function runCustomWorkflow(id:string,mode:'manual'|'scheduled'|'webhook',now=new Date(),eventId?:string){
+  if(!validCustomId(id)||(mode==='webhook'&&!validWebhookEvent(eventId)))throw Error('Invalid workflow');const db=adminDb(),ref=db.collection('customAutomationSettings').doc(id),snapshot=await ref.get();
+  if(mode==='webhook'&&!snapshot.exists)return 'disabled';
   const config=readCustomWorkflow(snapshot.data()),revision=snapshot.get('revision');if(!config||typeof revision!=='string')throw Error('Invalid saved configuration');
-  if(mode==='scheduled'&&!config.enabled)return 'disabled';
-  const day=todayKarachi(now),run=db.collection('customAutomationRuns').doc(mode==='scheduled'?`${day}--${id}`:randomUUID());
-  if(mode==='scheduled'&&(await run.get()).exists)return 'already-run';
+  if(mode==='scheduled'&&!config.enabled||mode==='webhook'&&!config.webhookEnabled)return 'disabled';
+  const day=todayKarachi(now),run=db.collection('customAutomationRuns').doc(mode==='scheduled'?`${day}--${id}`:mode==='webhook'?`webhook-${createHash('sha256').update(JSON.stringify([id,eventId])).digest('hex')}`:randomUUID());
+  if(mode!=='manual'&&(await run.get()).exists)return 'already-run';
   const sources=[...new Set(config.conditions.map(c=>c.source))];
   const values=await Promise.all(sources.map(source=>workflowCount(source,day)));
   const counts=config.conditions.map(c=>values[sources.indexOf(c.source)]);
@@ -31,7 +32,7 @@ export async function runCustomWorkflow(id:string,mode:'manual'|'scheduled',now=
     const current=await tx.get(ref),existing=await tx.get(run);
     if(existing.exists)return 'already-run';
     if(!current.exists||current.get('revision')!==revision)return 'configuration-changed';
-    if(mode==='scheduled'&&current.get('enabled')!==true)return 'disabled';
+    if(mode==='scheduled'&&current.get('enabled')!==true||mode==='webhook'&&current.get('webhookEnabled')!==true)return 'disabled';
     tx.create(run,{workflowId:id,workflowName:config.name,revision,mode,day,match:config.match,...result,createdAt:FieldValue.serverTimestamp()});return result.state;
   });
 }

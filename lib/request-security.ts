@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { adminDb, firebaseConfigured } from './firebase-admin';
 
-export type QuotaScope = 'contact' | 'chat' | 'appointment' | 'availability' | 'search';
+export type QuotaScope = 'contact' | 'chat' | 'appointment' | 'availability' | 'search' | 'automation-webhook';
 const WINDOW = 10 * 60_000;
 const DAY = 86_400_000;
 const policies = {
+  'automation-webhook': { visitor: 10, daily: 100 },
   search: { visitor: 20, daily: 200 },
   contact: { visitor: 5, daily: 300 },
   chat: { visitor: 20, daily: 100 },
@@ -15,7 +16,7 @@ const policies = {
 } as const;
 export const QUOTA_COLLECTION = 'requestQuotas';
 export function quotaPolicy(scope: QuotaScope) {
-  const raw = process.env[`SECURITY_${scope.toUpperCase()}_DAILY_LIMIT`];
+  const raw = process.env[`SECURITY_${scope.toUpperCase().replace(/-/g,'_')}_DAILY_LIMIT`];
   const n = raw && /^\d+$/.test(raw) ? Number(raw) : NaN;
   return { visitor: policies[scope].visitor, daily: Number.isSafeInteger(n) && n >= 1 && n <= 100_000 ? n : policies[scope].daily };
 }

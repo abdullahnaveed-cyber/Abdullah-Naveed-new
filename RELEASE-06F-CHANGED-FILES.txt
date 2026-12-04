@@ -1,0 +1,10 @@
+.env.example
+lib/custom-automation-policy.ts
+lib/custom-automation-store.ts
+lib/request-security.ts
+app/api/automation/webhook/route.ts
+app/admin/(protected)/automation/builder/page.tsx
+app/admin/(protected)/automation/builder/WorkflowBuilder.tsx
+scripts/test-remaining-development.cjs
+RELEASE-06F-GUIDE.md
+RELEASE-06F-CHANGED-FILES.txt
