@@ -2,10 +2,11 @@ import Link from "next/link";
 import { adminDb } from "@/lib/firebase-admin";
 import { requireAdmin } from "@/lib/admin-auth";
 import { Badge, Card, CardHeader, PageHeader, btnDanger, btnDark, btnLight, input, Notice, type Tone } from "@/components/admin/ui";
-import { deleteLead, saveLeadCrm } from "./actions";
+import { deleteLead, saveLeadCrm, logLeadActivity, resetLeadActivity } from "./actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 import { crmFields, leadStatuses, leadPriorities, leadLabels, validStatus, validLeadId, followUpLabel, leadUrl } from "@/lib/lead-crm";
+import {activityChannels,activityDirections,ACTIVITY_LIMIT,readLeadActivity,leadAttention} from "@/lib/lead-activity-policy";
 import { readLeadPage } from "@/lib/lead-crm-store";
 import type { DocumentSnapshot } from "firebase-admin/firestore";
 
@@ -15,9 +16,9 @@ const fmt = (d: Date | null) => d ? d.toLocaleString("en-GB", { dateStyle: "medi
 function lead(doc: DocumentSnapshot) {
   const d = doc.data() ?? {};
   const text = (key: string) => typeof d[key] === 'string' ? d[key] as string : '';
-  return { id:doc.id, ...crmFields(d), intent: d.intent === 'enrollment' ? 'enrollment' : 'enquiry', name:text('name'), email:text('email'), phone:text('phone'), courseTitle:text('courseTitle'), courseSlug:text('courseSlug'), whatsappAlertStatus:text('whatsappAlertStatus'), emailAlertStatus:text('emailAlertStatus'), topic:text('topic'), source:text('source'), message:text('message'), createdAt:d.createdAt?.toDate?.() ?? null };
+  return { id:doc.id, ...crmFields(d), activity:readLeadActivity(d.communicationHistory), attention:leadAttention(d), intent: d.intent === 'enrollment' ? 'enrollment' : 'enquiry', name:text('name'), email:text('email'), phone:text('phone'), courseTitle:text('courseTitle'), courseSlug:text('courseSlug'), whatsappAlertStatus:text('whatsappAlertStatus'), emailAlertStatus:text('emailAlertStatus'), topic:text('topic'), source:text('source'), message:text('message'), createdAt:d.createdAt?.toDate?.() ?? null };
 }
-const messages: Record<string,string> = {saved:'Lead saved.', deleted:'Lead deleted.', conflict:'Another edit was saved first. Review the latest record before editing again.', invalid:'Check the lead fields and try again.', missing:'This lead no longer exists.', error:'Could not complete the request. Please try again.'};
+const messages: Record<string,string> = {'activity-saved':'Communication logged.', 'activity-cleared':'Communication log cleared.', 'activity-full':'Log is full. Review and clear it before adding more entries.',saved:'Lead saved.', deleted:'Lead deleted.', conflict:'Another edit was saved first. Review the latest record before editing again.', invalid:'Check the lead fields and try again.', missing:'This lead no longer exists.', error:'Could not complete the request. Please try again.'};
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ id?: string; status?: string; kind?: string; after?: string; before?: string; result?: string }> }) {
   await requireAdmin();
   const p = await searchParams;
@@ -32,7 +33,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Lead management" actions={<Link className={btnDark} href="/admin/leads/pipeline">Sales pipeline</Link>} badges={<span className="text-sm text-[#616161]">CRM workspace</span>} />
-      {message && <Notice kind={p.result==='saved'||p.result==='deleted'?'success':'error'}>{message}</Notice>}
+      {message && <Notice kind={['saved','deleted','activity-saved','activity-cleared'].includes(p.result??'')?'success':'error'}>{message}</Notice>}
       {!page && <Notice kind="error">Could not load this lead list. If a filtered view is unavailable, check the CRM Firestore indexes or return to all requests.</Notice>}
       {page?.staleCursor && <Notice kind="error">The previous page marker no longer exists. Showing the first available page.</Notice>}
 
@@ -57,7 +58,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                     </div>
                     <div className="flex max-w-full flex-wrap items-center gap-2">
                       <Badge tone={tone[l.status]}>{leadLabels[l.status]}</Badge>{l.priority !== "normal" && <Badge tone={l.priority === "urgent" ? "critical" : "neutral"}>{l.priority} priority</Badge>}{followUpLabel(l.followUpDate,l.status) && <Badge tone={followUpLabel(l.followUpDate,l.status)==="Overdue"?"critical":"neutral"}>{followUpLabel(l.followUpDate,l.status)}</Badge>}
-                      <span className="hidden text-xs text-[#616161] md:inline">{fmt(l.createdAt)}</span>
+                      {l.attention.score>=60&&<Badge tone="warning">Attention {l.attention.score}/100</Badge>}<span className="hidden text-xs text-[#616161] md:inline">{fmt(l.createdAt)}</span>
                     </div>
                   </Link>
                 </li>
@@ -98,6 +99,20 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                   <label className="block font-medium">Private internal notes<textarea name="internalNotes" rows={5} maxLength={4000} defaultValue={sel.internalNotes} className={`${input} mt-1`} placeholder="Add conversation notes and next steps…"/></label>
                   <button className={btnDark} type="submit">Save lead</button>
                 </form>
+                <section className="space-y-3 border-t border-[#ebebeb] pt-4">
+                  <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Attention score</h3><Badge tone={sel.attention.score>=60?'warning':'neutral'}>{sel.attention.score}/100</Badge></div>
+                  <p className="text-xs text-[#616161]">Operational urgency, not a conversion forecast. {sel.attention.reasons.join(' · ')||'No urgency factors'}</p>
+                </section>
+                <section className="space-y-3 border-t border-[#ebebeb] pt-4">
+                  <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Communication history</h3><Badge>{sel.activity.length}/{ACTIVITY_LIMIT}</Badge></div>
+                  <p className="text-xs text-[#616161]">Private manual log. This form does not send messages or sync provider conversations. Do not enter passwords or sensitive documents.</p>
+                  {sel.activity.length<ACTIVITY_LIMIT&&<form action={logLeadActivity} key={'activity-'+sel.crmRevision} className="space-y-2">
+                    <input type="hidden" name="id" value={sel.id}/><input type="hidden" name="revision" value={sel.crmRevision}/>
+                    <div className="grid grid-cols-2 gap-2"><label>Channel<select name="channel" className={input}>{activityChannels.map(c=><option key={c} value={c}>{c}</option>)}</select></label><label>Direction<select name="direction" className={input}>{activityDirections.map(c=><option key={c} value={c}>{c}</option>)}</select></label></div>
+                    <label className="block">Conversation summary<textarea required name="note" maxLength={1000} rows={3} className={input}/></label><button className={btnDark}>Log activity</button>
+                  </form>}
+                  {sel.activity.length>0?<><ul className="max-h-80 divide-y overflow-auto rounded-lg border">{sel.activity.map(a=><li key={a.id} className="space-y-1 p-3"><p className="text-xs font-medium capitalize">{a.channel} · {a.direction}</p><p className="text-xs text-[#616161]">{fmt(new Date(a.at))}</p><p className="whitespace-pre-wrap break-words text-sm">{a.note}</p></li>)}</ul><form action={resetLeadActivity}><input type="hidden" name="id" value={sel.id}/><input type="hidden" name="revision" value={sel.crmRevision}/><ConfirmButton className={btnDanger} message="Permanently clear this lead's communication log?">Clear communication history</ConfirmButton></form></>:<p className="text-xs text-[#616161]">No communication recorded yet.</p>}
+                </section>
                 <details className="border-t border-[#ebebeb] pt-4">
                   <summary className="cursor-pointer text-[#616161]">Delete this lead</summary>
                   <form action={deleteLead} className="mt-3">
