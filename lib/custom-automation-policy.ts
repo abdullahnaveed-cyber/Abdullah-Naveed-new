@@ -28,3 +28,17 @@ export function evaluateCustom(config:CustomWorkflow,counts:number[]){
   const steps=config.conditions.map((c,i)=>({...c,count:counts[i],matched:workflowResult(counts[i],c.threshold,c.comparison)==='attention'}));
   return {steps,state:(config.match==='all'?steps.every(s=>s.matched):steps.some(s=>s.matched))?'attention' as const:'clear' as const};
 }
+
+// Firestore history is untrusted at the read boundary. Narrow before indexing the workflow maps.
+export type CustomExecutionStep = {source: Workflow; count: number; matched: boolean};
+export function readCustomExecutionSteps(data: unknown): CustomExecutionStep[] {
+  if (!Array.isArray(data)) return [];
+  const steps: CustomExecutionStep[] = [];
+  for (const item of data as unknown[]) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const {source, count, matched} = item as Record<string, unknown>;
+    if (!isWorkflow(source) || typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0 || typeof matched !== 'boolean') continue;
+    steps.push({source, count, matched});
+  }
+  return steps;
+}
