@@ -6,3 +6,6 @@ Icon artwork licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 Delivered through React Icons: https://github.com/react-icons/react-icons
 The site applies custom sizing, coloring and, for the north-east arrow, rotation.
 Brand marks belong to their respective owners and are used to identify their services.
+
+Social brand icon defaults: Font Awesome 6 Free, by Fonticons, Inc., distributed by React Icons (CC BY 4.0 for icons). https://fontawesome.com/license/free
+Social brand marks remain the property of their respective trademark owners.

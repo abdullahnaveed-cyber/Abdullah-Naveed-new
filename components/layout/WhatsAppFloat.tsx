@@ -1,9 +1,11 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { WhatsApp, Send, X } from "@/components/icons/FilledIcons";
+import { Send, X } from "@/components/icons/FilledIcons";
+
+import { SocialBrandIcon } from "@/components/icons/SocialBrandIcon";
 
 // Click the button: a small chat box opens. The visitor types, and the message opens in WhatsApp.
-export function WhatsAppFloat({ href }: { href: string }) {
+export function WhatsAppFloat({ href, iconAsset }: { href: string; iconAsset?: string }) {
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -24,7 +26,7 @@ export function WhatsAppFloat({ href }: { href: string }) {
         data-cta="whatsapp-float"
         className="fixed bottom-5 left-5 z-50 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-medium text-white shadow-lg hover:brightness-95"
       >
-        <WhatsApp size={20} aria-hidden="true" />
+        <SocialBrandIcon id="whatsapp" asset={iconAsset} size={20} />
         <span className="hidden sm:inline">WhatsApp</span>
       </button>
     );

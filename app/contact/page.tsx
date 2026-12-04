@@ -8,8 +8,10 @@ import { enabled } from "@/lib/integration-config";
 import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowUpRight, Mail, Phone, MapPin, CalendarDays, WhatsApp, Send, Navigation } from "@/components/icons/FilledIcons";
-import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
+import { ArrowDown, ArrowUpRight, Mail, Phone, MapPin, CalendarDays, Send, Navigation } from "@/components/icons/FilledIcons";
+import { SocialBrandIcon } from "@/components/icons/SocialBrandIcon";
+import { readSocialIcons } from "@/lib/social-icon-store";
+import { socialLinks } from "@/lib/social-icon-policy";
 import { buildPageMetadata } from "@/lib/page-seo";
 import { breadcrumb, contactPageLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
@@ -24,7 +26,7 @@ export async function generateMetadata() { return buildPageMetadata("contact"); 
 export const revalidate = 60;
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
-  const [params, cfg, page, integrations, schedule, entity] = await Promise.all([searchParams, getSettings(), getPage("contact"),getIntegrationOptions(), getPublicAppointmentSchedule(),getPublicEntity()]);
+  const [params, cfg, page, integrations, schedule, entity, icons] = await Promise.all([searchParams, getSettings(), getPage("contact"),getIntegrationOptions(), getPublicAppointmentSchedule(),getPublicEntity(),readSocialIcons()]);
   if (page?.visible === false) notFound();
   const defaultTopic = contactTopic(params.topic);
   const cal = schedule && !schedule.enabled && enabled(integrations,"calendar") ? httpsLink(integrations.calendarUrl ?? process.env.NEXT_PUBLIC_CAL_URL) : undefined;
@@ -35,16 +37,11 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const email = cfg.email.trim();
   const phone = cfg.phone.trim();
   const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
-  const social = [
-    { name: "Instagram", href: httpsLink(cfg.instagram), Icon: FaInstagram },
-    { name: "LinkedIn", href: httpsLink(cfg.linkedin), Icon: FaLinkedinIn },
-    { name: "Facebook", href: httpsLink(cfg.facebook), Icon: FaFacebookF },
-    { name: "YouTube", href: httpsLink(cfg.youtube), Icon: FaYoutube },
-  ].filter(s => s.href);
+  const social = socialLinks(cfg, icons, "contact");
   const channels = [
     ...(email ? [{ name: "Email", detail: email, href: `mailto:${email}`, Icon: Mail, external: false }] : []),
     ...(phoneHref ? [{ name: "Phone", detail: phone, href: phoneHref, Icon: Phone, external: false }] : []),
-    ...(whatsapp ? [{ name: "WhatsApp", detail: cfg.copy_contact_channels_start_a_conversation, href: whatsapp, Icon: WhatsApp, external: true }] : []),
+    ...(whatsapp ? [{ name: "WhatsApp", detail: cfg.copy_contact_channels_start_a_conversation, href: whatsapp, Icon: ({size}:{size:number}) => <SocialBrandIcon id="whatsapp" asset={icons.whatsapp?.asset} size={size}/>, external: true }] : []),
   ];
   const interests = [
     { title: cfg.copy_contact_interests_consulting, text: cfg.copy_contact_interests_brand_strategy_ai_marketing_and_business_direction, href: "/consulting" },
@@ -79,7 +76,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 </a>)}
                 {!channels.length && <p className={styles.softText}><SiteText name="copy_contact_contact_use_the_contact_form_below_to_get_in_touch" /></p>}
               </div>
-              {social.length > 0 && <div className={styles.socialBlock}><p className={styles.lightLabel}><SiteText name="copy_contact_contact_follow_me" /></p><div className={styles.socials}>{social.map(({name,href,Icon}) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><Icon size={17} aria-hidden="true"/></a>)}</div></div>}
+              {social.length > 0 && <div className={styles.socialBlock}><p className={styles.lightLabel}><SiteText name="copy_contact_contact_follow_me" /></p><div className={styles.socials}>{social.map(({id,label,href,asset}) => <a key={id} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><SocialBrandIcon id={id} asset={asset} size={17}/></a>)}</div></div>}
             </aside>
           </EditableSection>
         </div>

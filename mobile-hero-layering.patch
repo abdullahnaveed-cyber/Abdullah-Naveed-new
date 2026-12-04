@@ -1,0 +1,22 @@
+diff --git a/components/sections/Hero.tsx b/components/sections/Hero.tsx
+index e1aa8f5..98ac5f1 100644
+--- a/components/sections/Hero.tsx
++++ b/components/sections/Hero.tsx
+@@ -36,7 +36,7 @@ export async function Hero() {
+   return (
+     <section className="grain relative isolate min-h-[100svh] overflow-hidden bg-[var(--hero-bg)]">
+       {/* Layer 0: full name behind the portrait (this is the page H1) */}
+-      <h1 aria-label={`${first} ${last}`} className={`absolute inset-x-0 bottom-[36%] z-0 px-3 text-[#c9a227]/25 md:bottom-[34%] ${size}`}>
++      <h1 aria-label={`${first} ${last}`} className={`absolute inset-x-0 bottom-[30%] z-0 px-3 text-[#c9a227]/25 md:bottom-[34%] ${size}`}>
+         <Name first={first} last={last} />
+       </h1>
+ 
+@@ -63,7 +63,7 @@ export async function Hero() {
+       </div>
+ 
+       {/* Layer 2: right half of the name in front, semi-transparent and blended */}
+-      <div aria-hidden="true" className={`absolute inset-x-0 bottom-[36%] z-0 px-3 text-[#c9a227]/25 md:bottom-[34%] ${size}`}>
++      <div aria-hidden="true" className={`absolute inset-x-0 bottom-[30%] z-0 px-3 text-[#c9a227]/25 md:bottom-[34%] ${size}`}>
+         <Name first={first} last={last} />
+       </div>
+ 

@@ -189,6 +189,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <button form="settings-form" type="submit" className={btnDark}>Save</button>
         </>}
       />
+      {tab === "contact" && <Card className="mb-5 p-4"><Link className="text-sm font-semibold underline" href="/admin/settings/social-icons">Social Media Icon Manager</Link><p className="mt-1 text-xs text-[#616161]">Update icons, upload official assets and manage display order.</p></Card>}
       {tab === "seo" && <Card className="mb-5 p-4"><Link className="text-sm font-semibold underline" href="/admin/seo">Open Search engine listings for all pages</Link><p className="mt-1 text-xs text-[#616161]">Homepage SEO uses the same saved fields in both screens.</p></Card>}
       {saved && <Notice kind="success">Saved. The site updates within a minute.</Notice>}
 

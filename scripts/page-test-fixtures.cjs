@@ -4,6 +4,7 @@ const m={exports:{}};
 new Function('module','exports',ts.transpileModule(fs.readFileSync(path.join(__dirname,'../lib/site-copy.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);
 const copy=m.exports.COPY_DEFAULTS;
 module.exports={
+ '@/lib/social-icon-store':{readSocialIcons:async()=>({})},
  '@/components/edit/SiteText':{SiteText:({name})=>copy[name]??'',useSiteCopy:()=>copy},
  '@/components/seo/PublicGeoSection':{PublicGeoSection:()=>null},
  '@/lib/public-entity':{getPublicEntity:async()=>({alternateName:"",profiles:[],areas:[]})},

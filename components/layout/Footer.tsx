@@ -3,7 +3,9 @@ import { CookiePreferencesButton } from "./CookieNotice";
 import { NavigationLabel, SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube, FaFacebookF } from "react-icons/fa";
+import { SocialBrandIcon } from "@/components/icons/SocialBrandIcon";
+import { readSocialIcons } from "@/lib/social-icon-store";
+import { socialLinks } from "@/lib/social-icon-policy";
 import { getSettings } from "@/lib/settings";
 import { newsletterEnabled } from "@/lib/newsletter-store";
 import { LeadForm } from "@/components/forms/LeadForm";
@@ -17,7 +19,7 @@ const DEFAULTS = {
 };
 
 export async function Footer() {
-  const cfg = await getSettings();
+  const [cfg, icons] = await Promise.all([getSettings(), readSocialIcons()]);
   const legacy = cfg as Record<string, string | undefined>;
 
   // Prefer the dedicated footer logo; fall back to the header logo.
@@ -29,13 +31,7 @@ export async function Footer() {
   const accent = legacy.footerAccentColor || DEFAULTS.accent;
   const glow = legacy.footerGlowColor || DEFAULTS.glow;
 
-  const socials = [
-    { label: "YouTube", href: cfg.youtube, Icon: FaYoutube },
-    { label: "WhatsApp", href: cfg.whatsapp, Icon: FaWhatsapp },
-    { label: "Facebook", href: cfg.facebook, Icon: FaFacebookF },
-    { label: "Instagram", href: cfg.instagram, Icon: FaInstagram },
-    { label: "LinkedIn", href: cfg.linkedin, Icon: FaLinkedinIn },
-  ].filter((s) => s.href);
+  const socials = socialLinks(cfg, icons, "footer");
 
   return (
     <footer style={{ backgroundColor: bg, color: text, "--footer-accent": "#CC991D", "--footer-bg": bg } as CSSProperties} className="site-footer relative overflow-hidden" data-footer-release="08.6">
@@ -104,7 +100,7 @@ export async function Footer() {
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_follow_me" /></p>
               <ul className="flex flex-wrap gap-2">
-                {socials.map(({ label, href, Icon }) => (
+                {socials.map(({ id, label, href, asset }) => (
                   <li key={label}>
                     <a
                       href={href}
@@ -114,7 +110,7 @@ export async function Footer() {
                       className="site-footer-social flex h-11 w-11 items-center justify-center rounded-full transition hover:scale-110"
                       style={{ backgroundColor: "#CC991D", color: bg }}
                     >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <SocialBrandIcon id={id} asset={asset} size={16} />
                     </a>
                   </li>
                 ))}

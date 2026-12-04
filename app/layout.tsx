@@ -1,3 +1,4 @@
+import { readSocialIcons } from "@/lib/social-icon-store";
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { Instrument_Sans, Inter, Poppins, DM_Sans, Pixelify_Sans } from "next/font/google";
@@ -43,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [cfg, integrations] = await Promise.all([getSettings(), getIntegrationOptions()]);
+  const [cfg, integrations, icons] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons()]);
   const tracking = trackingIds(cfg, integrations, {ga4:process.env.NEXT_PUBLIC_GA_ID,clarity:process.env.NEXT_PUBLIC_CLARITY_ID});
   const font = FONT_OPTIONS.some((f) => f.value === cfg.fontChoice) ? cfg.fontChoice : "instrument";
   return (
@@ -68,7 +69,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <HideOnAdmin><CookieNotice trackingOn={Object.values(tracking).some(Boolean)} /></HideOnAdmin>
         {enabled(integrations,"chat") && process.env.ANTHROPIC_API_KEY && <HideOnAdmin><ChatWidget name={integrations.chatName} welcome={integrations.chatWelcome} /></HideOnAdmin>}
         <HideOnAdmin><EditPanel /></HideOnAdmin>
-        {cfg.whatsapp && <HideOnAdmin><WhatsAppFloat href={cfg.whatsapp} /></HideOnAdmin>}
+        {cfg.whatsapp && <HideOnAdmin><WhatsAppFloat href={cfg.whatsapp} iconAsset={icons.whatsapp?.asset} /></HideOnAdmin>}
         <HideOnAdmin>
           <ConsentTracking {...tracking} />
         </HideOnAdmin>
