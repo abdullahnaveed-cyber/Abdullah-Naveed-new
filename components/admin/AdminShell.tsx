@@ -68,13 +68,13 @@ export function AdminShell({ children, email, signOut }: { children: ReactNode; 
   const drawerRef = useRef<HTMLElement>(null);
   const searchBox = useRef<HTMLDivElement>(null);
   const isActive = (href: string) => pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
-  const active = allItems.find(it => isActive(it.href));
+  const active = allItems.filter(it => isActive(it.href)).sort((a,b) => b.href.length - a.href.length)[0];
   const results = allItems.filter(it => `${it.label} ${it.group}`.toLowerCase().includes(query.trim().toLowerCase()));
   useEffect(() => { setOpen(false); setSearchOpen(false); setQuery(""); setCollapsed(prev => { const next = {...prev}; for (const group of groups) if(group.items.some(it => pathname === it.href || (it.href !== "/admin" && pathname.startsWith(it.href + "/")))) delete next[group.title]; return next; }); }, [pathname]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); searchRef.current?.focus(); setSearchOpen(true); }
-      if (e.key === "Escape") { setSearchOpen(false); searchRef.current?.blur(); if (open) { setOpen(false); menuRef.current?.focus(); } }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !open) { e.preventDefault(); searchRef.current?.focus(); setSearchOpen(true); }
+      if (e.key === "Escape") { setSearchOpen(false); searchRef.current?.blur(); if (open) { setOpen(false); requestAnimationFrame(() => menuRef.current?.focus()); } }
       if (open && e.key === "Tab" && drawerRef.current && !window.matchMedia("(min-width: 768px)").matches) {
         const focusable = Array.from(drawerRef.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")).filter(el => el.getClientRects().length);
         const first = focusable[0], last = focusable[focusable.length - 1];
@@ -87,42 +87,56 @@ export function AdminShell({ children, email, signOut }: { children: ReactNode; 
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", outside); };
   }, [open]);
   useEffect(() => { if (open) drawerRef.current?.querySelector<HTMLButtonElement>("button")?.focus(); }, [open]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const close = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = before; };
+  }, [open]);
   return <div data-ui-admin className={styles.shell}>
+    <div className={styles.body}>
+      <button type="button" tabIndex={-1} aria-hidden="true" aria-label="Close navigation" onClick={() => { setOpen(false); requestAnimationFrame(() => menuRef.current?.focus()); }} className={`${styles.scrim} ${open ? styles.scrimOpen : ""}`}/>
+      <aside ref={drawerRef} id="admin-navigation" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ""}`}>
+        <div className={styles.brandRow}>
+          <Link href="/admin" className={styles.brand} onClick={() => setOpen(false)}><span className={styles.mark}>A</span><span><span className="block text-sm font-semibold">Abdullah Naveed</span><span className="block text-xs text-[#a7a9b0]">Admin workspace</span></span></Link>
+          <button type="button" onClick={() => { setOpen(false); requestAnimationFrame(() => menuRef.current?.focus()); }} aria-label="Close navigation" className="rounded-lg p-2 text-white md:hidden"><X size={18}/></button>
+        </div>
+        <nav aria-label="Admin navigation" className="flex-1 space-y-4">
+          {groups.map((g, gi) => { const expanded = !g.title || !(collapsed[g.title] ?? (!g.items.some(it => isActive(it.href)) && (g.title === "Professional profile" || g.title === "Website & settings"))); return <div key={gi}>
+            {g.title && <button type="button" onClick={() => setCollapsed(prev => ({...prev, [g.title]: expanded}))} aria-expanded={expanded} aria-controls={`admin-group-${gi}`} className={styles.groupButton}><span>{g.title}</span><ChevronDown size={11} className={expanded ? "transition-transform duration-200" : "-rotate-90 transition-transform duration-200"}/></button>}
+            <ul id={`admin-group-${gi}`} hidden={!expanded} className="space-y-0.5">{g.items.map(it => { const selected=active?.href === it.href; return <li key={it.href}><Link href={it.href} onClick={() => setOpen(false)} aria-current={selected ? "page" : undefined} className={`${styles.navLink} ${selected ? styles.active : ""}`}><it.icon size={15} aria-hidden="true" className="shrink-0"/><span>{it.label}</span></Link></li>; })}</ul>
+          </div>; })}
+        </nav>
+        <div className={styles.sidebarFoot}>Website management</div>
+      </aside>
+      <div data-ui-admin-content className={`min-w-0 flex-1 ${styles.workspace}`} inert={open}>
     <header className={styles.topbar}>
       <div className="flex min-w-0 items-center gap-3">
-        <button ref={menuRef} type="button" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open} aria-controls="admin-navigation" className="rounded-md p-2 text-white md:hidden"><Menu size={18}/></button>
-        <Link href="/admin" className="flex min-w-0 items-center gap-2 text-white">
-          <span className={styles.mark}>A</span><span className="hidden text-sm font-semibold sm:inline">Abdullah Naveed <span className="font-normal text-white/60">/ Admin</span></span>
-        </Link>
+        <button ref={menuRef} type="button" onClick={() => { setSearchOpen(false); setOpen(true); }} aria-label="Open navigation" aria-expanded={open} aria-controls="admin-navigation" className="rounded-lg p-2 text-[#24262c] md:hidden"><Menu size={18}/></button>
+        <span className="hidden truncate text-sm font-semibold text-[#25262c] md:block">{active?.label || "Administration"}</span>
       </div>
       <div ref={searchBox} className={styles.searchBox}>
-        <Search size={15} aria-hidden="true" className="shrink-0 text-white/60"/>
-        <input ref={searchRef} aria-label="Search admin modules" aria-expanded={searchOpen} aria-controls={searchOpen ? "admin-search-results" : undefined} value={query} onFocus={() => setSearchOpen(true)} onChange={e => { setQuery(e.target.value); setSearchOpen(true); }} onKeyDown={e => { if (e.key === "ArrowDown") { e.preventDefault(); document.getElementById("admin-search-results")?.querySelector<HTMLElement>("a")?.focus(); } }} placeholder="Search admin…" className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/60"/>
-        <kbd className="hidden rounded border border-white/20 px-1.5 py-0.5 text-[10px] text-white/60 lg:inline">Ctrl K</kbd>
+        <Search size={15} aria-hidden="true" className="shrink-0 text-[#686b73]"/>
+        <input ref={searchRef} aria-label="Search admin modules" aria-expanded={searchOpen} aria-controls={searchOpen ? "admin-search-results" : undefined} value={query} onFocus={() => setSearchOpen(true)} onChange={e => { setQuery(e.target.value); setSearchOpen(true); }} onKeyDown={e => { if (e.key === "ArrowDown") { e.preventDefault(); document.getElementById("admin-search-results")?.querySelector<HTMLElement>("a")?.focus(); } }} placeholder="Search admin…" className="min-w-0 flex-1 bg-transparent text-sm text-[#25262c] outline-none placeholder:text-[#686b73]"/>
+        <kbd className="hidden rounded border border-[#d9dadd] px-1.5 py-0.5 text-[10px] text-[#686b73] lg:inline">Ctrl K</kbd>
         {searchOpen && <div id="admin-search-results" className={styles.searchResults}>
           <p className="px-3 py-2 text-xs font-semibold text-[#616161]">{query.trim() ? "Matching modules" : "Jump to a module"}</p>
           {results.length ? results.map(it => <Link key={it.href} href={it.href} onClick={() => setSearchOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-[#f1f1f1] focus:bg-[#f1f1f1]"><it.icon size={15} className="shrink-0 text-[#616161]"/><span className="flex-1">{it.label}</span><span className="hidden text-xs text-[#616161] sm:inline">{it.group}</span></Link>) : <p className="p-3 text-sm text-[#616161]">No matching modules.</p>}
         </div>}
       </div>
-      <a href="/" target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-2 rounded-lg px-2 py-2 text-sm text-white/90 hover:bg-white/10" aria-label="View public website"><ExternalLink size={14}/><span className="hidden lg:inline">View site</span></a>
+      <a href="/" target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-2 rounded-lg px-2 py-2 text-sm text-[#363940] hover:bg-[#eff0f2]" aria-label="View public website"><ExternalLink size={14}/><span className="hidden lg:inline">View site</span></a>
       <details className={styles.account}>
-        <summary aria-label="Account menu" className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-1 text-white"><span className={styles.avatar}>{(email[0] || "A").toUpperCase()}</span><ChevronDown size={11} className="hidden sm:block"/></summary>
+        <summary aria-label="Account menu" className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-1 text-[#363940]"><span className={styles.avatar}>{(email[0] || "A").toUpperCase()}</span><ChevronDown size={11} className="hidden sm:block"/></summary>
         <div className={styles.accountMenu}><p className="text-xs text-[#616161]">Signed in as</p><p className="break-all py-1 text-sm font-medium">{email || "Administrator"}</p><form action={signOut} className="mt-2 border-t pt-2"><button type="submit" className="flex w-full items-center gap-2 rounded-md p-2 text-left text-sm hover:bg-[#f1f1f1]"><LogOut size={14}/> Sign out</button></form></div>
       </details>
     </header>
-    <div className={styles.body}>
-      {open && <button type="button" aria-label="Close navigation" onClick={() => { setOpen(false); menuRef.current?.focus(); }} className="fixed inset-0 z-40 bg-black/40 md:hidden"/>}
-      <aside ref={drawerRef} id="admin-navigation" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ""}`}>
-        <div className="flex items-center justify-between px-3 pb-4 pt-2 md:hidden"><span className="text-sm font-semibold">Workspace</span><button type="button" onClick={() => { setOpen(false); menuRef.current?.focus(); }} aria-label="Close navigation" className="rounded p-2"><X size={17}/></button></div>
-        <nav aria-label="Admin navigation" className="flex-1 space-y-4">
-          {groups.map((g, gi) => { const expanded = !g.title || !(collapsed[g.title] ?? (!g.items.some(it => isActive(it.href)) && (g.title === "Professional profile" || g.title === "Website & settings"))); return <div key={gi}>
-            {g.title && <button type="button" onClick={() => setCollapsed(prev => ({...prev, [g.title]: expanded}))} aria-expanded={expanded} aria-controls={`admin-group-${gi}`} className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-[#616161]"><span>{g.title}</span><ChevronDown size={11} className={expanded ? "" : "-rotate-90"}/></button>}
-            <ul id={`admin-group-${gi}`} hidden={!expanded} className="space-y-0.5">{g.items.map(it => { const selected=isActive(it.href); return <li key={it.href}><Link href={it.href} onClick={() => setOpen(false)} aria-current={selected ? "page" : undefined} className={`${styles.navLink} ${selected ? styles.active : ""}`}><it.icon size={15} aria-hidden="true" className="shrink-0"/><span>{it.label}</span></Link></li>; })}</ul>
-          </div>; })}
-        </nav>
-        <div className="mt-6 border-t border-[#d9d9d9] px-3 py-3 text-xs text-[#616161]">Website management</div>
-      </aside>
-      <div data-ui-admin-content className="min-w-0 flex-1">
+
         <div className="mx-auto flex max-w-[1380px] items-center gap-2 px-4 pt-5 text-xs text-[#616161] sm:px-7 lg:px-10"><Link href="/admin" className="hover:underline">Workspace</Link><span aria-hidden="true">/</span><span className="font-medium text-[#303030]">{active?.label || "Administration"}</span></div>
         <div className="mx-auto max-w-[1380px] px-4 pb-10 pt-4 sm:px-7 lg:px-10">{children}</div>
       </div>

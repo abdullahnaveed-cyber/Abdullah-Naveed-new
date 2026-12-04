@@ -4,10 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navLinks, site } from "@/data/site";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "@/components/icons/FilledIcons";
-import { SearchShortcut } from "@/components/search/SearchShortcut";
 
 export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: number }) {
   const [scrolled, setScrolled] = useState(false);
@@ -15,6 +13,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
   const [open, setOpen] = useState(false);
   const lastY = useRef(0);
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
 
   // Hide on scroll down, show again as soon as the visitor scrolls up.
   useEffect(() => {
@@ -52,8 +51,12 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
         document.querySelector<HTMLButtonElement>("[data-ui-menu-toggle]")?.focus();
       }
     };
+    const outside = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", outside);
+    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", outside); };
   }, [open]);
 
   useEffect(() => {
@@ -66,11 +69,6 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
   if (pathname.startsWith("/admin")) return null;
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  // Glass pill behind the menu links only (not the whole bar).
-  const glass = cn(
-    "rounded-full border border-white/50 backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_30px_-18px_rgba(15,17,21,0.3)] transition-colors duration-300",
-    scrolled ? "bg-white/60" : "bg-white/35",
-  );
   const item = (href: string) =>
     cn(
       "block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200",
@@ -83,18 +81,18 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
     <header
       data-ui-public-header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out focus-within:translate-y-0",
+        "fixed inset-x-0 top-0 z-50 transition-transform duration-[420ms] ease-[cubic-bezier(.22,1,.36,1)] focus-within:translate-y-0",
         hidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
-      <nav aria-label="Main" className="mx-auto max-w-7xl px-3 sm:px-5 md:px-8">
-        <div data-ui-nav-row className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <nav ref={navRef} aria-label="Main" className="mx-auto max-w-7xl px-3 sm:px-5 md:px-8">
+        <div data-ui-nav-row data-scrolled={scrolled} className="flex min-h-16 items-center justify-between gap-2 px-3 py-1.5 sm:gap-4 sm:px-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link href="/" className="flex min-w-0 flex-1 items-center self-center text-base font-semibold tracking-tight xl:w-full xl:max-w-[240px] xl:justify-self-start">
-            {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-h-12 max-w-full object-contain object-left md:max-h-16 xl:max-h-20" /> : <span className="truncate">{site.wordmark}</span>}
+            {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-h-12 max-w-full object-contain object-left md:max-h-14 xl:max-h-14" /> : <span className="truncate">{site.wordmark}</span>}
           </Link>
 
-          {/* Desktop: rounded glass pill with the links */}
-          <ul className={cn("hidden items-center justify-center gap-1 p-1 xl:flex xl:justify-self-center", glass)}>
+          {/* One glass surface surrounds logo, links and booking CTA. */}
+          <ul className="hidden items-center justify-center gap-1 xl:flex xl:justify-self-center">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={item(l.href)}>
@@ -105,10 +103,9 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
           </ul>
 
           <div data-ui-nav-actions className="flex shrink-0 items-center justify-end gap-2 xl:justify-self-end">
-            <SearchShortcut />
-            <Button href={site.bookCall.href} data-cta="nav-book-call" className="h-10 shrink-0 whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm">
+            <Link href={site.bookCall.href} data-cta="nav-book-call" className="public-book-call hidden xl:inline-flex">
               <SiteText name="copy_global_nav_book" />
-            </Button>
+            </Link>
 
             {/* Mobile: hamburger button */}
             <button
@@ -116,9 +113,9 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               data-ui-menu-toggle
-              aria-controls={open ? "mobile-menu" : undefined}
+              aria-controls="mobile-menu"
               onClick={() => setOpen((v) => !v)}
-              className={cn("flex h-10 w-10 shrink-0 items-center justify-center text-ink xl:hidden", glass)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/60 xl:hidden"
             >
               {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
@@ -126,10 +123,12 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
         </div>
 
         {/* Mobile: dropdown panel */}
-        {open && (
-          <ul
+        <ul
             id="mobile-menu"
-            className="mb-2 flex max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-y-auto rounded-3xl border border-white/50 bg-white/90 p-2 shadow-[0_8px_30px_-18px_rgba(15,17,21,0.3)] backdrop-blur-xl xl:hidden"
+            data-open={open}
+            inert={!open}
+            aria-hidden={!open}
+            className="public-mobile-menu flex flex-col gap-1 overflow-y-auto rounded-3xl xl:hidden"
           >
             {navLinks.map((l) => (
               <li key={l.href}>
@@ -143,8 +142,12 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
                 </Link>
               </li>
             ))}
+            <li className="mt-2 border-t border-black/10 pt-3">
+              <Link href={site.bookCall.href} data-cta="nav-book-call" onClick={() => setOpen(false)} className="public-book-call flex w-full">
+                <SiteText name="copy_global_nav_book" />
+              </Link>
+            </li>
           </ul>
-        )}
       </nav>
     </header>
   );

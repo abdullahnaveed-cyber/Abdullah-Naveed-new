@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { GraduationCap, Wrench, Briefcase, FileText, Quote, CalendarDays, ArrowUpRight, Paintbrush } from "@/components/icons/FilledIcons";
+import { GraduationCap, Wrench, Briefcase, FileText, Quote, CalendarDays, ArrowUpRight, Paintbrush, Inbox } from "@/components/icons/FilledIcons";
 import { adminDb } from "@/lib/firebase-admin";
 import { requireAdmin } from "@/lib/admin-auth";
-import { Badge, Card, CardHeader, PageHeader, Stat, btnDark, btnLight, type Tone } from "@/components/admin/ui";
+import { Badge, Card, CardHeader, PageHeader, btnDark, btnLight, type Tone } from "@/components/admin/ui";
 
 const quickActions = [
   { label: "Add course", description: "Create a training course", href: "/admin/content/courses/new", icon: GraduationCap },
@@ -49,47 +49,52 @@ export default async function Dashboard() {
   return (
     <>
       <PageHeader
-        title="Overview"
+        title="Dashboard"
         actions={<>
           <a href="/" target="_blank" rel="noopener noreferrer" className={btnLight}>View site</a>
           <Link href="/admin/content/posts/new" className={btnDark}>New blog post</Link>
         </>}
       />
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#dedede] bg-white p-5 sm:p-6">
-        <div className="min-w-0"><p className="mb-1 text-xs font-medium text-[#616161]">YOUR WORKSPACE</p><h2 className="text-xl font-semibold tracking-tight">Manage your website</h2><p className="mt-1 text-sm text-[#616161]">Keep your professional profile, content and enquiries up to date.</p></div>
+      <div className="admin-overview-intro mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e6e6e9] bg-white p-5 sm:p-7">
+        <div className="min-w-0"><p className="mb-1 text-xs font-medium text-[#616161]">YOUR WORKSPACE</p><h2 className="text-2xl font-semibold tracking-tight">Manage your website</h2><p className="mt-1 text-sm text-[#616161]">Keep your professional profile, content and enquiries up to date.</p></div>
         <Link href="/admin/editor" className={btnDark}><Paintbrush size={15}/> Edit website</Link>
       </div>
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#616161]">Content & enquiry overview · all time</p>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Stat label="New leads" value={fresh.data().count} />
-        <Stat label="All leads" value={total.data().count} />
-        <Stat label="Published posts" value={published.data().count} />
-        <Stat label="Draft posts" value={drafts.data().count} />
+      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: "New leads", value: fresh.data().count, icon: Inbox, color: "gold" },
+          { label: "All leads", value: total.data().count, icon: Inbox, color: "violet" },
+          { label: "Published posts", value: published.data().count, icon: FileText, color: "blue" },
+          { label: "Draft posts", value: drafts.data().count, icon: FileText, color: "neutral" },
+        ].map(metric => <Card key={metric.label} className="admin-overview-stat p-4 sm:p-5">
+          <div className="flex min-w-0 items-center gap-2.5"><span data-tone={metric.color} className="admin-overview-icon"><metric.icon size={17} aria-hidden="true"/></span><p className="text-sm font-medium text-[#616161]">{metric.label}</p></div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-[#1a1d21]">{metric.value}</p>
+        </Card>)}
       </div>
 
       <Card className="mt-5">
         <CardHeader title="Quick actions" />
         <div className="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-3">
-          {quickActions.map(a => <Link key={a.href} href={a.href} className="group flex min-w-0 items-center gap-3 rounded-lg border border-[#e5e5e5] px-3 py-4 transition hover:bg-[#f4f4f4]">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#f1f1f1] text-[#454545]"><a.icon size={18}/></span>
+          {quickActions.map(a => <Link key={a.href} href={a.href} className="admin-quick-action group flex min-w-0 items-center gap-3 rounded-xl border border-[#e5e5e5] px-3 py-4">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f4efe2] text-[#76570f]"><a.icon size={18}/></span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{a.label}</span><span className="block text-xs text-[#616161]">{a.description}</span></span><ArrowUpRight size={13} className="shrink-0 text-[#616161]"/>
           </Link>)}
         </div>
       </Card>
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card>
-          <CardHeader title="Recent leads" action={<Link href="/admin/leads" className="text-sm text-[#005bd3] hover:underline">View all</Link>} />
+          <CardHeader title="Recent leads" action={<Link href="/admin/leads" className="text-sm font-medium text-[#76570f] hover:underline">View all</Link>} />
           {rows.length === 0 ? (
             <div className="p-8 text-center text-sm text-[#616161]"><p className="font-medium text-[#303030]">You're all caught up</p><p className="mt-1">Messages from the contact form will appear here.</p></div>
           ) : (
             <ul className="divide-y divide-[#ebebeb]">
               {rows.map((l) => (
                 <li key={l.id}>
-                  <Link href={`/admin/leads?id=${l.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#f6f6f7]">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{l.name}</p>
-                      <p className="truncate text-xs text-[#616161]">{l.email}</p>
+                  <Link href={`/admin/leads?id=${l.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-[#f6f6f7]">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f3ead5] text-xs font-semibold text-[#76570f]">{l.name.replace(/^\(no name\)$/, "?").trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("")}</span>
+                      <div className="min-w-0"><p className="truncate text-sm font-medium">{l.name}</p><p className="truncate text-xs text-[#616161]">{l.email}</p></div>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
                       <Badge tone={tone[l.status]}>{l.status}</Badge>

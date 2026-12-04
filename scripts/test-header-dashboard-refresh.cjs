@@ -1,0 +1,51 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const root = path.resolve(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const css = read('app/ui-experience.css');
+const adminCSS = read('components/admin/admin-shell.module.css');
+const navSource = read('components/layout/Nav.tsx');
+const adminSource = read('components/admin/AdminShell.tsx');
+const overview = read('app/admin/(protected)/page.tsx');
+const jsx = (type, props) => ({type, props});
+const runtime = {jsx, jsxs: jsx, Fragment: Symbol('fragment')};
+function load(file, deps) {
+  const src = ts.transpileModule(read(file), {compilerOptions:{module:ts.ModuleKind.CommonJS, jsx:ts.JsxEmit.ReactJSX, esModuleInterop:true}, reportDiagnostics:true});
+  assert.equal(src.diagnostics.filter(d => d.category === ts.DiagnosticCategory.Error).length, 0);
+  const m = {exports:{}};
+  new Function('require','module','exports',src.outputText)(id => id === 'react/jsx-runtime' ? runtime : Object.hasOwn(deps,id) ? deps[id] : (()=>{throw Error(id)})(), m,m.exports);
+  return m.exports;
+}
+function all(node, predicate) {
+  if (Array.isArray(node)) return node.flatMap(n=>all(n,predicate));
+  if (!node || typeof node !== 'object') return [];
+  return [...(predicate(node) ? [node] : []), ...all(node.props?.children,predicate)];
+}
+let states = [], idx = 0, route = '/about';
+const react = {useState(initial){const i=idx++; if (!(i in states)) states[i]=initial;return [states[i],v=>{states[i]=typeof v==='function'?v(states[i]):v}]},useEffect(){},useRef:v=>({current:v})};
+const site = {wordmark:'Abdullah Naveed',bookCall:{href:'/contact#book'}};
+const navLinks = [{href:'/about',label:'About'},{href:'/contact',label:'Contact'}];
+const Nav = load('components/layout/Nav.tsx', {'react':react,'next/link':'Link','next/navigation':{usePathname:()=>route},'@/components/edit/SiteText':{NavigationLabel:'NavigationLabel',SiteText:'SiteText'},'@/data/site':{navLinks,site},'@/lib/utils':{cn:(...args)=>args.filter(Boolean).join(' ')},'@/components/icons/FilledIcons':{Menu:'Menu',X:'X'}}).Nav;
+const render = ()=>{idx=0;return Nav({logo:'/logo.png',logoHeight:36})};
+let tree=render();
+const toggle=()=>all(tree,n=>n.props&&'data-ui-menu-toggle' in n.props)[0];
+const panel=()=>all(tree,n=>n.props?.id==='mobile-menu')[0];
+const ctas=()=>all(tree,n=>n.props?.['data-cta']==='nav-book-call');
+const row=all(tree,n=>n.props&&'data-ui-nav-row' in n.props)[0];
+assert.equal(all(row,n=>n.type==='img').length,1);
+assert.equal(all(row,n=>n.props?.['data-cta']==='nav-book-call').length,1);
+assert.equal(ctas().length,2); assert.ok(ctas().every(n=>n.props.href===site.bookCall.href));
+assert.match(ctas()[0].props.className,/hidden xl:inline-flex/);assert.equal(panel().props.inert,true);assert.equal(panel().props['aria-hidden'],true);
+assert.equal(all(tree,n=>n.props?.href==='/search').length,0);assert.doesNotMatch(navSource,/SearchShortcut/);
+toggle().props.onClick();tree=render();assert.equal(toggle().props['aria-expanded'],true);assert.equal(panel().props.inert,false);
+all(panel(),n=>n.props?.['data-cta']==='nav-book-call')[0].props.onClick();tree=render();assert.equal(panel().props.inert,true);
+route='/admin';assert.equal(render(),null);
+assert.match(css,/\.public-book-call\s*\{[^}]*background:\s*#CC991D/i);assert.match(css,/\[data-ui-nav-row\]\s*\{[^}]*backdrop-filter/);
+assert.match(css,/#mobile-menu\[data-open="true"\]/);assert.match(css,/prefers-reduced-motion/);
+assert.match(adminCSS,/\.sidebar\s*\{[^}]*background:#17181c/);assert.match(adminCSS,/\.workspace\s*\{[^}]*border-radius:18px/);
+assert.match(adminCSS,/\.sidebarOpen\s*\{[^}]*translateX\(0\)/);assert.match(adminSource,/inert=\{open\}/);
+assert.match(adminSource,/action=\{signOut\}/);assert.match(adminSource,/Search admin modules/);assert.match(adminSource,/const selected=active\?\.href === it\.href/);
+for(const token of ['fresh.data().count','total.data().count','published.data().count','drafts.data().count','courses.data().count','work.data().count','recent.docs.map','await requireAdmin()']) assert.ok(overview.includes(token),token);
+console.log('PASS: desktop/mobile CTA placement and matching target, menu state and inert handling, search removal, admin route suppression, glass/gold CSS, dark admin shell, existing dashboard data references. React state mocked; no live browser or Firebase test.');

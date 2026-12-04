@@ -8,7 +8,7 @@ export const btnDanger = `${btn} bg-[#d72c0d] text-white hover:bg-[#b52208]`;
 export const input = "min-h-10 w-full min-w-0 rounded-lg border border-[#c9cccf] bg-white px-3 py-2 text-sm text-[#1a1d21] focus:border-[#005bd3] focus:outline-none focus:ring-2 focus:ring-[#005bd3]/20";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`min-w-0 rounded-xl border border-[#e3e3e3] bg-white shadow-sm ${className}`}>{children}</section>;
+  return <section className={`min-w-0 rounded-2xl border border-[#e5e5e8] bg-white shadow-[0_2px_8px_rgba(24,25,30,0.04)] ${className}`}>{children}</section>;
 }
 
 export function CardHeader({ title, action }: { title: string; action?: ReactNode }) {
@@ -44,7 +44,7 @@ export function PageHeader({ title, crumb, actions, badges }: { title: string; c
       )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="break-words text-2xl font-semibold tracking-tight text-[#1a1d21]">{title}</h1>
+          <h1 className="break-words text-2xl font-semibold tracking-tight text-[#1a1d21] sm:text-[28px]">{title}</h1>
           {badges}
         </div>
         {actions && <div className="admin-page-actions flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}

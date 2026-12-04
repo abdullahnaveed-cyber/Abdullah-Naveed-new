@@ -14,6 +14,8 @@ function syntax(name,s) {
 }
 function layout(s) { return once(s,'import "./globals.css";','import "./globals.css";\nimport "./ui-experience.css";','root CSS import'); }
 function nav(s) {
+  // The later unified header supersedes this historical installer; never downgrade it.
+  if (s.includes('data-ui-nav-row data-scrolled={scrolled}') && s.includes('className="public-book-call hidden xl:inline-flex"') && s.includes('data-ui-menu-toggle') && s.includes('inert={!open}')) return syntax('Nav.tsx',s);
   s=once(s,'<header\n      className={cn(','<header\n      data-ui-public-header\n      className={cn(','public header');
   s=once(s,'<div className="flex min-h-16 items-center justify-between gap-2','<div data-ui-nav-row className="flex min-h-16 items-center justify-between gap-2','navigation row');
   s=once(s,'<div className="flex shrink-0 items-center justify-end gap-2','<div data-ui-nav-actions className="flex shrink-0 items-center justify-end gap-2','navigation actions');
@@ -27,6 +29,7 @@ function nav(s) {
   return syntax('Nav.tsx',s);
 }
 function admin(s) {
+  if (s.includes('data-ui-admin className={styles.shell}') && s.includes('data-ui-admin-content className={`min-w-0 flex-1 ${styles.workspace}`}') && s.includes('action={signOut}')) return syntax('AdminShell.tsx',s);
   s=once(s,'<div className={styles.shell}>','<div data-ui-admin className={styles.shell}>','admin shell');
   s=once(s,'<div className="min-w-0 flex-1">\n        <div className="mx-auto flex max-w-[1380px]','<div data-ui-admin-content className="min-w-0 flex-1">\n        <div className="mx-auto flex max-w-[1380px]','admin content');
   return syntax('AdminShell.tsx',s);
