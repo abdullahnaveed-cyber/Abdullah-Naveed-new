@@ -1,0 +1,11 @@
+Release 13.9 — tested checks
+- 22 TypeScript/TSX files: transpile syntax diagnostics passed.
+- Core policy/DOM converter and previous DOCX parser: strict TypeScript check passed.
+- 10 policy assertions: serialization, invalid JSON, unsafe URL stripping, empty body, size limit, private course topics, legacy data, rich override, Markdown mirror and bold conversion passed.
+- Chromium DOM conversion round-trip: heading, bold/italic, link, list, table passed.
+- Chromium contenteditable bold command: passed.
+- Privacy Policy DOCX: 72 blocks; serialization passed.
+- Terms of Use DOCX: 73 blocks; serialization passed.
+- Professional Training Curriculum DOCX: 159 blocks; 25 tables; serialization passed.
+- Full Next.js / repository TypeScript build: NOT RUN.
+- Integrated React form, public renderers, live Firestore and Vercel: NOT RUN.

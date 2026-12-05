@@ -1,10 +1,9 @@
 import { readIconFields, type SmartIconFields } from "./smart-icons";
 import { adminDb, firebaseConfigured } from "@/lib/firebase-admin";
-
 export type Activity = SmartIconFields & {
   slug: string; title: string; category: string; organization: string; role: string;
   date: string; location: string; summary: string; description: string; image: string;
-  videoUrl: string; seoTitle: string; seoDescription: string; featured: boolean;
+  videoUrl: string; seoTitle: string; seoDescription: string; featured: boolean; richBody?:string;
 };
 export type ActivityPhoto = { id: string; image: string; caption: string; order: number };
 const str = (v: unknown) => typeof v === "string" ? v.trim() : "";
@@ -18,9 +17,9 @@ export function activityDate(v: string): string {
   const d = new Date(`${v}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
-function fromDoc(id: string, d: Record<string, unknown>): Activity | undefined {
+function fromDoc(id: string, d: Record<string, unknown>,includeBody=false): Activity | undefined {
   if (d.published !== true || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || !str(d.title)) return undefined;
-  return { ...readIconFields(d), slug: id, title: str(d.title), category: str(d.category), organization: str(d.organization), role: str(d.role), date: str(d.date), location: str(d.location), summary: str(d.summary), description: str(d.description), image: str(d.image), videoUrl: str(d.videoUrl), seoTitle: str(d.seoTitle), seoDescription: str(d.seoDescription), featured: d.featured === true };
+  return { ...readIconFields(d), slug: id, title: str(d.title), category: str(d.category), organization: str(d.organization), role: str(d.role), date: str(d.date), location: str(d.location), summary: str(d.summary), description: str(d.description), image: str(d.image), videoUrl: str(d.videoUrl), seoTitle: str(d.seoTitle), seoDescription: str(d.seoDescription), featured: d.featured === true,...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
 export async function getActivities(): Promise<Activity[]> {
   if (!firebaseConfigured) return [];
@@ -32,8 +31,7 @@ export async function getActivities(): Promise<Activity[]> {
 export async function getActivity(slug: string): Promise<Activity | undefined> {
   if (!firebaseConfigured || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) return undefined;
   const doc = await adminDb().collection("activities").doc(slug).get();
-  const data = doc.data();
-  return data ? fromDoc(doc.id, data) : undefined;
+  const data = doc.data();return data ? fromDoc(doc.id, data,true) : undefined;
 }
 export async function getActivityPhotos(slug: string): Promise<ActivityPhoto[]> {
   if (!(await getActivity(slug))) return [];

@@ -12,16 +12,14 @@ import { hasRecordSeo, validateSeoInput } from "@/lib/seo-fields";
 import { testimonialVideo } from "@/lib/testimonial-video";
 import { safeLink } from "@/lib/home-content";
 import { parseServiceAnswers, serviceReferences } from "@/lib/service-answers";
-
 import { updateApprovedTestimonial } from "@/lib/testimonial-privacy-management";
 import { recoverable, recoveryId, saveVersioned, archiveContent } from "@/lib/content-recovery";
+import { isRichKey, legacyPublicFields, decodeRich, serializeRich, plainBody, markdownMirror, legacyBlocks } from "@/lib/rich-content";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
-// Images are stored inside the Firestore document (1 MiB limit), so keep them small.
 const MAX_IMAGE_CHARS = 700_000;
 type Result = { error?: string } | void;
 
-// Server actions are public endpoints: always re-check the admin session first.
 export async function saveItem(formData: FormData): Promise<Result> {
   const actor = await requireAdmin();
   const key = String(formData.get("collection") ?? "");
@@ -30,12 +28,36 @@ export async function saveItem(formData: FormData): Promise<Result> {
   const editId = String(formData.get("id") ?? "");
   if (editId && !ID.test(editId)) return { error: "Invalid record ID." };
 
+  const col = adminDb().collection(key);
   const data: Record<string, string | number | boolean> = {};
-  const existingIcon = editId && cfg.fields.some(f => f.name === "iconUrl") ? (await adminDb().collection(key).doc(editId).get()).data()?.iconUrl : undefined;
+  const richEditor = isRichKey(key) && formData.get('richEditor') === '1';
+  const legacyFields = richEditor && isRichKey(key) ? legacyPublicFields[key] : [];
+  let previous: Record<string, unknown> | undefined;
+  if(editId && (richEditor || cfg.fields.some(f=>f.name==='iconUrl') || key==='courses')) {
+    try {const snap=await col.doc(editId).get();if(!snap.exists)return {error:'Record not found. Reload the list.'};previous=snap.data();}
+    catch{return {error:'Could not load the saved record. Please try again.'};}
+  }
+  const existingIcon = previous?.iconUrl;
+  if(richEditor && isRichKey(key)) {
+    const submitted = formData.get('richBody');
+    if(typeof submitted!=='string')return {error:'Invalid description submission.'};
+    if(submitted) {
+      const blocks=decodeRich(submitted);
+      if(blocks===null)return {error:'Invalid or oversized description. Review the content and try again.'};
+      const plain=plainBody(blocks);
+      if((key==='posts'||key==='activities')&&!plain.trim())return {error:'Description is required.'};
+      data.richBody=serializeRich(blocks);
+      // Maintain legacy required text for downstream readers, indexing and exports.
+      if(key==='posts') {const mirror=markdownMirror(blocks);if(mirror.length>50000)return {error:'Article exceeds 50,000 text characters.'};data.content=mirror;}
+      if(key==='activities') {if(plain.length>20000)return {error:'Activity description exceeds 20,000 text characters.'};data.description=plain;}
+    } else if ((key==='posts'||key==='activities') && (!previous || !plainBody(legacyBlocks(key,previous)).trim())) return {error:'Description is required.'};
+  }
   for (const f of cfg.fields) {
     if (editId && f.readonlyOnEdit) continue;
+    // The new unified editor never erases old structured fields. Existing non-CMS callers retain their original contract.
+    if (richEditor && legacyFields.includes(f.name)) continue;
     if(editId&&key==='services'&&['expertInsight','keyTakeaways','serviceReferences','serviceAnswers'].includes(f.name)&&!formData.has(f.name))continue;
-    if (f.name === "seoTitle" || f.name === "seoDescription") continue; // validated separately; omitted fields are preserved
+    if (f.name === "seoTitle" || f.name === "seoDescription") continue;
     const raw = formData.get(f.name);
     if (f.type === "checkbox") { data[f.name] = raw === "on"; continue; }
     if (f.type === "image") {
@@ -59,8 +81,7 @@ export async function saveItem(formData: FormData): Promise<Result> {
     if (key === "work" && f.name === "href" && v && !safeLink(v)) return { error: "Project website must be a safe link." };
     data[f.name] = v;
   }
-
-  if (key === "services") {
+  if (key === "services" && !richEditor) {
     const answers=parseServiceAnswers(data.serviceAnswers);if(answers.error)return {error:answers.error};
     const raw=String(data.serviceReferences??'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
     const refs=serviceReferences(data.serviceReferences);
@@ -68,7 +89,6 @@ export async function saveItem(formData: FormData): Promise<Result> {
     if('serviceReferences' in data)data.serviceReferences=refs.join('\n');
   }
   if (key === "testimonials") {
-    // A public submission's private portrait must not be added by the ordinary record editor later.
     if (editId.startsWith("submission-") && data.image) {
       try {
         const original = (await adminDb().collection("testimonialSubmissions").doc(editId.slice("submission-".length)).get()).data();
@@ -81,16 +101,14 @@ export async function saveItem(formData: FormData): Promise<Result> {
   const seo = validateSeoInput(formData, hasRecordSeo(key));
   if (seo.error) return { error: seo.error };
   Object.assign(data, seo.data);
-
-  const col = adminDb().collection(key);
   if (key === "activityPhotos" && !(await adminDb().collection("activities").doc(String(data.activitySlug)).get()).exists) {
     return { error: "Save the activity before adding gallery photos. Check its URL slug." };
   }
+  if (richEditor && Buffer.byteLength(JSON.stringify({...previous,...data}), 'utf8')>820_000) return {error:'This record is too large to save safely. Reduce image sizes or shorten the description.'};
   if (cfg.fields.some(f => f.name === "iconUrl") || key === "activityPhotos") {
     if (Buffer.byteLength(JSON.stringify({...data, ...(typeof existingIcon === "string" && !("iconUrl" in data) ? {iconUrl:existingIcon} : {})}), "utf8") > 900_000) return { error: "This record is too large. Please reduce image sizes." };
   }
   if (key === "courses") {
-    const previous = editId ? (await col.doc(editId).get()).data() : undefined;
     const previousSlug = typeof previous?.slug === "string" && previous.slug ? previous.slug : slugify(String(previous?.title ?? ""));
     const slug = String(data.slug || previousSlug || slugify(String(data.title ?? "")));
     if (!/^[a-z0-9-]{1,120}$/.test(slug)) return { error: "Course web address must use lowercase letters, numbers and hyphens." };
@@ -131,7 +149,6 @@ export async function saveItem(formData: FormData): Promise<Result> {
     return { error: "Could not save this record. Please check your connection and try again." };
   }
   revalidatePath("/", "layout");
-  // Navigate only after the write and revalidation have succeeded.
   if (key !== "cv" && formData.get("saveIntent") === "another") {
     redirect(`/admin/content/${key}/new?saved=1&fresh=${encodeURIComponent(dest.split("/").pop() || "")}`);
   }

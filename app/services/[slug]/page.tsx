@@ -7,8 +7,11 @@ import { SITE_URL } from "@/data/site";
 import { JsonLd } from "@/components/JsonLd";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import { ArrowRight, ArrowUpRight } from "@/components/icons/FilledIcons";
+import { decodeRich } from "@/lib/rich-content";
+import { RichBody } from "@/components/content/RichBody";
+import { blockText } from "@/lib/dynamic-page-policy";
+import { slugify } from "@/lib/slug";
 import styles from "../service.module.css";
-
 export const dynamic = "force-dynamic";
 type Props = {params: Promise<{slug:string}>};
 export async function generateMetadata({params}:Props) {
@@ -23,7 +26,10 @@ export default async function ServicePage({params}:Props) {
   if(service.detailPath!==`/services/${slug}`)permanentRedirect(service.detailPath);
   const related=(await getServicePages()).filter(s=>s.id!==service.id && !s.noindex && ((s.consulting&&service.consulting)||(s.workWithMe&&service.workWithMe))).slice(0,3);
   const sections=[{id:"overview",title:"About this service",body:service.overview},{id:"audience",title:"Who this is for",body:service.audience},{id:"process",title:"How we work",body:service.process},{id:"insight",title:"Expert insight",body:service.expertInsight}].filter(s=>s.body.trim());
-  const hasBody=sections.length>0||service.deliverables.length>0||service.keyTakeaways.length>0||service.answers.length>0||service.references.length>0;
+  const rich=decodeRich(service.richBody);
+  const richHeadings=rich?.filter(b=>b.kind==='h2').map(b=>({id:slugify(blockText(b)),title:blockText(b)})).filter(x=>x.id)??[];
+  const toc=richHeadings.filter((x,i)=>richHeadings.findIndex(y=>y.id===x.id)===i);
+  const hasBody=rich!==null?rich.length>0:sections.length>0||service.deliverables.length>0||service.keyTakeaways.length>0||service.answers.length>0||service.references.length>0;
   const contact="/contact?topic="+(service.workWithMe&&!service.consulting?"start-a-project":"consulting");
   return <div className={styles.page}>
     <JsonLd data={{"@context":"https://schema.org","@type":"Service","@id":`${SITE_URL}${service.detailPath}#service`,name:service.title,description:service.text,url:SITE_URL+service.detailPath,provider:{"@id":`${SITE_URL}/#person`}}}/>
@@ -35,13 +41,15 @@ export default async function ServicePage({params}:Props) {
         {service.image&&<div className={styles.cover}><img src={service.image} alt={service.imageAlt||""} /></div>}
       </header>
       <div className={`${styles.bodyGrid} ${!hasBody?styles.bodyCompact:""}`}>{hasBody&&<article className={styles.article}>
+        {rich!==null?<RichBody blocks={rich}/>:<>
         {sections.map(section=><section id={section.id} key={section.id} className={styles.section}><h2>{section.title}</h2><p>{section.body}</p></section>)}
         {service.deliverables.length>0&&<section id="deliverables" className={styles.section}><h2>What is included</h2><ul>{service.deliverables.map((item,i)=><li key={i}>{item}</li>)}</ul></section>}
         {service.keyTakeaways.length>0&&<section id="takeaways" className={styles.section}><h2>Key takeaways</h2><ul>{service.keyTakeaways.map((item,i)=><li key={i}>{item}</li>)}</ul></section>}
         {service.answers.length>0&&<section id="answers" className={styles.section}><h2>Questions and answers</h2><div className={styles.answers}>{service.answers.map(item=><details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></section>}
         {service.references.length>0&&<section id="references" className={styles.section}><h2>Supporting references</h2><ul>{service.references.map(url=><li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></li>)}</ul></section>}
-      </article>}<aside className={styles.aside} aria-label="Service enquiry"><p className={styles.eyebrow}>Next step</p><h2>Start a conversation.</h2><p>Share your requirements to discuss whether this service is right for you.</p><Link className={styles.primary} href={`${contact}#message`}>Send an enquiry <ArrowRight size={17}/></Link>{hasBody&&<nav aria-label="On this page" className={styles.toc}>{sections.map(s=><a key={s.id} href={`#${s.id}`}>{s.title}</a>)}{service.deliverables.length>0&&<a href="#deliverables">What is included</a>}{service.keyTakeaways.length>0&&<a href="#takeaways">Key takeaways</a>}{service.answers.length>0&&<a href="#answers">Questions and answers</a>}{service.references.length>0&&<a href="#references">Supporting references</a>}</nav>}</aside></div>
-      {related.length>0&&<section className={styles.related}><h2>Related services</h2><div className={styles.cards}>{related.map(s=><Link href={s.detailPath} className={styles.card} key={s.id}><SmartIcon title={s.title} context="service" fields={{iconMode:s.iconMode,iconName:s.iconName,iconUrl:s.iconUrl}} legacyUrl={s.icon} size={26}/><h3>{s.title}</h3>{s.text&&<p>{s.text}</p>}<span>View service <ArrowRight size={15}/></span></Link>)}</div></section>}
+        </>}
+      </article>}<aside className={styles.aside} aria-label="Service enquiry"><p className={styles.eyebrow}>Next step</p><h2>Start a conversation.</h2><p>Share your requirements to discuss whether this service is right for you.</p><Link className={styles.primary} href={`${contact}#message`}>Send an enquiry <ArrowRight size={17}/></Link>{rich!==null?(toc.length>0&&<nav aria-label="On this page" className={styles.toc}>{toc.map(s=><a key={s.id} href={`#${s.id}`}>{s.title}</a>)}</nav>):(hasBody&&<nav aria-label="On this page" className={styles.toc}>{sections.map(s=><a key={s.id} href={`#${s.id}`}>{s.title}</a>)}{service.deliverables.length>0&&<a href="#deliverables">What is included</a>}{service.keyTakeaways.length>0&&<a href="#takeaways">Key takeaways</a>}{service.answers.length>0&&<a href="#answers">Questions and answers</a>}{service.references.length>0&&<a href="#references">Supporting references</a>}</nav>)}</aside></div>
+      {related.length>0&&<section className={styles.related}><h2>Related services</h2><div className={styles.cards}>{related.map(s=><Link href={s.detailPath} className={styles.card} key={s.id}><SmartIcon title={s.title} secondary={s.text} context="service" fields={{iconMode:s.iconMode,iconName:s.iconName,iconUrl:s.iconUrl}} legacyUrl={s.icon} size={26}/><h3>{s.title}</h3>{s.text&&<p>{s.text}</p>}<span>View service <ArrowRight size={15}/></span></Link>)}</div></section>}
     </div>
   </div>;
 }

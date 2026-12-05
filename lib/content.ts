@@ -34,106 +34,63 @@ async function read<T>(name: string, map: (d: DocumentData, id: string) => T): P
     return null;
   }
 }
-
-export async function getCourses(): Promise<Course[]> {
-  return (await read<Course>("courses", (d, id) => ({
-    ...readIconFields(d),
-    ...readSeoFields(d),
-    slug: str(d.slug) || slugify(str(d.title)) || id,
-    title: str(d.title),
-    summary: str(d.summary),
-    duration: str(d.duration),
-    topics: str(d.topics).split("\n").map((t) => t.trim()).filter(Boolean),
-    image: str(d.image) || undefined,
-    overview: str(d.overview) || undefined,
-    audience: str(d.audience) || undefined,
-    outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean),
-    delivery: str(d.delivery) || undefined,
-    admissionOpen: d.admissionOpen === true,
-  }))) ?? [];
+function mapCourse(d:DocumentData,id:string,includeBody=false):Course {
+  return { ...readIconFields(d), ...readSeoFields(d), slug: str(d.slug) || slugify(str(d.title)) || id,
+    title: str(d.title), summary: str(d.summary), duration: str(d.duration), topics: str(d.topics).split("\n").map((t) => t.trim()).filter(Boolean),
+    image: str(d.image) || undefined, overview: str(d.overview) || undefined, audience: str(d.audience) || undefined,
+    outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean), delivery: str(d.delivery) || undefined, admissionOpen: d.admissionOpen === true,
+    ...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
+export async function getCourses(): Promise<Course[]> {return (await read<Course>("courses", (d,id)=>mapCourse(d,id)))??[];}
 export async function getCourse(slug: string): Promise<Course | undefined> {
-  return (await getCourses()).find((course) => course.slug === slug);
+  return ((await read<Course>('courses',(d,id)=>mapCourse(d,id,true)))??[]).find(course=>course.slug===slug);
 }
-export async function getTestimonials(): Promise<Testimonial[]> {
-  return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? [];
-}
-export async function getBatches(): Promise<Batch[]> {
-  return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? [];
-}
-function mapWork(d: DocumentData, id: string): WorkItem {
+export async function getTestimonials(): Promise<Testimonial[]> {return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? [];}
+export async function getBatches(): Promise<Batch[]> {return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? [];}
+function mapWork(d: DocumentData, id: string,includeBody=false): WorkItem {
   return { ...readSeoFields(d), id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: safeCardImage(d.image),
-    category: str(d.category), challenge: str(d.challenge), strategy: str(d.strategy), execution: str(d.execution), results: str(d.results), hideOnHome: d.hideOnHome === true };
+    category: str(d.category), challenge: str(d.challenge), strategy: str(d.strategy), execution: str(d.execution), results: str(d.results), hideOnHome: d.hideOnHome === true, ...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
-export async function getWork(): Promise<WorkItem[]> {
-  return ((await read<WorkItem>("work", mapWork)) ?? []).filter(w => w.title.trim());
-}
+export async function getWork(): Promise<WorkItem[]> {return ((await read<WorkItem>("work", mapWork)) ?? []).filter(w => w.title.trim());}
 export async function getWorkItem(id: string): Promise<WorkItem | undefined> {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return undefined;
   if (!firebaseConfigured) return undefined;
-  try {
-    const doc = await adminDb().collection("work").doc(id).get();
-    const data = doc.data();
-    return data && str(data.title).trim() ? mapWork(data, id) : undefined;
-  } catch (err) { console.error("work detail read failed", err); return undefined; }
+  try {const doc = await adminDb().collection("work").doc(id).get();const data = doc.data();return data && str(data.title).trim() ? mapWork(data, id,true) : undefined;}
+  catch (err) { console.error("work detail read failed", err); return undefined; }
 }
 export async function getAffiliations(): Promise<Affiliation[]> {
   const saved = await read<Affiliation>("affiliations", d => ({ name: str(d.name).trim(), status: d.status === "past" ? "past" : "current", logo: safeCardImage(d.logo), href: safeLink(d.href), hidden: d.hidden === true }));
   return mergeAffiliations([], saved ?? []);
 }
-
 export async function getFaqs(page: "home" | "consulting" | "training"): Promise<Faq[]> {
-  const all = (await read<Faq>("faqs", (d) => ({
-    q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,
-  }))) ?? [];
+  const all = (await read<Faq>("faqs", (d) => ({q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,}))) ?? [];
   return all.filter((f) => f[page]);
 }
-
 function mapService(d: DocumentData, id: string): Service {
   return {id, title: str(d.title), text: str(d.text) || str(d.description), ...readIconFields(d), ...readSeoFields(d), icon: str(d.icon) || null,
     consulting: d.showConsulting === true, workWithMe: d.showWorkWithMe === true,
     detailPath: d.publishDetail === true && str(d.title).trim() ? servicePath(id,d.slug) || undefined : undefined};
 }
-function mapServiceDetail(d: DocumentData,id:string): ServiceDetail | null {
+function mapServiceDetail(d: DocumentData,id:string,includeBody=false): ServiceDetail | null {
   const service=mapService(d,id);
   if(!service.detailPath) return null;
-  return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true,expertInsight:str(d.expertInsight),keyTakeaways:str(d.keyTakeaways).split("\n").map(v=>v.trim()).filter(Boolean),references:serviceReferences(d.serviceReferences),answers:parseServiceAnswers(d.serviceAnswers).items};
+  return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true,expertInsight:str(d.expertInsight),keyTakeaways:str(d.keyTakeaways).split("\n").map(v=>v.trim()).filter(Boolean),references:serviceReferences(d.serviceReferences),answers:parseServiceAnswers(d.serviceAnswers).items,...(includeBody?{richBody:str(d.richBody)||undefined}:{})};
 }
-export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {
-  return ((await read<Service>("services",mapService)) ?? []).filter(s=>s[page]);
-}
-export async function getServicePages(): Promise<ServiceDetail[]> {
-  return ((await read<ServiceDetail|null>("services",mapServiceDetail)) ?? []).filter((s):s is ServiceDetail=>s!==null);
-}
+export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {return ((await read<Service>("services",mapService)) ?? []).filter(s=>s[page]);}
+export async function getServicePages(): Promise<ServiceDetail[]> {return ((await read<ServiceDetail|null>("services",mapServiceDetail)) ?? []).filter((s):s is ServiceDetail=>s!==null);}
 export async function getServicePage(handle:string): Promise<ServiceDetail | null> {
-  const id=serviceRouteId(handle);
-  if(!id||!firebaseConfigured)return null;
-  try {const doc=await adminDb().collection("services").doc(id).get();const data=doc.data();return data?mapServiceDetail(data,id):null;}
+  const id=serviceRouteId(handle);if(!id||!firebaseConfigured)return null;
+  try {const doc=await adminDb().collection("services").doc(id).get();const data=doc.data();return data?mapServiceDetail(data,id,true):null;}
   catch(err){console.error("Service detail read failed",err);return null;}
 }
-
 export type ProblemCard = SmartIconFields & { title: string; text: string; icon: string; iconUrl?: string };
 export async function getProblems(): Promise<ProblemItems> {
-  const all = await read<ProblemCard & { business: boolean; students: boolean }>("problems", (d) => ({
-    title: str(d.title),
-    text: str(d.text),
-    icon: str(d.icon) || "target",
-    ...readIconFields(d),
-    business: d.forBusiness === true,
-    students: d.forStudents === true,
-  }));
+  const all = await read<ProblemCard & { business: boolean; students: boolean }>("problems", (d) => ({title: str(d.title),text: str(d.text),icon: str(d.icon) || "target",...readIconFields(d),business: d.forBusiness === true,students: d.forStudents === true,}));
   if (!all) return { business: [], students: [], source: "fallback" };
-  return {
-    business: all.filter((p) => p.business),
-    students: all.filter((p) => p.students),
-    source: "firestore",
-  };
+  return {business: all.filter((p) => p.business),students: all.filter((p) => p.students),source: "firestore",};
 }
-
 export async function getAllFaqs(): Promise<Faq[]> {
-  const all = await read<Faq>("faqs", (d) => ({
-    q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,
-  }));
+  const all = (await read<Faq>("faqs", (d) => ({q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,}))) ?? [];
   return all ?? [];
 }
 export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]; student: Testimonial[] }> {
@@ -144,15 +101,9 @@ export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]
   }))) ?? []).filter(t => testimonialStatus(t) === "visible");
   return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };
 }
-
 // SEO-only FAQs never enter the homepage/training/consulting or chatbot readers.
 export async function getSeoFaqs(): Promise<Faq[]> {
   const [regular, imported] = await Promise.all([getAllFaqs(), read<Faq>("seoFaqs", (d) => ({ q: str(d.q), a: str(d.a) }))]);
   const seen = new Set<string>();
-  return [...regular, ...(imported ?? [])].filter((f) => {
-    const key = faqQuestionKey(f.q);
-    if (!key || !f.a.trim() || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  return [...regular, ...(imported ?? [])].filter((f) => {const key = faqQuestionKey(f.q);if (!key || !f.a.trim() || seen.has(key)) return false;seen.add(key);return true;});
 }

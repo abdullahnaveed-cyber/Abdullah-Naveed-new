@@ -12,5 +12,6 @@ export type Course = SmartIconFields & SeoFields & {
   outcomes?: string[];
   delivery?: string;
   admissionOpen?: boolean;
+  richBody?: string;
 };
 export const courses: Course[] = [];
