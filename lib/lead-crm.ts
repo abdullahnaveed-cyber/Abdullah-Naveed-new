@@ -20,9 +20,9 @@ export function validateCrmForm(fd: FormData) {
   if (!validLeadId(id) || !validStatus(status) || !validPriority(priority) || typeof followUpDate !== 'string' || (followUpDate && !isCalendarDate(followUpDate)) || typeof notes !== 'string' || notes.length > 4000 || typeof revision !== 'string' || revision.length > 80) return null;
   return { id, revision, patch: { status, priority, followUpDate, internalNotes: notes.trim() } };
 }
-export function leadUrl(params: { status?: string; kind?: string; after?: string; before?: string; id?: string; result?: string } = {}) {
+export function leadUrl(params: { status?: string; kind?: string; priority?: string; after?: string; before?: string; id?: string; result?: string } = {}) {
   const query = new URLSearchParams();
-  for (const [k,v] of Object.entries(params)) if (v && !((k === 'status' || k === 'kind') && v === 'all')) query.set(k,v);
+  for (const [k,v] of Object.entries(params)) if (v && !((k === 'status' || k === 'kind' || k === 'priority') && v === 'all')) query.set(k,v);
   return '/admin/leads' + (query.size ? '?' + query.toString() : '');
 }
 export function todayKarachi(now = new Date()) {

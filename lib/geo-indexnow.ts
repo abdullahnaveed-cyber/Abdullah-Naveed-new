@@ -7,7 +7,7 @@ import sitemap from '@/app/sitemap';
 import { pendingGeoRecords,markGeoNotification,type PendingGeo } from './geo-store';
 export async function runGeoIndexNow(){
   const config=indexNowConfig(process.env.NEXT_PUBLIC_SITE_URL?SITE_URL:'',process.env.INDEXNOW_KEY,NOINDEX);
-  if(process.env.INDEXNOW_AUTO_ENABLED!=='true'||!firebaseConfigured||!config||process.env.NODE_ENV!=='production'||(!!process.env.VERCEL_ENV&&process.env.VERCEL_ENV!=='production'))return {state:'disabled',sent:0};
+  if(process.env.INDEXNOW_AUTO_ENABLED!=='true'||!firebaseConfigured||!config||process.env.NODE_ENV!=='production'||process.env.APP_ENV==='staging'||(!!process.env.VERCEL_ENV&&process.env.VERCEL_ENV!=='production'))return {state:'disabled',sent:0};
   const pending=await pendingGeoRecords();if(!pending.length)return {state:'empty',sent:0};
   const db=adminDb();const [entries,rules]=await Promise.all([sitemap(),getRedirectRules()]);
   const sources=rules.filter(r=>r.enabled).map(r=>r.from),urls=entries.map(e=>e.url);

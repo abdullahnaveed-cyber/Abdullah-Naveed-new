@@ -9,7 +9,7 @@ export type SearchRow = SearchMetric & { key:string };
 export type SearchReport = { startDate:string; endDate:string; total:SearchMetric|null; queries:SearchRow[]; pages:SearchRow[] };
 type Result = { state:'disabled'|'not-configured'|'access-denied'|'unavailable' } | {state:'ready';report:SearchReport};
 export function searchConsoleConfig(env:NodeJS.ProcessEnv=process.env,siteUrl=SITE_URL,noindex=NOINDEX) {
-  if(env.SEARCH_CONSOLE_ENABLED!=='true'||env.VERCEL_ENV==='preview'||noindex) return {state:'disabled' as const};
+  if(env.SEARCH_CONSOLE_ENABLED!=='true'||env.APP_ENV==='staging'||env.VERCEL_ENV==='preview'||noindex) return {state:'disabled' as const};
   const email=env.SEARCH_CONSOLE_CLIENT_EMAIL?.trim(), key=env.SEARCH_CONSOLE_PRIVATE_KEY?.replace(/\\n/g,'\n').trim(), property=env.SEARCH_CONSOLE_PROPERTY?.trim();
   try {
     const url=new URL(siteUrl);

@@ -6,7 +6,7 @@ import {getIntegrationOptions} from './integrations';
 import {enabled} from './integration-config';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const equals=(a:unknown,b:string)=>typeof a==='string'&&/^[a-f0-9]{64}$/.test(a)&&timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));
-export const newsletterEnabled=()=>firebaseConfigured&&process.env.NEWSLETTER_ENABLED==='true'&&process.env.VERCEL_ENV!=='preview';
+export const newsletterEnabled=()=>firebaseConfigured&&process.env.NEWSLETTER_ENABLED==='true'&&(process.env.APP_ENV!=='staging'&&process.env.VERCEL_ENV!=='preview');
 const refFor=(email:string)=>adminDb().collection('newsletterSubscribers').doc(hash(email));
 export async function requestNewsletter(email:string,now=Date.now()){
  if(!newsletterEnabled()||newsletterEmail(email)!==email)return false;
@@ -25,7 +25,7 @@ export async function requestNewsletter(email:string,now=Date.now()){
  }catch{return false;}
 }
 export async function updateNewsletter(email:string,action:'confirm'|'unsubscribe',code:string,now=Date.now()){
- if(!firebaseConfigured||newsletterEmail(email)!==email||!validNewsletterCode(code)||process.env.VERCEL_ENV==='preview')return false;
+ if(!firebaseConfigured||newsletterEmail(email)!==email||!validNewsletterCode(code)||(process.env.APP_ENV==='staging'||process.env.VERCEL_ENV==='preview'))return false;
  if(action==='confirm'&&!newsletterEnabled())return false;
  const ref=refFor(email);
  return adminDb().runTransaction(async tx=>{

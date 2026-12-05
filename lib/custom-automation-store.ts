@@ -47,3 +47,12 @@ export async function resolveAutomationTask(id:string,actor:string){
  const db=adminDb(),ref=db.collection('automationTasks').doc(id);
  return db.runTransaction(async tx=>{const task=await tx.get(ref);if(!task.exists||task.get('state')!=='open')return false;tx.update(ref,{state:'resolved',resolvedBy:actor,resolvedAt:FieldValue.serverTimestamp()});return true;});
 }
+
+// Read-only preview. No run, task or webhook is queued.
+export async function previewCustomWorkflow(id:string,now=new Date()){
+ if(!validCustomId(id))return null;
+ const snap=await adminDb().collection('customAutomationSettings').doc(id).get(),config=readCustomWorkflow(snap.data());if(!config)return null;
+ const day=todayKarachi(now),sources=[...new Set(config.conditions.map(c=>c.source))];
+ const counts=await Promise.all(sources.map(source=>workflowCount(source,day)));
+ return {name:config.name,day,...evaluateCustom(config,config.conditions.map(c=>counts[sources.indexOf(c.source)]))};
+}

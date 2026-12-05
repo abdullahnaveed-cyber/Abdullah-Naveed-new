@@ -22,9 +22,9 @@ export function quotaPolicy(scope: QuotaScope) {
   const n = raw && /^\d+$/.test(raw) ? Number(raw) : NaN;
   return { visitor: policies[scope].visitor, daily: Number.isSafeInteger(n) && n >= 1 && n <= 100_000 ? n : policies[scope].daily };
 }
-// Vercel supplies/overwrites x-forwarded-for. On non-Vercel hosts do not trust arbitrary client headers.
+// Trust the self-host X-Real-IP header only when the operator has verified the reverse proxy overwrites it and the Node origin is not directly reachable.
 export function visitorKey(req: Request): string {
-  const candidate = process.env.VERCEL === '1' ? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() : undefined;
+  const candidate = process.env.VERCEL === '1' ? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() : process.env.SELF_HOST_TRUST_PROXY_IP==='true' ? req.headers.get('x-real-ip')?.trim() : undefined;
   const ip = candidate && isIP(candidate) ? candidate.toLowerCase() : 'unidentified';
   return createHash('sha256').update(ip).digest('hex');
 }

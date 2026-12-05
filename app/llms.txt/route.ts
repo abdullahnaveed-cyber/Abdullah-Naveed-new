@@ -28,6 +28,6 @@ export async function GET() {
   if (indexable.length) parts.push("## Service details\n" + indexable.map(s=>`- [${line(s.title)}](${SITE_URL}${s.detailPath})`).join("\n"));
   const listedCourses=courses.filter(c=>!redirects.has(`/training/${encodeURIComponent(c.slug)}`));
   if (visible.get("training") && listedCourses.length) parts.push("## Courses\n" + listedCourses.map(c => `- ${line(c.title)}: ${line(c.summary)} (${SITE_URL}/training/${encodeURIComponent(c.slug)})`).join("\n"));
-  parts.push("## Key pages\n" + visibility.filter(([,v])=>v).map(([k])=>`- ${SITE_URL}/${k}`).join("\n"));
+  parts.push("## Key pages\n" + visibility.filter(([key,v])=>v&&!redirects.has(`/${key}`)).map(([k])=>`- ${SITE_URL}/${k}`).join("\n"));
   return new Response(parts.join("\n\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 }

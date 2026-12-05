@@ -8,7 +8,7 @@ import {getIntegrationOptions} from './integrations';
 import {enabled} from './integration-config';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 export const validReviewReference=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(v);
-export const testimonialPreferencesEnabled=()=>firebaseConfigured&&process.env.TESTIMONIAL_PREFERENCES_ENABLED==='true'&&process.env.VERCEL_ENV!=='preview';
+export const testimonialPreferencesEnabled=()=>firebaseConfigured&&process.env.TESTIMONIAL_PREFERENCES_ENABLED==='true'&&(process.env.APP_ENV!=='staging'&&process.env.VERCEL_ENV!=='preview');
 export async function requestReviewCode(id:string,email:string,now=Date.now()){
  if(!testimonialPreferencesEnabled()||!validReviewReference(id)||newsletterEmail(email)!==email)return false;
  const key=process.env.RESEND_API_KEY,from=process.env.CONTACT_FROM_EMAIL;if(!key||!from||!enabled(await getIntegrationOptions(),'email'))return false;

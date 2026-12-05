@@ -11,7 +11,7 @@ function reply(state:string,status:number,retryAfter?:number){
 }
 export async function POST(req:Request){
  const secret=process.env.AUTOMATION_WEBHOOK_SECRET;
- if(process.env.AUTOMATION_WEBHOOK_ENABLED!=='true'||process.env.VERCEL_ENV==='preview'||!secret||! /^[a-fA-F0-9]{64}$/.test(secret))return reply('unavailable',404);
+ if(process.env.AUTOMATION_WEBHOOK_ENABLED!=='true'||(process.env.APP_ENV==='staging'||process.env.VERCEL_ENV==='preview')||!secret||! /^[a-fA-F0-9]{64}$/.test(secret))return reply('unavailable',404);
  const header=req.headers.get('authorization')??'';
  if(header.length!==71||!timingSafeEqual(createHash('sha256').update(header).digest(),createHash('sha256').update(`Bearer ${secret}`).digest()))return reply('unauthorized',401);
  const body=await readBoundedJson(req,1024);

@@ -3,7 +3,7 @@ import {FieldValue} from 'firebase-admin/firestore';
 import {adminDb} from './firebase-admin';
 import {auditContent} from './admin-audit';
 import {validPostId,publishableDraft} from './publishing-policy';
-export const publishingEnabled=()=>process.env.CONTENT_PUBLISHING_ENABLED==='true'&&process.env.VERCEL_ENV!=='preview';
+export const publishingEnabled=()=>process.env.CONTENT_PUBLISHING_ENABLED==='true'&&(process.env.APP_ENV!=='staging'&&process.env.VERCEL_ENV!=='preview');
 export async function schedulePost(id:string,dueAt:number,actor:string,now=Date.now(),expected?:string){
  if(!validPostId(id)||!actor||!Number.isSafeInteger(dueAt)||dueAt<=now||dueAt>now+366*86400000)throw Error('Invalid schedule');
  const db=adminDb(),post=db.collection('posts').doc(id),job=db.collection('scheduledPublications').doc(id);

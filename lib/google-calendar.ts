@@ -5,7 +5,7 @@ import {validCalendarAppointmentId} from './appointment-calendar';
 const TOKEN='https://oauth2.googleapis.com/token';
 const BASE='https://www.googleapis.com/calendar/v3';
 export function calendarConfig(env:NodeJS.ProcessEnv=process.env){
- if(env.GOOGLE_CALENDAR_ENABLED!=='true'||env.VERCEL_ENV==='preview')return null;
+ if(env.GOOGLE_CALENDAR_ENABLED!=='true'||env.APP_ENV==='staging'||env.VERCEL_ENV==='preview')return null;
  const email=env.GOOGLE_CALENDAR_CLIENT_EMAIL?.trim(),key=env.GOOGLE_CALENDAR_PRIVATE_KEY?.replace(/\\n/g,'\n').trim(),calendar=env.GOOGLE_CALENDAR_ID?.trim();
  if(!email||!/^[-a-z0-9_.]+@[-a-z0-9.]+\.iam\.gserviceaccount\.com$/i.test(email)||!key||!calendar||calendar.length>254||!/^[A-Za-z0-9_.@+-]+$/.test(calendar)||calendar==='primary')return null;
  return {email,key,calendar};
@@ -34,3 +34,15 @@ export async function syncCalendarEvent(id:string,raw:unknown,project=process.en
  }catch{return 'unavailable';}
 }
 export async function readCalendarBusy(date:string){const config=calendarConfig();if(!config||!validDate(date))return null;try{const token=await accessToken(config),start=startsAt(date,0),response=await call(BASE+'/freeBusy',token,'POST',{timeMin:new Date(start).toISOString(),timeMax:new Date(start+86400000).toISOString(),items:[{id:config.calendar}]});if(!response.ok)return null;const data=await response.json(),calendar=data?.calendars?.[config.calendar];if(!calendar||calendar.errors?.length||!Array.isArray(calendar.busy))return null;const busy: {start:string;end:string}[]=[];for(const b of calendar.busy){if(typeof b?.start!=='string'||typeof b?.end!=='string'||!Number.isFinite(Date.parse(b.start))||!Number.isFinite(Date.parse(b.end))||Date.parse(b.end)<=Date.parse(b.start))return null;busy.push({start:b.start,end:b.end});}return busy;}catch{return null;}}
+
+export async function inspectCalendarEvent(id:string,raw:unknown,project=process.env.FIREBASE_PROJECT_ID??''){
+ const config=calendarConfig(),expected=calendarEvent(id,raw);if(!config||!expected||!project)return 'blocked';
+ try{const token=await accessToken(config),eid=eventId(id,project),response=await call(`${BASE}/calendars/${encodeURIComponent(config.calendar)}/events/${eid}`,token);
+ if(response.status===404||response.status===410)return expected.kind==='cancel'?'in-sync':'missing';
+ if(!response.ok)return 'unavailable';const d=await response.json();
+ if(d?.status==='cancelled')return expected.kind==='cancel'?'in-sync':'missing';
+ if(d?.extendedProperties?.private?.websiteAppointment!==eid)return 'conflict';
+ if(expected.kind==='cancel')return 'needs-removal';
+ return Date.parse(d?.start?.dateTime)===Date.parse(expected.start)&&Date.parse(d?.end?.dateTime)===Date.parse(expected.end)?'in-sync':'time-mismatch';
+ }catch{return 'unavailable';}
+}

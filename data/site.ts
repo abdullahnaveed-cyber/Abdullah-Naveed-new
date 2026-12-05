@@ -6,7 +6,7 @@ if (process.env.VERCEL_ENV === "production" && !process.env.NEXT_PUBLIC_SITE_URL
   console.warn("NEXT_PUBLIC_SITE_URL is not set. Falling back to the Vercel production domain. Set it to your real domain.");
 }
 export const SITE_URL = rawUrl.replace(/\/$/, "");
-export const NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "true" || process.env.VERCEL_ENV === "preview";
+export const NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "true" || process.env.APP_ENV === "staging" || process.env.VERCEL_ENV === "preview";
 
 export const site = {
   name: "Abdullah Naveed",

@@ -15,7 +15,11 @@
     "test:master": "node scripts/test-master-release.cjs",
     "test:production": "node scripts/test-production-telemetry.cjs",
     "smoke:production": "node scripts/smoke-production.mjs",
-    "audit:deployed": "node scripts/audit-deployed.mjs"
+    "audit:deployed": "node scripts/audit-deployed.mjs",
+    "build:self-host": "node scripts/build-self-host.mjs",
+    "check:hosting": "node scripts/check-hosting.mjs",
+    "cron:self-host": "node scripts/run-host-cron.mjs",
+    "measure:host": "node scripts/measure-host.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

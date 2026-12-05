@@ -5,7 +5,7 @@ import {workflows} from './automation-policy';
 import {MAX_CUSTOM_WORKFLOWS} from './custom-automation-policy';
 import {digestLines,digestRetryAllowed,readDigest,retryableDigestStatus,DIGEST_LEASE_MS,DIGEST_MAX_ATTEMPTS,type Digest} from './automation-digest-policy';
 const collection='automationEmailDigests';
-export function digestConfigured(){return process.env.AUTOMATION_DAILY_ENABLED==='true'&&process.env.AUTOMATION_EMAIL_ENABLED==='true'&&process.env.VERCEL_ENV!=='preview'&&Boolean(process.env.RESEND_API_KEY&&process.env.CONTACT_FROM_EMAIL&&process.env.CONTACT_TO_EMAIL);}
+export function digestConfigured(){return process.env.AUTOMATION_DAILY_ENABLED==='true'&&process.env.AUTOMATION_EMAIL_ENABLED==='true'&&(process.env.APP_ENV!=='staging'&&process.env.VERCEL_ENV!=='preview')&&Boolean(process.env.RESEND_API_KEY&&process.env.CONTACT_FROM_EMAIL&&process.env.CONTACT_TO_EMAIL);}
 async function emailConfig(){
  if(!digestConfigured())return null;
  const key=process.env.RESEND_API_KEY!,from=process.env.CONTACT_FROM_EMAIL!.trim(),to=process.env.CONTACT_TO_EMAIL!.trim();
