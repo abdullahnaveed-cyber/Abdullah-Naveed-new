@@ -1,3 +1,5 @@
+import { readIconStudio } from "@/lib/icon-studio-store";
+import { IconStudioProvider } from "@/components/icons/IconStudioProvider";
 import { readSocialIcons } from "@/lib/social-icon-store";
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
@@ -44,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [cfg, integrations, icons] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons()]);
+  const [cfg, integrations, icons, iconStudio] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons(), readIconStudio()]);
   const tracking = trackingIds(cfg, integrations, {ga4:process.env.NEXT_PUBLIC_GA_ID,clarity:process.env.NEXT_PUBLIC_CLARITY_ID});
   const font = FONT_OPTIONS.some((f) => f.value === cfg.fontChoice) ? cfg.fontChoice : "instrument";
   return (
@@ -63,6 +65,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           Skip to content
         </a>
+        <IconStudioProvider settings={iconStudio}>
         <SiteCopyProvider values={Object.fromEntries(COPY_KEYS.map(key => [key, cfg[key]])) as Record<CopyKey, string>}>
         <Nav logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} />
         <main id="main" tabIndex={-1}>{children}</main>
@@ -75,6 +78,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <ConsentTracking {...tracking} />
         </HideOnAdmin>
         </SiteCopyProvider>
+        </IconStudioProvider>
       </body>
     </html>
   );

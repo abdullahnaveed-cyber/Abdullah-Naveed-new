@@ -1,90 +1,95 @@
-// Solid Font Awesome 5 SVGs via the existing react-icons dependency.
-// Icon artwork: Font Awesome Free, CC BY 4.0. See /icon-credits.txt.
+"use client";
+// Solar icons by 480 Design (CC BY 4.0); Font Awesome fallback remains bundled.
 import type { IconBaseProps, IconType } from "react-icons";
-import { FaArrowUp, FaStar, FaRegStar } from "react-icons/fa";
+import { FaArrowDown, FaArrowLeft, FaArrowRight, FaArrowUp, FaAward, FaBars, FaBookOpen, FaBox, FaBriefcase, FaBullhorn, FaBullseye, FaCalculator, FaCalendarAlt, FaChalkboardTeacher, FaChartLine, FaCheckCircle, FaChevronDown, FaChevronLeft, FaChevronRight, FaClipboardCheck, FaClock, FaCode, FaCog, FaColumns, FaComment, FaDesktop, FaDownload, FaEnvelope, FaExpand, FaExternalLinkAlt, FaEye, FaEyeSlash, FaFileAlt, FaFilm, FaGlobe, FaGraduationCap, FaHandshake, FaImages, FaInbox, FaLayerGroup, FaLightbulb, FaLink, FaLocationArrow, FaMagic, FaMapMarkerAlt, FaMobileAlt, FaMousePointer, FaNewspaper, FaPaintBrush, FaPalette, FaPaperPlane, FaPencilAlt, FaPhoneAlt, FaPlay, FaPlug, FaProjectDiagram, FaQuestionCircle, FaQuoteLeft, FaReceipt, FaRegStar, FaRobot, FaRocket, FaSearch, FaShoppingBag, FaSignOutAlt, FaStar, FaThLarge, FaTimes, FaTrophy, FaUserCircle, FaUsers, FaWhatsapp, FaWrench } from "react-icons/fa";
+import { useIconTheme } from "./IconStudioProvider";
+import { resolveStudioIcon, type IconKey } from "@/lib/icon-studio-policy";
 export type FilledIcon = IconType;
-export {
-  FaArrowDown as ArrowDown,
-  FaDownload as ArrowDownToLine,
-  FaArrowLeft as ArrowLeft,
-  FaArrowRight as ArrowRight,
-  FaAward as Award,
-  FaBookOpen as BookOpen,
-  FaRobot as Bot,
-  FaBriefcase as Briefcase,
-  FaBriefcase as BriefcaseBusiness,
-  FaCalculator as Calculator,
-  FaCalendarAlt as CalendarDays,
-  FaChevronDown as ChevronDown,
-  FaChevronLeft as ChevronLeft,
-  FaChevronRight as ChevronRight,
-  FaClipboardCheck as ClipboardCheck,
-  FaClock as Clock,
-  FaCode as Code,
-  FaCode as Code2,
-  FaDownload as Download,
-  FaExternalLinkAlt as ExternalLink,
-  FaEye as Eye,
-  FaEyeSlash as EyeOff,
-  FaFileAlt as FileText,
-  FaFilm as Film,
-  FaGlobe as Globe,
-  FaGraduationCap as GraduationCap,
-  FaHandshake as Handshake,
-  FaQuestionCircle as HelpCircle,
-  FaImages as Images,
-  FaInbox as Inbox,
-  FaLayerGroup as Layers,
-  FaThLarge as LayoutDashboard,
-  FaColumns as LayoutTemplate,
-  FaLightbulb as Lightbulb,
-  FaChartLine as LineChart,
-  FaSignOutAlt as LogOut,
-  FaEnvelope as Mail,
-  FaMapMarkerAlt as MapPin,
-  FaExpand as Maximize2,
-  FaBullhorn as Megaphone,
-  FaBars as Menu,
-  FaComment as MessageCircle,
-  FaQuestionCircle as MessageCircleQuestion,
-  FaDesktop as Monitor,
-  FaMousePointer as MousePointerClick,
-  FaLocationArrow as Navigation,
-  FaNewspaper as Newspaper,
-  FaBox as Package,
-  FaPaintBrush as Paintbrush,
-  FaPalette as Palette,
-  FaPencilAlt as Pencil,
-  FaPhoneAlt as Phone,
-  FaPlay as Play,
-  FaPlug as Plug,
-  FaChalkboardTeacher as Presentation,
-  FaQuoteLeft as Quote,
-  FaReceipt as Receipt,
-  FaRocket as Rocket,
-  FaSearch as Search,
-  FaPaperPlane as Send,
-  FaCog as Settings,
-  FaShoppingBag as ShoppingBag,
-  FaMobileAlt as Smartphone,
-  FaMagic as Sparkles,
-  FaBullseye as Target,
-  FaTrophy as Trophy,
-  FaUserCircle as UserRound,
-  FaUsers as Users,
-  FaProjectDiagram as Workflow,
-  FaWrench as Wrench,
-  FaTimes as X,
-  FaWhatsapp as WhatsApp,
-} from "react-icons/fa";
-
-// North-east arrow for internal and external links; retains the existing icon size.
-export function ArrowUpRight({ style, ...props }: IconBaseProps) {
-  return <FaArrowUp {...props} style={{ ...style, transform: `${style?.transform ? style.transform + " " : ""}rotate(45deg)` }} />;
+function studioGlyph(key:IconKey,Fallback:IconType):IconType{
+ return function StudioGlyph({size,color,style,className,title,...props}:IconBaseProps){
+  const choice=resolveStudioIcon(useIconTheme(),key);
+  const dimension=choice.size??size??'1em';
+  const appearance={...style,...(choice.color||color?{color:choice.color??color}:{})};
+  const classes=[className,choice.motion!=='none'?`studio-icon-${choice.motion}`:''].filter(Boolean).join(' ');
+  if(!choice.asset)return <Fallback {...props} size={dimension} color={choice.color??color} style={appearance} className={classes} title={title}/>;
+  return <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" style={appearance} className={classes} focusable={props.focusable??'false'} aria-hidden={props['aria-hidden']??(title||props['aria-label']?undefined:true)} data-solar-icon={choice.asset}>{title&&<title>{title}</title>}<use href={`/solar-icons/${choice.asset}.svg#icon`} width="24" height="24"/></svg>;
+ };
 }
-
-// Empty stars communicate unrated points; never turn them into filled ratings.
-export function Star({ fill, ...props }: IconBaseProps) {
-  const Glyph = fill === "none" ? FaRegStar : FaStar;
-  return <Glyph {...props} />;
-}
+export const ArrowDown=studioGlyph("ArrowDown",FaArrowDown);
+export const ArrowDownToLine=studioGlyph("ArrowDownToLine",FaDownload);
+export const ArrowLeft=studioGlyph("ArrowLeft",FaArrowLeft);
+export const ArrowRight=studioGlyph("ArrowRight",FaArrowRight);
+export const Award=studioGlyph("Award",FaAward);
+export const BookOpen=studioGlyph("BookOpen",FaBookOpen);
+export const Bot=studioGlyph("Bot",FaRobot);
+export const Briefcase=studioGlyph("Briefcase",FaBriefcase);
+export const BriefcaseBusiness=studioGlyph("BriefcaseBusiness",FaBriefcase);
+export const Calculator=studioGlyph("Calculator",FaCalculator);
+export const CalendarDays=studioGlyph("CalendarDays",FaCalendarAlt);
+export const ChevronDown=studioGlyph("ChevronDown",FaChevronDown);
+export const ChevronLeft=studioGlyph("ChevronLeft",FaChevronLeft);
+export const ChevronRight=studioGlyph("ChevronRight",FaChevronRight);
+export const ClipboardCheck=studioGlyph("ClipboardCheck",FaClipboardCheck);
+export const Clock=studioGlyph("Clock",FaClock);
+export const Code=studioGlyph("Code",FaCode);
+export const Code2=studioGlyph("Code2",FaCode);
+export const Download=studioGlyph("Download",FaDownload);
+export const ExternalLink=studioGlyph("ExternalLink",FaExternalLinkAlt);
+export const Eye=studioGlyph("Eye",FaEye);
+export const EyeOff=studioGlyph("EyeOff",FaEyeSlash);
+export const FileText=studioGlyph("FileText",FaFileAlt);
+export const Film=studioGlyph("Film",FaFilm);
+export const Globe=studioGlyph("Globe",FaGlobe);
+export const GraduationCap=studioGlyph("GraduationCap",FaGraduationCap);
+export const Handshake=studioGlyph("Handshake",FaHandshake);
+export const HelpCircle=studioGlyph("HelpCircle",FaQuestionCircle);
+export const Images=studioGlyph("Images",FaImages);
+export const Inbox=studioGlyph("Inbox",FaInbox);
+export const Layers=studioGlyph("Layers",FaLayerGroup);
+export const LayoutDashboard=studioGlyph("LayoutDashboard",FaThLarge);
+export const LayoutTemplate=studioGlyph("LayoutTemplate",FaColumns);
+export const Lightbulb=studioGlyph("Lightbulb",FaLightbulb);
+export const LineChart=studioGlyph("LineChart",FaChartLine);
+export const LogOut=studioGlyph("LogOut",FaSignOutAlt);
+export const Mail=studioGlyph("Mail",FaEnvelope);
+export const MapPin=studioGlyph("MapPin",FaMapMarkerAlt);
+export const Maximize2=studioGlyph("Maximize2",FaExpand);
+export const Megaphone=studioGlyph("Megaphone",FaBullhorn);
+export const Menu=studioGlyph("Menu",FaBars);
+export const MessageCircle=studioGlyph("MessageCircle",FaComment);
+export const MessageCircleQuestion=studioGlyph("MessageCircleQuestion",FaQuestionCircle);
+export const Monitor=studioGlyph("Monitor",FaDesktop);
+export const MousePointerClick=studioGlyph("MousePointerClick",FaMousePointer);
+export const Navigation=studioGlyph("Navigation",FaLocationArrow);
+export const Newspaper=studioGlyph("Newspaper",FaNewspaper);
+export const Package=studioGlyph("Package",FaBox);
+export const Paintbrush=studioGlyph("Paintbrush",FaPaintBrush);
+export const Palette=studioGlyph("Palette",FaPalette);
+export const Pencil=studioGlyph("Pencil",FaPencilAlt);
+export const Phone=studioGlyph("Phone",FaPhoneAlt);
+export const Play=studioGlyph("Play",FaPlay);
+export const Plug=studioGlyph("Plug",FaPlug);
+export const Presentation=studioGlyph("Presentation",FaChalkboardTeacher);
+export const Quote=studioGlyph("Quote",FaQuoteLeft);
+export const Receipt=studioGlyph("Receipt",FaReceipt);
+export const Rocket=studioGlyph("Rocket",FaRocket);
+export const Search=studioGlyph("Search",FaSearch);
+export const Send=studioGlyph("Send",FaPaperPlane);
+export const Settings=studioGlyph("Settings",FaCog);
+export const ShoppingBag=studioGlyph("ShoppingBag",FaShoppingBag);
+export const Smartphone=studioGlyph("Smartphone",FaMobileAlt);
+export const Sparkles=studioGlyph("Sparkles",FaMagic);
+export const Target=studioGlyph("Target",FaBullseye);
+export const Trophy=studioGlyph("Trophy",FaTrophy);
+export const UserRound=studioGlyph("UserRound",FaUserCircle);
+export const Users=studioGlyph("Users",FaUsers);
+export const Workflow=studioGlyph("Workflow",FaProjectDiagram);
+export const Wrench=studioGlyph("Wrench",FaWrench);
+export const X=studioGlyph("X",FaTimes);
+export const CheckCircle=studioGlyph("CheckCircle",FaCheckCircle);
+export const LinkIcon=studioGlyph("LinkIcon",FaLink);
+function LegacyArrowUpRight({style,...props}:IconBaseProps){return <FaArrowUp {...props} style={{...style,transform:`${style?.transform?style.transform+" ":""}rotate(45deg)`}}/>;}
+export const ArrowUpRight=studioGlyph("ArrowUpRight",LegacyArrowUpRight);
+// Preserve rating semantics and trademark artwork, regardless of visual preferences.
+export function Star({fill,...props}:IconBaseProps){const Glyph=fill==="none"?FaRegStar:FaStar;return <Glyph {...props}/>;}
+export const WhatsApp=FaWhatsapp;

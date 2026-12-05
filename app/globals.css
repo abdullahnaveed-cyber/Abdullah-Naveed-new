@@ -68,3 +68,9 @@ body { background: var(--page); color: var(--ink); -webkit-font-smoothing: antia
 /* Filled social glyphs inherit the footer's configurable accent. */
 .site-footer-social { color: var(--social-accent, var(--brand)); background: color-mix(in srgb, var(--social-accent, var(--brand)) 16%, transparent); }
 .site-footer-social:hover, .site-footer-social:focus-visible { background: var(--brand-dark); color: #fff; }
+
+/* Opt-in icon motion only; preserve original layout and reduced-motion preferences. */
+.studio-icon-lift,.studio-icon-scale { transition: translate .18s ease, scale .18s ease; }
+:is(a,button):is(:hover,:focus-visible) .studio-icon-lift,.studio-icon-lift:hover { translate: 0 -2px; }
+:is(a,button):is(:hover,:focus-visible) .studio-icon-scale,.studio-icon-scale:hover { scale: 1.08; }
+@media (prefers-reduced-motion: reduce) { .studio-icon-lift,.studio-icon-scale { translate: none !important; scale: none !important; transition: none !important; } }

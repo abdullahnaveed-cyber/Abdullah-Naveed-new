@@ -1,0 +1,233 @@
+test-about.cjs: PASS
+PASS: media URLs, unsafe URL rejection, story image/fallback, statistics, CV link, conditional navigation and empty story.
+
+test-admin-dashboard.cjs: PASS
+Content save failed Error: write failed
+    at Object.add (/tmp/r136/Abdullah-Naveed-new-main/scripts/test-admin-dashboard.cjs:12:39)
+    at saveItem (eval at load (/tmp/r136/Abdullah-Naveed-new-main/scripts/test-admin-dashboard.cjs:31:3), <anonymous>:172:35)
+    at async /tmp/r136/Abdullah-Naveed-new-main/scripts/test-admin-dashboard.cjs:69:58
+PASS: shared create flow, normal Save, edit + another, duplicate/invalid validation, gallery parent, page visibility, legacy CV exception, auth and write failure; form submit intent and remount wiring. Firestore mocked.
+
+test-admin-dates.cjs: PASS
+PASS: 9 fields, real calendar dates, leap years, date formats and ranges, legacy text preservation, optional Present, mocked server validation and writes, TSX syntax.
+
+test-app-catalog.cjs: PASS
+PASS: 42 catalogue entries, built-in IDs, search/filter aliases, external response validation, fixed-host directory and failure handling (mock fetch), authenticated and deduplicated requests (mock Firestore).
+
+test-appointments.cjs: PASS
+PASS: optional live busy guard with mocked provider, conflict rejection and fail-closed outage.
+PASS: occupied-slot rejection, atomic move rollback, same-day and cross-day rescheduling, stale revision rejection, manual client agreement, email content, failed email retry, duplicate suppression, cancellation and missing email configuration.
+PASS: schedule validation, PKT dates, blocked dates, notice, overlap, simulated simultaneous transactions, rollback, status changes, page visibility and admin authorization.
+
+test-blog-redesign.cjs: PASS
+PASS: syntax, CSS, imports, mock Firestore data, archive search and pagination, cover images, article metadata and headings, drafts, hidden blog, sitemap and empty states.
+
+test-consulting-types.cjs: PASS
+PASS: all advisory keys are actual Settings and CopyKey members; typed cfg[key] works; unknown key is rejected. Targeted semantic checks, not a complete Next.js build.
+
+test-consulting.cjs: PASS
+Consulting page mock checks passed (data filtering, visibility, links, icons, ratings, edit hook, metadata, empty states).
+
+test-contact-redesign.cjs: PASS
+PASS: source syntax, CSS, local imports, settings defaults, URL allowlist, iframe extraction, enquiry topics, contact channels, approval-only booking / map fallback, hidden page, directions and empty states (mock database).
+
+test-content-moderation.cjs: PASS
+PASS: 137 testimonial fixtures, forward/back cursors, status isolation and invalid cursor.
+PASS: bulk hide allowlist, auth, validation, missing records, atomic rollback and preserved content.
+
+test-cookie-crm.cjs: PASS
+PASS: cookie component hook harness: no auto-open with tracking enabled, footer open, close without consent, reject/accept, revocation reload, storage error and focus return.
+PASS: 130 fixture leads, equal-timestamp cursor navigation, database filters, stale cursor, validation, admin authentication, conflict protection, update preservation, write errors and delete. Firestore mocked.
+
+test-cv.cjs: PASS
+Config, privacy, filtering, and mock pagination tests passed (27 stress-test pages).
+
+test-data-only.cjs: PASS
+PASS: empty, unconfigured and failed database reads; saved records; deleted records; published-only blog; hidden affiliations/roles; legacy saved problem cards; dynamic llms/schema; retired CV import; no database writes.
+
+test-discovery.cjs: PASS
+PASS: optional entity validation and schema, authenticated saves, exact host, private and redirected URLs excluded, sitemap allowlist, duplicate removal, preview protection, transaction cooldown, provider 200/202/403/429 handling.
+
+test-enrollment.cjs: PASS
+PASS: enrollment policy, closed state, course preselection, required fields, mock form submission, request-only analytics and source wiring. No live API/Firestore test.
+
+test-faq-import.cjs: PASS
+PASS: 1,252 valid input rows across 13 batches, 1,250 new FAQs, duplicates skipped, optional order, flexible column mapping, invalid data, authentication, retry after failed batch.
+
+test-faq-preview.cjs: PASS
+PASS: 1,252-record pagination; question and answer search; sorting; page navigation; individual and expand/collapse controls; empty states.
+
+test-filled-icons.cjs: PASS
+PASS: 378 source files, 73 icon mock bindings, all 34 Smart Icon selections, star states, custom upload preservation and social theme rules.
+Mock mode: real React Icons exports, SVG rendering and production build are not verified.
+
+test-final-ui.cjs: PASS
+PASS: 22s → 11s marquee, 4-copy loop, editable text, empty handling, no visible pause button, hover pause, reduced motion, form duplicate guard and layout accessibility contracts.
+
+test-footer-hierarchy.cjs: PASS
+PASS: restored original footer, configured social links and logo, gold icons, intact original forms and preference links, no standalone pause button, common gradient hero theme.
+
+test-geo-publishing.cjs: PASS
+PASS: 8-page allowlist, admin authorization, draft isolation, unchanged content dedup, hidden/noindex/redirect/sitemap exclusion, fail-closed storage, cron authentication, provider errors/retry, shared cooldown, concurrent revision safety, removal notification, idempotent page insertion and cron preservation.
+
+test-header-dashboard-refresh.cjs: PASS
+PASS: desktop/mobile CTA placement and matching target, menu state and inert handling, search removal, admin route suppression, glass/gold CSS, dark admin shell, existing dashboard data references. React state mocked; no live browser or Firebase test.
+
+test-hero-reflow.cjs: PASS
+PASS: greeting normalization, custom copy, heading order, typography, single accessible H1, portrait controls, unchanged roles and responsive layout rules.
+
+test-home-polish.cjs: PASS
+Home polish checks passed: testimonial eligibility, authenticated targeted visibility update, compact affiliations, student-only rendering, case-study content/empty states/metadata and hidden-page protection.
+
+test-home-upgrade.cjs: PASS
+Home upgrade mock tests passed: saved-only affiliations, project selection and details, unsafe URLs, testimonial visibility and ordering, published articles, layout migration, activity visibility.
+
+test-hosting-release.cjs: PASS
+PASS: hosting runtime/credentials preflight, 5 cron targets and fail-closed staging/cutover flags, origin safety, newsletter cohort boundaries and consent cutoff.
+
+test-icon-studio.cjs: PASS
+PASS: 74 semantic keys, 14 bundled/available Solar assets, independent scopes, overrides, validation, authorization, transactional writes, revalidation, SVG security and pinned-source identity.
+
+test-integration-files.cjs: PASS
+PASS: verification format, exact body, replacement/removal, route isolation, DB failures, admin auth, upload limits, OAuth validation, AES-GCM encryption, tamper/wrong-key detection, and rewrite configuration shape (mock Firestore).
+
+test-integrations.cjs: PASS
+Integration config, consent routing, validation, merge, provider mocks, auth tests passed; 378 TS/TSX syntax checks passed.
+
+test-master-release.cjs: PASS
+PASS: explicit newsletter consent, hashed codes, repeat suppression, single confirmation, campaign active-only recipients, idempotent dispatch, GET does not unsubscribe, POST unsubscribe.
+PASS: scheduled campaign opt-in, due date, manual exclusion, consent cutoff, concurrent dispatch, pause, approval fingerprint, provider failure pause, and calendar interval boundaries.
+PASS: video allowlist and explicit review, email match, one-use hashed code, withdrawal atomically removes public record and private video link.
+PASS: schedule bounds, version conflict, atomic rollback, private revision snapshot, single publish, cancellation.
+PASS: provider allowlist, minimal payload, duplicate protection, config change blocks queued event.
+PASS: deterministic Google event, timezone, minimal private payload, provider conflict guard.
+PASS: scoped staff roles, manager write denial, private editor proposal and admin-only draft creation.
+PASS: provider ID correlation, valid signature, tampering, expiry, event deduplication, race retry, privacy, staging and streamed limits.
+PASS: private Meet creation, pending and existing link handling, ownership/confirmation guard, strict URL, ETag and no invitations.
+PASS: new mutation endpoints independently enforce admin authorization.
+
+test-priority-tools.cjs: PASS
+PASS: media format/size validation, 43-row pagination, private image access, add/remove authorization.
+PASS: safe draft duplication, allowlist, private fields excluded, transaction failure and source unchanged.
+PASS: workflow config, daily deduplication, counts, private alerts, no automatic approval, cron authorization.
+PASS: actual rating summary, hidden/incomplete/unrated excluded.
+
+test-private-faq.cjs: PASS
+PASS: unauthenticated access rejected before data reads; authenticated preview; noindex; no public FAQ sitemap or homepage link; ordinary homepage FAQ reader retained.
+
+test-problems.cjs: PASS
+Problem cards mock tests passed: data priority, custom icons, ordering, audience, more than four cards, repeat updates, empty and unavailable Firestore.
+
+test-production-telemetry.cjs: PASS
+PASS: fixed telemetry schema, untrusted context redaction, safe fallback
+
+test-profit-calculator.cjs: PASS
+PASS: arithmetic, rounding, loss and zero sales, invalid inputs, fail-closed visibility, noindex, authorized publishing and hiding, sitemap and footer contracts (mock database).
+
+test-profit-suite.cjs: PASS
+PASS: 8 business formulas, 7 selling models, target margin/profit, validation, visibility, CSV escaping and multipage PDF offsets.
+
+test-public-search.cjs: PASS
+PASS: ranking, filters, privacy, projection, bounds, redirect exclusion, fail closed
+
+test-recovery-privacy.cjs: PASS
+PASS: filtered list CSV quoting and formula protection.
+PASS: private revision snapshots, rollback, restore as draft, collision prevention, gallery checks, authorized recovery.
+PASS: original rating locked, photo removal, withdrawal, rollback, no re-publication, admin-only privacy action.
+
+test-release-06e.cjs: PASS
+Session audit unavailable
+PASS: role precedence, UID-only staff, opt-in verified email, origin checks, revoked session, removed UID, admin/API isolation, session audit fallback.
+PASS: audit metadata, expiry and transactional create interface.
+PASS: authorized backup, private headers, allowlist, pagination under byte limit, empty/oversized batches, audit failure blocks export.
+
+test-release-13.cjs: PASS
+Page SEO read failed home Error: fixture
+    at Object.get (/tmp/r136/Abdullah-Naveed-new-main/scripts/test-release-13.cjs:9:203)
+    at getPageSeo (eval at load (/tmp/r136/Abdullah-Naveed-new-main/scripts/test-release-13.cjs:3:50), <anonymous>:20:27)
+    at eval (eval at load (/tmp/r136/Abdullah-Naveed-new-main/scripts/test-release-13.cjs:3:50), <anonymous>:52:33)
+    at Object.buildPageMetadata (eval at load (/tmp/r136/Abdullah-Naveed-new-main/scripts/test-release-13.cjs:3:50), <anonymous>:58:7)
+    at /tmp/r136/Abdullah-Naveed-new-main/scripts/test-release-13.cjs:9:703
+PASS: safe CSS boundary, valid saved theme preserved, recent auth claims, bounded UTF-8 export, stale and uncertain outbound review without delivery retry. Mock database only.
+
+test-remaining-development.cjs: PASS
+PASS: expanded recovery, private visibility, protected collections, revision write and restoration.
+PASS: reorder input validation, stale-list rejection, transaction rollback, admin-only persistent ordering.
+PASS: bounded transfer, draft-only imports, atomic conflicts/rollback, protected export and field allowlist.
+PASS: custom workflow validation, AND/OR, real mocked counts, private logs, deduplication, disabled schedule, revision protection and authorization.
+PASS: six-condition cap, opt-in private task, atomic run deduplication, resolution and authorization.
+PASS: weekday validation, schedule skip, disabled workflow clone and authorization.
+PASS: sequential review gate, explicit resolution, single queue and stale configuration rejection.
+PASS: pipeline counts, stage-only update, revision conflict, history, rollback and authorization.
+PASS: five new transfer collections, private defaults, round-trip export, collision rejection, field validation and privacy exclusions.
+PASS: communication logging, authorization, stale revision, rollback, cap, explicit clear and deterministic attention scoring.
+PASS: opt-in digest, preview and email disable guards, aggregate-only payload, fixed recipient, idempotency, lease, retry cap, expiry, no-alerts and admin authorization.
+PASS: private confirmed appointment ICS export, Pakistan to UTC conversion, no client data, invalid and cancelled records rejected.
+PASS: webhook opt-in, strong bearer auth, preview disable, strict bounded payload, private results, event idempotency, rate limit, and visual editor form contract.
+PASS: production cron configuration.
+
+test-request-security.cjs: PASS
+Request quota unavailable contact
+Request quota unavailable chat
+PASS: persistent visitor and global daily quotas, parallel transaction limits, reset, failure handling, streamed JSON bounds, invalid JSON, hidden page/FAQ filtering and blocked AI calls. Mock database only.
+
+test-restored-home-helpers.cjs: PASS
+PASS: problem cards use saved database content, legacy fallback still works, testimonial enable preserves other hidden sections, admin authentication and merge write verified (mock).
+
+test-resume-import.cjs: PASS
+PASS: bundled resume import retired; no records planned or modified.
+
+test-review-notifications.cjs: PASS
+PASS: optional consent, no public email preferences, authenticated verified send, no pending/withdrawn mail, payload privacy, duplicate and retry protection, retry expiry and changed payload guard.
+
+test-search-ai-optimization.cjs: PASS
+Crawler policy read failed
+PASS: independent AI search and training choices, robots private paths and preview noindex, authenticated merge-only save, failure handling, public profile/contact schema and visible FAQ schema guard.
+
+test-search-console.cjs: PASS
+PASS: Search Console exact canonical property, preview/noindex guard, signed read-only JWT, final 28-day reports, invalid row filtering, empty response and provider error handling.
+
+test-search-listings.cjs: PASS
+PASS: 12 page registry entries, page + record metadata, defaults, canonical, OG/Twitter, CV noindex, tags, auth, merge preservation, page/record wiring, 385 TS/TSX syntax checks. Mock Firestore.
+
+test-seo-health.cjs: PASS
+PASS: 12-page saved-metadata audit, missing vs unavailable, duplicate checks, guarded sitemap routes, detail URL exclusions, no synthetic lastModified, noindex sitemap (mock content readers).
+
+test-service-pages.cjs: PASS
+PASS: saved-only service pages, draft protection, canonical handles, redirect targets, distinct stable IDs, SEO/body separation, noindex, related links, audit checks and unavailable database (mock render and readers).
+
+test-shared-page-heroes.cjs: PASS
+PASS: seven page hero contracts, responsive grid rules, and consulting section preservation.
+
+test-site-editor.cjs: PASS
+PASS: 507 copy fields, 102 editable sections, 11 page groups; defaults, field allowlist, both save actions, validation, merge preservation and authentication.
+
+test-smart-icons.cjs: PASS
+34 smart icon checks passed.
+
+test-social-brand-icons.cjs: PASS
+PASS: sanitized SVG reconstruction, unsafe asset rejection, bounded upload, URL validation, default ordering, overrides, shared icon rendering, admin authorization, save/reset and deployment config. Library exports mocked; actual dependency not installed.
+
+test-testimonial-review-hotfix.cjs: PASS
+PASS: manual verification authorization, audience validation, transaction rollback, private audit, clear and withdrawn protection.
+PASS: action exports; authentication; validation; pending edits; original rating/contact; private portrait lock; public portrait; photo removal; no-photo; atomic rollback; duplicate approval; rejection; collision protection; cache invalidation.
+
+test-testimonial-submissions.cjs: PASS
+PASS: submitter photo privacy persists through review edits and approval; public record has no photo or private fields.
+PASS: optional JPEG, invalid image rejection, private photos, authenticated edits, original rating preserved, explicit photo removal, publication and rejection.
+PASS: strict validation, public request isolation, private contact exclusion, authenticated moderation, transaction rollback, duplicate approval prevention, rejection, negative rating publication, rate limits, existing testimonials preserved.
+
+test-testimonial-video.cjs: PASS
+PASS: video URL/provider allowlist, square/adapt ratios, metadata logic, visibility, admin save and Save & Add Another, public reader, authorization, CSS parse, 385 TS/TSX syntax checks (mock Firestore).
+
+test-training.cjs: PASS
+Training mock tests passed: data, filters, icons, links, empty states, audience, activity categories, page visibility, metadata.
+
+test-ui-experience.cjs: PASS
+UI integration, TSX syntax, repeat-run, fail-closed and shared contract checks passed.
+
+test-url-redirects.cjs: PASS
+PASS: admin-only transactional saves, duplicate and stale writes, loop/chain blocking, same-origin 301/302, protected paths, disabled rules, deletion, cache and fail-open.
+
+test-work-page.cjs: PASS
+PASS: TSX syntax, CSS parse, imports, mock page visibility, archive filters, metadata, project details, related projects, testimonials, and empty states.

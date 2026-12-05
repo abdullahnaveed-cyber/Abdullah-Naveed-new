@@ -9,3 +9,9 @@ Brand marks belong to their respective owners and are used to identify their ser
 
 Social brand icon defaults: Font Awesome 6 Free, by Fonticons, Inc., distributed by React Icons (CC BY 4.0 for icons). https://fontawesome.com/license/free
 Social brand marks remain the property of their respective trademark owners.
+
+Solar icons by 480 Design, distributed through Iconify: https://icon-sets.iconify.design/solar/
+Original collection: https://www.figma.com/community/file/1166831539721848736
+License: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Pinned source: https://github.com/iconify/icon-sets/blob/2ae16bb229ca3e980fc6568310ffdeb2e7d5d63d/json/solar.json
+The site packages selected original SVG artwork as local symbols and applies custom sizing, coloring and optional hover effects.

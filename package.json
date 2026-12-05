@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/check-todo.mjs",
+    "prebuild": "node scripts/generate-solar-icons.mjs && node scripts/check-todo.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -19,7 +19,9 @@
     "build:self-host": "node scripts/build-self-host.mjs",
     "check:hosting": "node scripts/check-hosting.mjs",
     "cron:self-host": "node scripts/run-host-cron.mjs",
-    "measure:host": "node scripts/measure-host.mjs"
+    "measure:host": "node scripts/measure-host.mjs",
+    "predev": "node scripts/generate-solar-icons.mjs",
+    "icons:prepare": "node scripts/generate-solar-icons.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

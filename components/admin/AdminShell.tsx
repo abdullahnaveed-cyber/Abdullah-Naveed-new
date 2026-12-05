@@ -51,6 +51,7 @@ const groups = [
     { label: "Page visibility", href: "/admin/content/pages", icon: EyeOff },
     { label: "Home page layout", href: "/admin/home", icon: LayoutTemplate },
     { label: "Site settings", href: "/admin/settings", icon: Settings },
+    { label: "Icon Studio", href: "/admin/settings/icons", icon: Paintbrush },
     { label: "Integrations", href: "/admin/integrations", icon: Plug },
     { label: "Security & recovery", href: "/admin/security", icon: Settings },
   ] },
