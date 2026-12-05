@@ -7,6 +7,7 @@ import { SocialBrandIcon } from "@/components/icons/SocialBrandIcon";
 import { readSocialIcons } from "@/lib/social-icon-store";
 import { socialLinks } from "@/lib/social-icon-policy";
 import { getSettings } from "@/lib/settings";
+import { getPage } from "@/lib/pages";
 import { newsletterEnabled } from "@/lib/newsletter-store";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { navLinks, site } from "@/data/site";
@@ -19,7 +20,7 @@ const DEFAULTS = {
 };
 
 export async function Footer() {
-  const [cfg, icons] = await Promise.all([getSettings(), readSocialIcons()]);
+  const [cfg, icons, profitPage] = await Promise.all([getSettings(), readSocialIcons(), getPage("profit-calculator")]);
   const legacy = cfg as Record<string, string | undefined>;
 
   // Prefer the dedicated footer logo; fall back to the header logo.
@@ -66,6 +67,7 @@ export async function Footer() {
                 </Link>
               </li>
             ))}
+            {profitPage?.visible === true && <li><Link href="/profit-calculator" className="footer-nav-link opacity-90 transition hover:opacity-100">Profit Calculator</Link></li>}
             <li><Link href="/testimonials" className="footer-nav-link opacity-90 transition hover:opacity-100">Leave a testimonial</Link></li>
           </ul>
         </nav>

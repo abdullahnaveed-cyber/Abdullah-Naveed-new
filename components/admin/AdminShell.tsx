@@ -12,6 +12,7 @@ const groups = [
     { label: "Leads", href: "/admin/leads", icon: Inbox },
     { label: "Appointments", href: "/admin/appointments", icon: CalendarDays },
     { label: "Business reports", href: "/admin/reports", icon: LayoutDashboard },
+    { label: "Profit calculator", href: "/admin/profit-calculator", icon: Wrench },
     { label: "Newsletter", href: "/admin/marketing", icon: Inbox },
   ] },
   { title: "Professional profile", items: [

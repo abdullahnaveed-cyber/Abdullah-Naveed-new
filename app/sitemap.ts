@@ -13,10 +13,11 @@ export const revalidate = 3600;
 const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (NOINDEX) return [];
-  const [posts,courses,activities,work,servicePages,visibility] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),getServicePages(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const))]);
+  const [posts,courses,activities,work,servicePages,visibility,profitPage] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),getServicePages(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const)),getPage("profit-calculator")]);
   const visible = new Map<string,boolean>(visibility);
   const allow=(key:string)=>visible.get(key)!==false;
   const paths = new Set<string>(['','/privacy','/terms','/activities']);
+  if(profitPage?.visible === true)paths.add('/profit-calculator');
   for(const key of guardedPages)if(allow(key))paths.add('/'+key);
   if(allow('work-with-me'))for(const w of work){const path=workPath(w.id);if(path)paths.add(path);}
   for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
