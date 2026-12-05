@@ -14,7 +14,8 @@
     "test:security-release": "node scripts/test-release-06e.cjs",
     "test:master": "node scripts/test-master-release.cjs",
     "test:production": "node scripts/test-production-telemetry.cjs",
-    "smoke:production": "node scripts/smoke-production.mjs"
+    "smoke:production": "node scripts/smoke-production.mjs",
+    "audit:deployed": "node scripts/audit-deployed.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

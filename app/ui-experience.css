@@ -160,25 +160,76 @@
   .public-hero-description { max-width: min(20rem, 30vw); }
   .public-hero-role-flow { margin-right: 2.5rem; padding-bottom: 3rem; }
 }
+/* Mobile hero: place both name layers behind the portrait in one grid row. */
 @media (max-width: 767px) {
-  /* Fixed glass header is about 80px tall. Let the content determine the hero height,
-     rather than positioning the text and image against a minimum viewport height. */
-  .public-hero.public-hero-reflow { min-height: 0; }
-  .public-hero-heading { padding-top: clamp(6rem, 18vw, 7rem); padding-inline: clamp(1rem, 4vw, 1.75rem); }
+  .public-hero.public-hero-reflow {
+    --hero-mobile-gutter: clamp(1rem, 4vw, 1.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    position: relative;
+    isolation: isolate;
+    min-height: 0;
+    padding-top: clamp(6rem, 18vw, 7rem);
+    overflow: hidden;
+  }
+  .public-hero-reflow .public-hero-heading { display: contents; }
+  .public-hero-reflow .public-hero-greeting {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 40;
+    min-width: 0;
+    margin: 0 var(--hero-mobile-gutter) .45rem;
+    overflow-wrap: anywhere;
+  }
+  .public-hero-reflow .public-hero-description {
+    grid-area: 2 / 1;
+    position: relative;
+    z-index: 40;
+    min-width: 0;
+    margin: 0 var(--hero-mobile-gutter) .75rem;
+    max-width: min(20rem, calc(100% - 2 * var(--hero-mobile-gutter)));
+  }
+  .public-hero-reflow .public-hero-description:empty { display: none; }
+  .public-hero-reflow .public-hero-heading > h1 {
+    grid-area: 3 / 1;
+    position: relative;
+    align-self: start;
+    z-index: 0;
+    min-width: 0;
+    margin: clamp(1.5rem, 14vw, 5rem) var(--hero-mobile-gutter) 0;
+    padding: 0;
+    font-size: 17vw;
+    line-height: .9;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
   .public-hero-reflow .public-hero-portrait {
-    position: relative; inset: auto; flex: 0 0 auto; width: min(100%, 31rem);
-    height: clamp(12.5rem, 72vw, 23rem); margin: .5rem auto 0;
+    grid-area: 3 / 1;
+    position: relative; inset: auto;
+    align-self: start;
+    z-index: 10;
+    width: min(100%, 31rem);
+    height: clamp(12.5rem, 72vw, 23rem);
+    margin: .5rem auto 0;
+    overflow: hidden;
   }
   .public-hero-reflow .public-hero-role-flow {
-    margin-top: 0; padding-top: .25rem; padding-bottom: 3.25rem;
-    margin-right: clamp(1rem, 4vw, 1.75rem); max-width: calc(100% - 2rem);
+    grid-area: 4 / 1;
+    position: relative;
+    z-index: 40;
+    justify-self: end;
+    min-width: 0;
+    max-width: calc(100% - 2 * var(--hero-mobile-gutter));
+    margin: 0 var(--hero-mobile-gutter);
+    padding-top: .25rem;
+    padding-bottom: 3.25rem;
   }
-  .public-hero-role-flow ol { gap: .35rem; }
-  .public-hero-role-flow li > span:last-child { font-size: .75rem; line-height: 1.4; }
-  .public-hero-role-flow li > span:first-child { flex-shrink: 0; }
-  .public-hero-role-flow li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-  .public-hero-description { max-width: min(20rem, calc(100% - 1rem)); }
-  .public-hero-greeting, .public-hero-description { text-shadow: 0 1px 8px var(--hero-bg), 0 0 3px var(--hero-bg); }
+  .public-hero-reflow .public-hero-role-flow ol { gap: .35rem; }
+  .public-hero-reflow .public-hero-role-flow li > span:last-child { font-size: .75rem; line-height: 1.4; }
+  .public-hero-reflow .public-hero-role-flow li > span:first-child { flex-shrink: 0; }
+  .public-hero-reflow .public-hero-role-flow li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .public-hero-reflow .public-hero-greeting, .public-hero-reflow .public-hero-description { text-shadow: 0 1px 8px var(--hero-bg), 0 0 3px var(--hero-bg); }
 }
 
 /* Shared landing-page hierarchy; independent of CSS module loading order. */

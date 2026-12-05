@@ -6,6 +6,8 @@ import { getActivities } from "@/lib/activities";
 import { getPage } from "@/lib/pages";
 import { workPath } from "@/lib/home-content";
 import { pageNoindex } from "@/lib/page-seo";
+import { firebaseConfigured } from "@/lib/firebase-admin";
+import { getRedirectRules } from "@/lib/url-redirect-store";
 
 export const revalidate = 3600;
 const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
@@ -25,5 +27,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await Promise.all(mainPages.map(async ([key,path])=>{if(await pageNoindex(key))paths.delete(path);}));
   // Published dates are not necessarily the last content modification. Omit lastModified
   // until a trustworthy modification timestamp is carried by the public reader.
+  // Avoid advertising URLs whose active redirect rule points elsewhere.
+  // If configured redirect storage fails, return an error rather than guessing the canonical list.
+  if(firebaseConfigured && process.env.URL_REDIRECTS_DISABLED!=="true"){
+    const redirects=await getRedirectRules();
+    for(const rule of redirects)if(rule.enabled)paths.delete(rule.from==='/'?'':rule.from);
+  }
   return Array.from(paths,url=>({url:SITE_URL+url}));
 }

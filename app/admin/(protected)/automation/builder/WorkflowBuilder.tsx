@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {type Condition,type CustomWorkflow} from '@/lib/custom-automation-policy';
+import {MAX_CONDITIONS,type Condition,type CustomWorkflow} from '@/lib/custom-automation-policy';
 import {workflows,workflowLabels,type Workflow,type Comparison} from '@/lib/automation-policy';
 import {btnDark,btnLight,input} from '@/components/admin/ui';
 import {saveCustom} from './actions';
@@ -26,9 +26,9 @@ export function WorkflowBuilder({config,id,revision}:{config?:CustomWorkflow;id?
  <div className="grid gap-2 sm:grid-cols-2"><label className="text-xs">Compare<select className={input} name={`comparison${i}`} value={condition.comparison} onChange={e=>{const comparison=e.target.value as Comparison;update(i,{comparison,threshold:Math.max(comparison==='at-least'?1:0,condition.threshold)});}}><option value="at-least">At least ≥</option><option value="at-most">At most ≤</option></select></label><label className="text-xs">Count<input className={input} type="number" name={`threshold${i}`} min={condition.comparison==='at-least'?1:0} max={10000} required value={Number.isNaN(condition.threshold)?'':condition.threshold} onChange={e=>update(i,{threshold:e.target.valueAsNumber})}/></label></div>
  <div className="flex flex-wrap gap-2"><button type="button" className={btnLight} disabled={i===0} onClick={()=>move(i,-1)} aria-label={`Move condition ${i+1} up`}>↑ Up</button><button type="button" className={btnLight} disabled={i===conditions.length-1} onClick={()=>move(i,1)} aria-label={`Move condition ${i+1} down`}>↓ Down</button><button type="button" className={btnLight} disabled={conditions.length===1} onClick={()=>setConditions(old=>old.filter((_,j)=>i!==j))}>Remove</button></div>
  </fieldset></div>)}
- {Array.from({length:3-conditions.length},(_,i)=><input key={i} type="hidden" name={`source${i+conditions.length}`} value="none"/>)}
- <button type="button" className={`${btnLight} mt-3`} disabled={conditions.length>=3} onClick={()=>setConditions(old=>old.length>=3?old:[...old,{...defaultCondition}])}>+ Add condition ({conditions.length}/3)</button></section>
+ {Array.from({length:MAX_CONDITIONS-conditions.length},(_,i)=><input key={i} type="hidden" name={`source${i+conditions.length}`} value="none"/>)}
+ <button type="button" className={`${btnLight} mt-3`} disabled={conditions.length>=MAX_CONDITIONS} onClick={()=>setConditions(old=>old.length>=MAX_CONDITIONS?old:[...old,{...defaultCondition}])}>+ Add condition ({conditions.length}/{MAX_CONDITIONS})</button></section>
  <div aria-hidden="true" className="text-center text-lg text-[#616161]">↓</div>
- <div className="grid gap-2 sm:grid-cols-2"><section className="rounded-lg border border-[#aee9d1] bg-[#f1fbf6] p-3 text-sm"><h3 className="font-semibold">03 · IF {match==='all'?'all':'any'} match</h3>Record a private attention alert.<label className="mt-2 flex items-start gap-2"><input type="checkbox" name="outboundEnabled" defaultChecked={config?.outboundEnabled??false}/> Queue an outbound webhook for manual or scheduled matches (requires configuration).</label></section><section className="rounded-lg border bg-white p-3 text-sm"><h3 className="font-semibold">ELSE</h3>Record a clear result.</section></div>
+ <div className="grid gap-2 sm:grid-cols-2"><section className="rounded-lg border border-[#aee9d1] bg-[#f1fbf6] p-3 text-sm"><h3 className="font-semibold">03 · IF {match==='all'?'all':'any'} match</h3>Record a private attention alert.<label className="mt-2 flex items-start gap-2"><input type="checkbox" name="taskEnabled" defaultChecked={config?.taskEnabled??false}/> Create a private review task for manual or scheduled matches.</label><label className="mt-2 flex items-start gap-2"><input type="checkbox" name="outboundEnabled" defaultChecked={config?.outboundEnabled??false}/> Queue an outbound webhook for manual or scheduled matches (requires configuration).</label></section><section className="rounded-lg border bg-white p-3 text-sm"><h3 className="font-semibold">ELSE</h3>Record a clear result.</section></div>
  </div><button className={btnDark}>{id?'Update workflow':'Create workflow'}</button></form>;
 }

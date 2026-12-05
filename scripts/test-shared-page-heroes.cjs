@@ -13,7 +13,7 @@ for(const page of ['about','consulting','training','activities','work-with-me','
 const css=read('app/ui-experience.css');
 assert.match(css,/\.site-page-hero\.site-page-hero \.site-page-hero-grid \{\s*display: grid; grid-template-columns: minmax\(0, 1fr\)/);
 assert.match(css,/@media \(min-width: 1024px\) \{\s*\.site-page-hero\.site-page-hero \.site-page-hero-grid \{ grid-template-columns: minmax\(0, 1.2fr\) minmax\(0, 1fr\)/);
-assert.match(css,/\.public-hero\.public-hero-reflow \{ min-height: 0; \}/);
+assert.match(css,/\.public-hero\.public-hero-reflow \{[^}]*display: grid;[^}]*min-height: 0;/);
 assert.match(css,/\.site-page-hero\.site-page-hero \.site-page-hero-panel \{[\s\S]*?background: var\(--hero-panel-gradient\), var\(--hero-panel-surface\)/);
 assert.match(css,/--hero-panel-gradient: radial-gradient\(ellipse at 100% 0%, rgb\(var\(--brand-rgb, 204 153 29\) \/ \.26\), transparent 70%\)/);
 assert.match(css,/\.site-page-hero\.site-page-hero \.site-page-hero-panel::before \{ content: none; \}/);

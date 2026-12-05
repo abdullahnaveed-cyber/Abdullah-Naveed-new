@@ -51,6 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      data-site-release="09"
       className={`${instrument.variable} ${inter.variable} ${poppins.variable} ${dm.variable} ${pixel.variable}`}
       style={{ "--font-sans": `var(--font-f-${font})` } as CSSProperties}
     >

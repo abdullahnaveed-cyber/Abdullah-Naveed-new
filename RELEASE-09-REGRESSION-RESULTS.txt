@@ -1,0 +1,63 @@
+0 test-app-catalog
+0 test-appointments
+0 test-about
+0 test-admin-dashboard
+0 test-content-moderation
+0 test-blog-redesign
+0 test-admin-dates
+0 test-consulting
+0 test-cv
+0 test-cookie-crm
+0 test-discovery
+0 test-enrollment
+0 test-faq-import
+0 test-data-only
+0 test-faq-preview
+0 test-footer-hierarchy
+0 test-final-ui
+0 test-hero-reflow
+0 test-header-dashboard-refresh
+0 test-geo-publishing
+0 test-contact-redesign
+0 test-home-polish
+0 test-home-upgrade
+0 test-integration-files
+0 test-private-faq
+0 test-production-telemetry
+0 test-priority-tools
+0 test-problems
+0 test-master-release
+0 test-public-search
+0 test-recovery-privacy
+0 test-request-security
+0 test-release-06e
+0 test-remaining-development
+0 test-resume-import
+0 test-restored-home-helpers
+0 test-search-console
+0 test-filled-icons
+0 test-review-notifications
+0 test-search-ai-optimization
+0 test-integrations
+0 test-shared-page-heroes
+0 test-seo-health
+0 test-site-editor
+0 test-smart-icons
+0 test-service-pages
+0 test-social-brand-icons
+0 test-testimonial-review-hotfix
+0 test-testimonial-submissions
+0 test-ui-experience
+0 test-training
+0 test-url-redirects
+0 test-work-page
+0 test-search-listings
+0 test-testimonial-video
+
+Exit code 0 indicates pass. Icon export tests test-filled-icons and test-social-brand-icons ran in mock mode.
+Provider/database tests used isolated mock stores and responses. No live API calls.
+Three initially failing checks rerun after contract/mock fixes: test-private-faq, test-shared-page-heroes, test-seo-health.
+Final targeted calendar, campaign, cron, and source contracts rerun: PASS.
+368 TS/TSX source syntax and local import/export checks; 65 page contracts: PASS.
+Placeholder scan: PASS.
+Full npm install/build/typecheck/dependency audit: BLOCKED (uncached zwitch@2.0.4).
