@@ -1,0 +1,6 @@
+Release 13.8.1 — TypeScript build hotfix
+Base: 5c79a51
+Replace only components/admin/NewRecordSuggestions.tsx.
+Changes: narrow optional imageAlt form element to HTMLInputElement before registering or removing input listener.
+No dependencies, migration or installer required.
+Verification: reproduced both original DOM type errors; corrected component passed strict TypeScript check using real DOM declarations and minimal React/slug type stubs. Full Next.js build not run here.
