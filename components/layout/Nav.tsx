@@ -71,9 +71,9 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const item = (href: string) =>
     cn(
-      "block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200",
+      "block whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
       isActive(href)
-        ? "bg-ink text-white"
+        ? "bg-brand text-[#1a1d21] shadow-[0_6px_18px_-10px_rgba(122,92,15,0.65)]"
         : "text-ink/80 hover:bg-brand/15 hover:text-brand-dark",
     );
 
@@ -92,7 +92,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
           </Link>
 
           {/* One glass surface surrounds logo, links and booking CTA. */}
-          <ul className="hidden items-center justify-center gap-1 xl:flex xl:justify-self-center">
+          <ul className="hidden items-center justify-center gap-2 xl:flex xl:justify-self-center">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={item(l.href)}>

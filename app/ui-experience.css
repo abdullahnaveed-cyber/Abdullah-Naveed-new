@@ -10,7 +10,7 @@
 }
 [data-ui-public-header] [data-ui-nav-row][data-scrolled="true"] { background: rgb(255 255 255 / .36); }
 [data-ui-public-header] [data-ui-nav-actions] { gap: .5rem; }
-[data-ui-public-header] [data-ui-nav-row] > ul a { font-size: 1rem; padding-inline: .65rem; }
+[data-ui-public-header] [data-ui-nav-row] > ul a { font-size: 1rem; padding-inline: .85rem; }
 [data-ui-public-header] [data-ui-menu-toggle] { min-width: 44px; min-height: 44px; }
 [data-ui-public-header] .public-book-call {
   min-height: 44px; align-items: center; justify-content: center; padding: .65rem 1.1rem;
@@ -37,8 +37,8 @@
 }
 @media (min-width: 1280px) and (max-width: 1439px) {
   [data-ui-public-header] [data-ui-nav-row] { column-gap: .5rem; }
-  [data-ui-public-header] [data-ui-nav-row] > ul { gap: .125rem; }
-  [data-ui-public-header] [data-ui-nav-row] > ul a { padding-inline: .5rem; font-size: .9375rem; }
+  [data-ui-public-header] [data-ui-nav-row] > ul { gap: .5rem; }
+  [data-ui-public-header] [data-ui-nav-row] > ul a { padding-inline: .7rem; font-size: .9375rem; }
 }
 @media (max-width: 380px) {
   [data-ui-public-header] nav { padding-inline: .5rem; }
