@@ -1,7 +1,6 @@
 import { adminDb, firebaseConfigured } from '@/lib/firebase-admin';
 import { buildMetadata } from '@/lib/seo';
 import { readSeoFields, seoPages } from '@/lib/seo-fields';
-import { getSettings } from '@/lib/settings';
 import { NOINDEX } from '@/data/site';
 export async function getPageSeo(key:string, strict=false):Promise<Record<string,unknown>> {
   if(!seoPages.some(p=>p.key===key)||!firebaseConfigured){if(strict)throw new Error("SEO settings unavailable");return {};}
@@ -20,8 +19,8 @@ export async function pageNoindex(key:string):Promise<boolean> {
 export async function buildPageMetadata(key:string, options:{title?:string;description?:string;path?:string;pageNumber?:number}={}) {
   const page=seoPages.find(p=>p.key===key);
   if(!page)throw new Error('Unknown SEO page');
-  // One consistent metadata snapshot for non-home pages, avoiding duplicate Firestore reads.
-  const [values,blocked]=key==='home'?await Promise.all([getSettings(),pageNoindex(key)]):await (async ():Promise<[Record<string,unknown>,boolean]>=>{
+  // One consistent metadata snapshot for every page, including the homepage.
+  const [values,blocked]=await (async ():Promise<[Record<string,unknown>,boolean]>=>{
     const privatePage=key==='cv'||key==='faq';
     if(!firebaseConfigured)return [{},privatePage];
     try{const saved=await getPageSeo(key,true);return [saved,privatePage||saved.noindex===true];}

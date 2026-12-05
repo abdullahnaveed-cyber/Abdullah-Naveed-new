@@ -18,3 +18,8 @@ export function sessionRequestAllowed(req: Request): boolean {
   if (!origin) return true;
   try { return new URL(origin).origin === new URL(req.url).origin; } catch { return false; }
 }
+
+// Firebase's auth_time is in seconds. Reject malformed and future-dated claims as well as stale logins.
+export function recentAuthentication(authTime: unknown, now = Date.now() / 1000): boolean {
+  return typeof authTime === 'number' && Number.isSafeInteger(authTime) && authTime > 0 && Number.isFinite(now) && authTime <= now + 30 && now - authTime <= 300;
+}

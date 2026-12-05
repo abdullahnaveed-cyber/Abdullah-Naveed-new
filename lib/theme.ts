@@ -22,6 +22,14 @@ function lighten(hex: string, amount: number) {
   return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-export function themeCss(c: ThemeColors) {
+const fallback: ThemeColors = {colorBrand:'#cc991d', colorBrandDark:'#7a5c0f', colorNavy:'#111111', colorInk:'#353434', colorPage:'#f5f4f2'};
+// Validate at the HTML style boundary as well as at editor save time. Legacy/imported
+// Firestore values must never be able to escape a CSS declaration or the style element.
+export function themeCss(input: ThemeColors) {
+  const c = { ...fallback };
+  for (const key of Object.keys(fallback) as (keyof ThemeColors)[]) {
+    const value = input[key];
+    if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) c[key] = value;
+  }
   return `:root{--brand:${c.colorBrand};--brand-rgb:${rgb(c.colorBrand)};--brand-dark:${c.colorBrandDark};--brand-dark-rgb:${rgb(c.colorBrandDark)};--navy:${c.colorNavy};--ink:${c.colorInk};--ink-rgb:${rgb(c.colorInk)};--page:${c.colorPage};--page-rgb:${rgb(c.colorPage)};--glow-orange:${c.colorBrand};--glow-pink:${lighten(c.colorBrand, 0.35)};--hero-bg:${c.colorPage};}`;
 }

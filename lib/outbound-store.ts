@@ -17,3 +17,16 @@ export async function deliverOutbound(id:string,now=Date.now()){
  await db.runTransaction(async tx=>{const d=(await tx.get(ref)).data();if(d?.claim!==claim||d.state!=='sending')return;tx.update(ref,{state,httpStatus:status,finishedAt:Date.now(),claim:FieldValue.delete(),...(state==='retry'?{dueAt:Date.now()+3600000}:{})});});return state;
 }
 export async function runOutboundQueue(now=Date.now()){if(!outboundConfig())return {enabled:false,processed:0,failed:0};const jobs=await adminDb().collection('automationOutbox').where('dueAt','<=',now).orderBy('dueAt').limit(5).get();let processed=0,failed=0;for(const job of jobs.docs){try{await deliverOutbound(job.id,now);processed++;}catch{failed++;}}return {enabled:true,processed,failed};}
+
+// Human acknowledgement of a terminal ambiguous result, or a sending claim abandoned
+// for at least 15 minutes. No new network action; preserve state and delivery history.
+export async function acknowledgeOutboundReview(id:string,actor:string,now=Date.now()){
+ if(!validOutboundId(id)||typeof actor!=='string'||!actor||actor.length>128||!Number.isFinite(now))return false;
+ const db=adminDb(),ref=db.collection('automationOutbox').doc(id);
+ return db.runTransaction(async tx=>{
+  const d=(await tx.get(ref)).data();if(!d||d.reviewedAt!=null)return false;
+  const stale=d.state==='sending'&&typeof d.attemptedAt==='number'&&Number.isFinite(d.attemptedAt)&&now-d.attemptedAt>=15*60000;
+  if(d.state!=='needs-review'&&!stale)return false;
+  tx.update(ref,{reviewedAt:now,reviewedBy:actor});return true;
+ });
+}

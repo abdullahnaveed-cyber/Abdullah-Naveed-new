@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { adminAuth, firebaseConfigured } from "@/lib/firebase-admin";
 import { SESSION_COOKIE } from "@/lib/admin-auth";
 
-import { workspaceRole, sessionRequestAllowed } from "@/lib/access-policy";
+import { workspaceRole, sessionRequestAllowed, recentAuthentication } from "@/lib/access-policy";
 import { recordSessionAudit } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     const decoded = await auth.verifyIdToken(idToken, true);
     const role = workspaceRole(decoded);
     if (!role) return NextResponse.json({ error: "This account isn't allowed." }, { status: 403 });
-    if (Date.now() / 1000 - decoded.auth_time > 300) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+    if (!recentAuthentication(decoded.auth_time)) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
     const session = await auth.createSessionCookie(idToken, { expiresIn: MAX_AGE_MS });
     (await cookies()).set(SESSION_COOKIE, session, {
       httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: MAX_AGE_MS / 1000,
