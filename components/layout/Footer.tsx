@@ -1,3 +1,4 @@
+import { readProfitVisibility } from '@/lib/profit-suite';
 import { FooterMarquee } from "./FooterMarquee";
 import { CookiePreferencesButton } from "./CookieNotice";
 import { NavigationLabel, SiteText } from "@/components/edit/SiteText";
@@ -67,7 +68,7 @@ export async function Footer() {
                 </Link>
               </li>
             ))}
-            {profitPage?.visible === true && <li><Link href="/profit-calculator" className="footer-nav-link opacity-90 transition hover:opacity-100">Profit Calculator</Link></li>}
+            {readProfitVisibility(profitPage).publicBusinesses.length > 0 && <li><Link href="/profit-calculator" className="footer-nav-link opacity-90 transition hover:opacity-100">Profit Calculator</Link></li>}
             <li><Link href="/testimonials" className="footer-nav-link opacity-90 transition hover:opacity-100">Leave a testimonial</Link></li>
           </ul>
         </nav>

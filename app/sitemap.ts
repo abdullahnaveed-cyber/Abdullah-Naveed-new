@@ -1,3 +1,4 @@
+import { readProfitVisibility } from '@/lib/profit-suite';
 import type { MetadataRoute } from "next";
 import { NOINDEX, SITE_URL } from "@/data/site";
 import { getPosts } from "@/lib/blog";
@@ -17,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const visible = new Map<string,boolean>(visibility);
   const allow=(key:string)=>visible.get(key)!==false;
   const paths = new Set<string>(['','/privacy','/terms','/activities']);
-  if(profitPage?.visible === true)paths.add('/profit-calculator');
+  if(readProfitVisibility(profitPage).publicBusinesses.length > 0)paths.add('/profit-calculator');
   for(const key of guardedPages)if(allow(key))paths.add('/'+key);
   if(allow('work-with-me'))for(const w of work){const path=workPath(w.id);if(path)paths.add(path);}
   for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
