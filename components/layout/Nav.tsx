@@ -71,10 +71,10 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const item = (href: string) =>
     cn(
-      "block whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 hover:bg-brand-dark hover:text-white focus-visible:bg-brand-dark focus-visible:text-white",
+      "block whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
       isActive(href)
         ? "bg-brand text-[#1a1d21] shadow-[0_6px_18px_-10px_rgba(122,92,15,0.65)]"
-        : "text-ink/80",
+        : "text-ink/80 hover:bg-brand/15 hover:text-brand-dark",
     );
 
   return (
