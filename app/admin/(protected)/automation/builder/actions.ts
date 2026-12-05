@@ -1,7 +1,7 @@
 'use server';
 import {requireAdmin} from '@/lib/admin-auth';
 import {parseCustomForm,validCustomId} from '@/lib/custom-automation-policy';
-import {saveCustomWorkflow,removeCustomWorkflow,runCustomWorkflow} from '@/lib/custom-automation-store';
+import {saveCustomWorkflow,removeCustomWorkflow,runCustomWorkflow,cloneCustomWorkflow} from '@/lib/custom-automation-store';
 import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
 const path='/admin/automation/builder';
@@ -20,4 +20,10 @@ export async function runCustom(form:FormData){
   await requireAdmin();const id=form.get('id');if(!validCustomId(id))redirect(`${path}?error=invalid`);
   let result:string;try{result=await runCustomWorkflow(id,'manual');}catch{redirect(`${path}?error=run`);}
   revalidatePath(path);if(result==='configuration-changed')redirect(`${path}?error=save`);redirect(`${path}?saved=${encodeURIComponent(result)}`);
+}
+
+export async function duplicateCustom(form:FormData){
+ const actor=await requireAdmin(),id=form.get('id');if(!validCustomId(id))redirect(`${path}?error=invalid`);
+ try{await cloneCustomWorkflow(id,actor.uid);}catch{redirect(`${path}?error=save`);}
+ revalidatePath(path);redirect(`${path}?saved=configuration`);
 }

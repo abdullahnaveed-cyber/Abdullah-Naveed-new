@@ -2,14 +2,15 @@ import type { Query } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { randomUUID } from 'node:crypto';
 import { adminDb } from './firebase-admin';
-import { crmFields, LEAD_PAGE_SIZE, validLeadId, validStatus, validPriority, type validateCrmForm } from './lead-crm';
+import { crmFields, LEAD_PAGE_SIZE, validLeadId, validStatus, validPriority, validLeadSource, type validateCrmForm } from './lead-crm';
 
 // Cursor pagination uses Firestore document snapshots so equal timestamps do not skip records.
-export async function readLeadPage(params: {status?: string;kind?: string;priority?: string;after?: string;before?: string}) {
+export async function readLeadPage(params: {status?: string;kind?: string;priority?: string;source?: string;after?: string;before?: string}) {
   const col = adminDb().collection('leads');
   let q: Query = col.orderBy('createdAt','desc');
   if (validStatus(params.status)) q = q.where('status','==',params.status);
   if (validPriority(params.priority)) q = q.where('priority','==',params.priority);
+  if (validLeadSource(params.source)) q = q.where('source','==',params.source);
   if (params.kind === 'enrollment') q = q.where('intent','==','enrollment');
   const backwards = validLeadId(params.before);
   const cursorId = backwards ? params.before : params.after;

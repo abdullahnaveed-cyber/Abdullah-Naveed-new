@@ -20,7 +20,13 @@ export async function pageNoindex(key:string):Promise<boolean> {
 export async function buildPageMetadata(key:string, options:{title?:string;description?:string;path?:string;pageNumber?:number}={}) {
   const page=seoPages.find(p=>p.key===key);
   if(!page)throw new Error('Unknown SEO page');
-  const [values,blocked]=await Promise.all([key==='home'?getSettings():getPageSeo(key),pageNoindex(key)]);
+  // One consistent metadata snapshot for non-home pages, avoiding duplicate Firestore reads.
+  const [values,blocked]=key==='home'?await Promise.all([getSettings(),pageNoindex(key)]):await (async ():Promise<[Record<string,unknown>,boolean]>=>{
+    const privatePage=key==='cv'||key==='faq';
+    if(!firebaseConfigured)return [{},privatePage];
+    try{const saved=await getPageSeo(key,true);return [saved,privatePage||saved.noindex===true];}
+    catch{return [{},true];}
+  })();
   const seo=readSeoFields(values);
   const title=seo.seoTitle||options.title||page.title;
   const meta=buildMetadata({title:options.pageNumber&&options.pageNumber>1?`${title} – Page ${options.pageNumber}`:title,description:seo.seoDescription||options.description||page.description,path:options.path||page.path});

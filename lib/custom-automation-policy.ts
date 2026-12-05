@@ -2,18 +2,23 @@ import {isWorkflow,workflowResult,type Comparison,type Workflow} from './automat
 export const MAX_CUSTOM_WORKFLOWS=10;
 export const MAX_CONDITIONS=6;
 export type Condition={source:Workflow;comparison:Comparison;threshold:number};
-export type CustomWorkflow={name:string;enabled:boolean;webhookEnabled?:boolean;outboundEnabled?:boolean;taskEnabled?:boolean;match:'all'|'any';conditions:Condition[]};
+export const weekdays=[0,1,2,3,4,5,6] as const;
+export function validWeekdays(v:unknown):v is number[]{return Array.isArray(v)&&v.length>=1&&v.length<=7&&new Set(v).size===v.length&&v.every(d=>Number.isInteger(d)&&d>=0&&d<=6);}
+export function scheduledOn(config:CustomWorkflow,day:string){const date=new Date(`${day}T00:00:00Z`);return !config.weekdays||config.weekdays.includes(date.getUTCDay());}
+export type CustomWorkflow={weekdays?:number[];afterReview?:boolean;name:string;enabled:boolean;webhookEnabled?:boolean;outboundEnabled?:boolean;taskEnabled?:boolean;match:'all'|'any';conditions:Condition[]};
 export const validCustomId=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(v);
 export function readCustomWorkflow(data:unknown):CustomWorkflow|null{
   if(!data||typeof data!=='object')return null;
   const d=data as Record<string,unknown>;
   if(typeof d.name!=='string'||!d.name.trim()||d.name.length>80||typeof d.enabled!=='boolean'||(d.webhookEnabled!==undefined&&typeof d.webhookEnabled!=='boolean')||(d.outboundEnabled!==undefined&&typeof d.outboundEnabled!=='boolean')||(d.taskEnabled!==undefined&&typeof d.taskEnabled!=='boolean')||(d.match!=='all'&&d.match!=='any')||!Array.isArray(d.conditions)||!d.conditions.length||d.conditions.length>MAX_CONDITIONS)return null;
+  if(d.weekdays!==undefined&&!validWeekdays(d.weekdays))return null;
+  if(d.afterReview!==undefined&&typeof d.afterReview!=='boolean'||d.afterReview===true&&(d.taskEnabled!==true||d.outboundEnabled!==true))return null;
   const conditions:Condition[]=[];
   for(const item of d.conditions){
     if(!item||!isWorkflow(item.source)||(item.comparison!=='at-least'&&item.comparison!=='at-most')||!Number.isInteger(item.threshold)||item.threshold<(item.comparison==='at-least'?1:0)||item.threshold>10000)return null;
     conditions.push({source:item.source,comparison:item.comparison,threshold:item.threshold});
   }
-  return {name:d.name.trim(),enabled:d.enabled,webhookEnabled:d.webhookEnabled===true,match:d.match,conditions,...(d.outboundEnabled===true?{outboundEnabled:true}:{}),...(d.taskEnabled===true?{taskEnabled:true}:{})};
+  return {name:d.name.trim(),enabled:d.enabled,webhookEnabled:d.webhookEnabled===true,match:d.match,conditions,...(d.afterReview===true?{afterReview:true}:{}),...(validWeekdays(d.weekdays)?{weekdays:d.weekdays}:{}),...(d.outboundEnabled===true?{outboundEnabled:true}:{}),...(d.taskEnabled===true?{taskEnabled:true}:{})};
 }
 export function parseCustomForm(form:FormData){
   const conditions=[];
@@ -23,7 +28,9 @@ export function parseCustomForm(form:FormData){
     const raw=form.get(`threshold${i}`);if(typeof raw!=='string'||!/^\d{1,5}$/.test(raw))return null;
     conditions.push({source,comparison:form.get(`comparison${i}`),threshold:Number(raw)});
   }
-  return readCustomWorkflow({name:form.get('name'),enabled:form.get('enabled')==='on',webhookEnabled:form.get('webhookEnabled')==='on',outboundEnabled:form.get('outboundEnabled')==='on',taskEnabled:form.get('taskEnabled')==='on',match:form.get('match'),conditions});
+  const selected=form.getAll('weekdays');const days=selected.map(v=>typeof v==='string'&&/^[0-6]$/.test(v)?Number(v):NaN);
+  if(form.has('weekdaySelection')&&!validWeekdays(days))return null;
+  return readCustomWorkflow({...(form.has('weekdaySelection')?{weekdays:days}:{}),name:form.get('name'),enabled:form.get('enabled')==='on',webhookEnabled:form.get('webhookEnabled')==='on',outboundEnabled:form.get('outboundEnabled')==='on',taskEnabled:form.get('taskEnabled')==='on',afterReview:form.get('afterReview')==='on',match:form.get('match'),conditions});
 }
 export function evaluateCustom(config:CustomWorkflow,counts:number[]){
   if(counts.length!==config.conditions.length)throw Error('Incomplete counts');

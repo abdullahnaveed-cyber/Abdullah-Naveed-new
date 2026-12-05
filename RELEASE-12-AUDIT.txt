@@ -1,0 +1,85 @@
+Release 12 local checks (offline)
+56/56 regression scripts passed; filled/social icons ran in mocked mode. Other scripts include source checks and mocked Firestore/provider tests. No live operations.
+0 test-about.cjs
+0 test-admin-dashboard.cjs
+0 test-admin-dates.cjs
+0 test-app-catalog.cjs
+0 test-appointments.cjs
+0 test-blog-redesign.cjs
+0 test-consulting.cjs
+0 test-contact-redesign.cjs
+0 test-content-moderation.cjs
+0 test-cookie-crm.cjs
+0 test-cv.cjs
+0 test-data-only.cjs
+0 test-discovery.cjs
+0 test-enrollment.cjs
+0 test-faq-import.cjs
+0 test-faq-preview.cjs
+0 test-filled-icons.cjs
+0 test-final-ui.cjs
+0 test-footer-hierarchy.cjs
+0 test-geo-publishing.cjs
+0 test-header-dashboard-refresh.cjs
+0 test-hero-reflow.cjs
+0 test-home-polish.cjs
+0 test-home-upgrade.cjs
+0 test-hosting-release.cjs
+0 test-integration-files.cjs
+0 test-integrations.cjs
+0 test-master-release.cjs
+0 test-priority-tools.cjs
+0 test-private-faq.cjs
+0 test-problems.cjs
+0 test-production-telemetry.cjs
+0 test-public-search.cjs
+0 test-recovery-privacy.cjs
+0 test-release-06e.cjs
+0 test-remaining-development.cjs
+0 test-request-security.cjs
+0 test-restored-home-helpers.cjs
+0 test-resume-import.cjs
+0 test-review-notifications.cjs
+0 test-search-ai-optimization.cjs
+0 test-search-console.cjs
+0 test-search-listings.cjs
+0 test-seo-health.cjs
+0 test-service-pages.cjs
+0 test-shared-page-heroes.cjs
+0 test-site-editor.cjs
+0 test-smart-icons.cjs
+0 test-social-brand-icons.cjs
+0 test-testimonial-review-hotfix.cjs
+0 test-testimonial-submissions.cjs
+0 test-testimonial-video.cjs
+0 test-training.cjs
+0 test-ui-experience.cjs
+0 test-url-redirects.cjs
+0 test-work-page.cjs
+PASS: explicit newsletter consent, hashed codes, repeat suppression, single confirmation, campaign active-only recipients, idempotent dispatch, GET does not unsubscribe, POST unsubscribe.
+PASS: scheduled campaign opt-in, due date, manual exclusion, consent cutoff, concurrent dispatch, pause, approval fingerprint, provider failure pause, and calendar interval boundaries.
+PASS: video allowlist and explicit review, email match, one-use hashed code, withdrawal atomically removes public record and private video link.
+PASS: schedule bounds, version conflict, atomic rollback, private revision snapshot, single publish, cancellation.
+PASS: provider allowlist, minimal payload, duplicate protection, config change blocks queued event.
+PASS: deterministic Google event, timezone, minimal private payload, provider conflict guard.
+PASS: scoped staff roles, manager write denial, private editor proposal and admin-only draft creation.
+PASS: provider ID correlation, valid signature, tampering, expiry, event deduplication, race retry, privacy, staging and streamed limits.
+PASS: private Meet creation, pending and existing link handling, ownership/confirmation guard, strict URL, ETag and no invitations.
+PASS: new mutation endpoints independently enforce admin authorization.
+PASS: expanded recovery, private visibility, protected collections, revision write and restoration.
+PASS: reorder input validation, stale-list rejection, transaction rollback, admin-only persistent ordering.
+PASS: bounded transfer, draft-only imports, atomic conflicts/rollback, protected export and field allowlist.
+PASS: custom workflow validation, AND/OR, real mocked counts, private logs, deduplication, disabled schedule, revision protection and authorization.
+PASS: six-condition cap, opt-in private task, atomic run deduplication, resolution and authorization.
+PASS: weekday validation, schedule skip, disabled workflow clone and authorization.
+PASS: sequential review gate, explicit resolution, single queue and stale configuration rejection.
+PASS: pipeline counts, stage-only update, revision conflict, history, rollback and authorization.
+PASS: five new transfer collections, private defaults, round-trip export, collision rejection, field validation and privacy exclusions.
+PASS: communication logging, authorization, stale revision, rollback, cap, explicit clear and deterministic attention scoring.
+PASS: opt-in digest, preview and email disable guards, aggregate-only payload, fixed recipient, idempotency, lease, retry cap, expiry, no-alerts and admin authorization.
+PASS: private confirmed appointment ICS export, Pakistan to UTC conversion, no client data, invalid and cancelled records rejected.
+PASS: webhook opt-in, strong bearer auth, preview disable, strict bounded payload, private results, event idempotency, rate limit, and visual editor form contract.
+PASS: production cron configuration.
+
+371 TS/TSX files, 65 page contracts, source syntax and local imports passed. No placeholder markers.
+Full build blocked by npm offline cache: zwitch@2.0.4 not cached. No real dependency audit or Lighthouse measurement.

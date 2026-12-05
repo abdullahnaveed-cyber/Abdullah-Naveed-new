@@ -5,7 +5,7 @@ import { Badge, Card, CardHeader, PageHeader, btnDanger, btnDark, btnLight, inpu
 import { deleteLead, saveLeadCrm, logLeadActivity, resetLeadActivity } from "./actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
-import { crmFields, leadStatuses, leadPriorities, leadLabels, validStatus, validPriority, validLeadId, followUpLabel, leadUrl } from "@/lib/lead-crm";
+import { crmFields, leadStatuses, leadPriorities, leadLabels, validStatus, validPriority, validLeadSource, leadSources, validLeadId, followUpLabel, leadUrl } from "@/lib/lead-crm";
 import {activityChannels,activityDirections,ACTIVITY_LIMIT,readLeadActivity,leadAttention} from "@/lib/lead-activity-policy";
 import { readLeadPage } from "@/lib/lead-crm-store";
 import type { DocumentSnapshot } from "firebase-admin/firestore";
@@ -19,12 +19,13 @@ function lead(doc: DocumentSnapshot) {
   return { id:doc.id, ...crmFields(d), activity:readLeadActivity(d.communicationHistory), attention:leadAttention(d), intent: d.intent === 'enrollment' ? 'enrollment' : 'enquiry', name:text('name'), email:text('email'), phone:text('phone'), courseTitle:text('courseTitle'), courseSlug:text('courseSlug'), whatsappAlertStatus:text('whatsappAlertStatus'), emailAlertStatus:text('emailAlertStatus'), topic:text('topic'), source:text('source'), message:text('message'), createdAt:d.createdAt?.toDate?.() ?? null };
 }
 const messages: Record<string,string> = {'activity-saved':'Communication logged.', 'activity-cleared':'Communication log cleared.', 'activity-full':'Log is full. Review and clear it before adding more entries.',saved:'Lead saved.', deleted:'Lead deleted.', conflict:'Another edit was saved first. Review the latest record before editing again.', invalid:'Check the lead fields and try again.', missing:'This lead no longer exists.', error:'Could not complete the request. Please try again.'};
-export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ id?: string; status?: string; kind?: string; priority?: string; after?: string; before?: string; result?: string }> }) {
+export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ id?: string; status?: string; kind?: string; priority?: string; source?: string; after?: string; before?: string; result?: string }> }) {
   await requireAdmin();
   const p = await searchParams;
   const status = validStatus(p.status) ? p.status : 'all', kind = p.kind === 'enrollment' ? 'enrollment' : 'all';
   const priority = validPriority(p.priority) ? p.priority : "all";
-  const scope = {status,kind,priority};
+  const source=validLeadSource(p.source)?p.source:"all";
+  const scope = {status,kind,priority,source};
   const page = await readLeadPage({...scope, after:p.after, before:p.before}).catch(() => null);
   const shown = page?.docs.map(lead) ?? [];
   const selectedDoc = validLeadId(p.id) && !shown.some(l=>l.id===p.id) ? await adminDb().collection('leads').doc(p.id).get().catch(() => null) : null;
@@ -43,10 +44,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap gap-2 border-b border-[#ebebeb] p-3"><Link href={leadUrl()} className={`rounded-lg px-3 py-2 text-sm ${kind!=="enrollment"?"bg-[#303030] text-white":"bg-[#f1f1f1]"}`}>All requests</Link><Link href={leadUrl({kind:"enrollment"})} className={`rounded-lg px-3 py-2 text-sm ${kind==="enrollment"?"bg-[#303030] text-white":"bg-[#f1f1f1]"}`}>Enrollment requests</Link></div>
           <div className="flex flex-wrap gap-1 border-b border-[#ebebeb] px-3 pt-3">
             {filters.map((f) => (
-              <Link key={f} href={leadUrl({status:f,kind,priority})} className={`rounded-t-lg px-3 py-2 text-sm capitalize ${status === f ? "border-b-2 border-[#1a1d21] font-semibold" : "text-[#616161] hover:text-[#1a1d21]"}`}>{f === "all" ? "All stages" : leadLabels[f]}</Link>
+              <Link key={f} href={leadUrl({status:f,kind,priority,source})} className={`rounded-t-lg px-3 py-2 text-sm capitalize ${status === f ? "border-b-2 border-[#1a1d21] font-semibold" : "text-[#616161] hover:text-[#1a1d21]"}`}>{f === "all" ? "All stages" : leadLabels[f]}</Link>
             ))}
           </div>
-          <form method="get" className="flex flex-wrap items-end gap-2 border-b p-3"><input type="hidden" name="kind" value={kind}/><input type="hidden" name="status" value={status}/><label className="text-xs">Priority<select name="priority" defaultValue={priority} className={input}><option value="all">All priorities</option>{leadPriorities.map(v=><option key={v} value={v}>{v}</option>)}</select></label><button className={btnLight}>Apply filter</button></form>
+          <form method="get" className="flex flex-wrap items-end gap-2 border-b p-3"><input type="hidden" name="kind" value={kind}/><input type="hidden" name="status" value={status}/><label className="text-xs">Priority<select name="priority" defaultValue={priority} className={input}><option value="all">All priorities</option>{leadPriorities.map(v=><option key={v} value={v}>{v}</option>)}</select></label><label className="text-xs">Source<select name="source" defaultValue={source} className={input}><option value="all">All sources</option>{leadSources.map(v=><option key={v} value={v}>{v}</option>)}</select></label><button className={btnLight}>Apply filter</button></form>
           {shown.length === 0 ? (
             <p className="p-8 text-center text-sm text-[#616161]">No matching leads on this page. Choose another stage or return to the first page.</p>
           ) : (

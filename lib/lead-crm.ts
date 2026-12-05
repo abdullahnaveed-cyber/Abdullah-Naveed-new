@@ -5,6 +5,8 @@ export type LeadStatus = typeof leadStatuses[number];
 export type LeadPriority = typeof leadPriorities[number];
 export const leadLabels: Record<LeadStatus,string> = { new:'New', contacted:'Contacted', qualified:'Qualified', proposal_sent:'Proposal sent', converted:'Converted', closed:'Closed' };
 export const LEAD_PAGE_SIZE = 25;
+export const leadSources=["contact","course","guide","footer"] as const;
+export const validLeadSource=(v:unknown):v is typeof leadSources[number]=>leadSources.some(s=>s===v);
 export const validLeadId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 export const validStatus = (v: unknown): v is LeadStatus => leadStatuses.some(s => s === v);
 export const validPriority = (v: unknown): v is LeadPriority => leadPriorities.some(s => s === v);
@@ -20,9 +22,9 @@ export function validateCrmForm(fd: FormData) {
   if (!validLeadId(id) || !validStatus(status) || !validPriority(priority) || typeof followUpDate !== 'string' || (followUpDate && !isCalendarDate(followUpDate)) || typeof notes !== 'string' || notes.length > 4000 || typeof revision !== 'string' || revision.length > 80) return null;
   return { id, revision, patch: { status, priority, followUpDate, internalNotes: notes.trim() } };
 }
-export function leadUrl(params: { status?: string; kind?: string; priority?: string; after?: string; before?: string; id?: string; result?: string } = {}) {
+export function leadUrl(params: { status?: string; kind?: string; priority?: string; source?: string; after?: string; before?: string; id?: string; result?: string } = {}) {
   const query = new URLSearchParams();
-  for (const [k,v] of Object.entries(params)) if (v && !((k === 'status' || k === 'kind' || k === 'priority') && v === 'all')) query.set(k,v);
+  for (const [k,v] of Object.entries(params)) if (v && !((k === 'status' || k === 'kind' || k === 'priority' || k === 'source') && v === 'all')) query.set(k,v);
   return '/admin/leads' + (query.size ? '?' + query.toString() : '');
 }
 export function todayKarachi(now = new Date()) {
