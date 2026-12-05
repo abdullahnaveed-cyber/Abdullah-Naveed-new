@@ -20,6 +20,9 @@ import { EditPanel } from "@/components/edit/EditPanel";
 import { ConsentTracking } from "@/components/tracking/ConsentTracking";
 import { SiteCopyProvider } from "@/components/edit/SiteText";
 import { COPY_KEYS, type CopyKey } from "@/lib/site-copy";
+import { publicDynamicPages } from "@/lib/dynamic-page-store";
+import { pagePath } from "@/lib/dynamic-page-policy";
+import { StudioChrome } from "@/components/page-studio/StudioChrome";
 import "./globals.css";
 import "./ui-experience.css";
 
@@ -46,9 +49,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [cfg, integrations, icons, iconStudio] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons(), readIconStudio()]);
+  const [cfg, integrations, icons, iconStudio, studioPages] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons(), readIconStudio(),publicDynamicPages().catch(()=>[])]);
   const tracking = trackingIds(cfg, integrations, {ga4:process.env.NEXT_PUBLIC_GA_ID,clarity:process.env.NEXT_PUBLIC_CLARITY_ID});
   const font = FONT_OPTIONS.some((f) => f.value === cfg.fontChoice) ? cfg.fontChoice : "instrument";
+  const chrome=studioPages.filter(p=>!p.showHeader||!p.showFooter).map(p=>({path:pagePath(p.slug),showHeader:p.showHeader,showFooter:p.showFooter}));
+  const links=studioPages.filter(p=>p.menu).map(p=>({label:p.title,href:pagePath(p.slug)})).sort((a,b)=>a.label.localeCompare(b.label));
   return (
     <html
       lang="en"
@@ -67,9 +72,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <IconStudioProvider settings={iconStudio}>
         <SiteCopyProvider values={Object.fromEntries(COPY_KEYS.map(key => [key, cfg[key]])) as Record<CopyKey, string>}>
-        <Nav logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} />
+        <StudioChrome rules={chrome} part="header"><Nav logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} extraLinks={links}/></StudioChrome>
         <main id="main" tabIndex={-1}>{children}</main>
-        <HideOnAdmin><Footer /></HideOnAdmin>
+        <HideOnAdmin><StudioChrome rules={chrome} part="footer"><Footer /></StudioChrome></HideOnAdmin>
         <HideOnAdmin><CookieNotice trackingOn={Object.values(tracking).some(Boolean)} /></HideOnAdmin>
         {enabled(integrations,"chat") && process.env.ANTHROPIC_API_KEY && <HideOnAdmin><ChatWidget name={integrations.chatName} welcome={integrations.chatWelcome} /></HideOnAdmin>}
         <HideOnAdmin><EditPanel /></HideOnAdmin>

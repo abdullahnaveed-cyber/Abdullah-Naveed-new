@@ -7,14 +7,14 @@ import { navLinks, site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "@/components/icons/FilledIcons";
 
-export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: number }) {
+export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string; logoHeight?: number; extraLinks?: {label:string;href:string}[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const lastY = useRef(0);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
-
+  const moreRef = useRef<HTMLDetailsElement>(null);
   // Hide on scroll down, show again as soon as the visitor scrolls up.
   useEffect(() => {
     let ticking = false;
@@ -40,7 +40,9 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
   // Close the mobile menu whenever the page changes.
   useEffect(() => {
     setOpen(false);
+    if(moreRef.current)moreRef.current.open=false;
   }, [pathname]);
+  useEffect(()=>{const close=(e:PointerEvent)=>{if(moreRef.current&&!moreRef.current.contains(e.target as Node))moreRef.current.open=false;};const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&moreRef.current?.open){moreRef.current.open=false;moreRef.current.querySelector('summary')?.focus();}};window.addEventListener('pointerdown',close);window.addEventListener('keydown',key);return()=>{window.removeEventListener('pointerdown',close);window.removeEventListener('keydown',key);};},[]);
 
   // Close with the Escape key.
   useEffect(() => {
@@ -55,8 +57,8 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
       if (!navRef.current?.contains(e.target as Node)) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", outside);
-    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", outside); };
+    window.addEventListener("pointerdown", outside);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", outside); };
   }, [open]);
 
   useEffect(() => {
@@ -100,6 +102,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
                 </Link>
               </li>
             ))}
+            {extraLinks.length>0&&<li><details ref={moreRef} className="relative"><summary className="cursor-pointer list-none whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink/80 hover:bg-brand/15 hover:text-brand-dark">More ▾</summary><ul className="absolute right-0 top-full z-50 mt-2 max-h-[60vh] w-64 overflow-y-auto rounded-xl border border-black/10 bg-white p-2 text-neutral-900 shadow-lg">{extraLinks.map(l=><li key={l.href}><Link href={l.href} className="block break-words rounded-lg px-3 py-2 text-sm hover:bg-neutral-100" onClick={()=>{if(moreRef.current)moreRef.current.open=false;}} aria-current={isActive(l.href)?'page':undefined}>{l.label}</Link></li>)}</ul></details></li>}
           </ul>
 
           <div data-ui-nav-actions className="flex shrink-0 items-center justify-end gap-2 xl:justify-self-end">
@@ -142,6 +145,7 @@ export function Nav({ logo, logoHeight = 36 }: { logo?: string; logoHeight?: num
                 </Link>
               </li>
             ))}
+            {extraLinks.map(l=><li key={l.href}><Link href={l.href} className={cn(item(l.href),"py-3 text-base whitespace-normal")} aria-current={isActive(l.href)?'page':undefined} onClick={()=>setOpen(false)}>{l.label}</Link></li>)}
             <li className="mt-2 border-t border-black/10 pt-3">
               <Link href={site.bookCall.href} data-cta="nav-book-call" onClick={() => setOpen(false)} className="public-book-call flex w-full">
                 <SiteText name="copy_global_nav_book" />

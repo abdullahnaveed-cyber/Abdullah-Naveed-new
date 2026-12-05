@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Inbox, FileText, GraduationCap, Briefcase, Quote, HelpCircle, Wrench, CalendarDays, LayoutTemplate, Settings, LogOut, Menu, X, Plug, Paintbrush, UserRound, Award, Trophy, Target, Code2, Download, BookOpen, Lightbulb, EyeOff, Search, ExternalLink, ChevronDown } from "@/components/icons/FilledIcons";
+import { LayoutDashboard, Inbox, FileText, GraduationCap, Briefcase, Quote, HelpCircle, Wrench, CalendarDays, LayoutTemplate, Settings, LogOut, Menu, X, Plug, Paintbrush, UserRound, Award, Trophy, Target, Code2, Download, BookOpen, Lightbulb, Search, ExternalLink, ChevronDown } from "@/components/icons/FilledIcons";
 import styles from "./admin-shell.module.css";
 
 const groups = [
@@ -26,6 +26,7 @@ const groups = [
     { label: "Legacy CV link", href: "/admin/content/cv", icon: Download },
   ] },
   { title: "Content management", items: [
+    { label: "Pages", href: "/admin/pages", icon: LayoutTemplate },
     { label: "Content recovery", href: "/admin/recovery", icon: FileText },
     { label: "Media library", href: "/admin/media", icon: Briefcase },
     { label: "Blog posts", href: "/admin/content/posts", icon: FileText },
@@ -48,7 +49,6 @@ const groups = [
     { label: "Search & AI optimization", href: "/admin/seo/optimization", icon: Search },
     { label: "Search engine listings", href: "/admin/seo", icon: Search },
     { label: "URL redirects", href: "/admin/seo/redirects", icon: ExternalLink },
-    { label: "Page visibility", href: "/admin/content/pages", icon: EyeOff },
     { label: "Home page layout", href: "/admin/home", icon: LayoutTemplate },
     { label: "Site settings", href: "/admin/settings", icon: Settings },
     { label: "Icon Studio", href: "/admin/settings/icons", icon: Paintbrush },
@@ -69,7 +69,7 @@ export function AdminShell({ children, email, signOut }: { children: ReactNode; 
   const menuRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const searchBox = useRef<HTMLDivElement>(null);
-  const isActive = (href: string) => pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
+  const isActive = (href: string) => pathname === href || (href !== "/admin" && pathname.startsWith(href + "/")) || (href === "/admin/pages" && pathname.startsWith("/admin/content/pages"));
   const active = allItems.filter(it => isActive(it.href)).sort((a,b) => b.href.length - a.href.length)[0];
   const results = allItems.filter(it => `${it.label} ${it.group}`.toLowerCase().includes(query.trim().toLowerCase()));
   useEffect(() => { setOpen(false); setSearchOpen(false); setQuery(""); setCollapsed(prev => { const next = {...prev}; for (const group of groups) if(group.items.some(it => pathname === it.href || (it.href !== "/admin" && pathname.startsWith(it.href + "/")))) delete next[group.title]; return next; }); }, [pathname]);

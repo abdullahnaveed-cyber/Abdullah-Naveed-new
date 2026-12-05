@@ -12,6 +12,8 @@ import { getPage } from "@/lib/pages";
 import { newsletterEnabled } from "@/lib/newsletter-store";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { navLinks, site } from "@/data/site";
+import { publicDynamicPages } from "@/lib/dynamic-page-store";
+import { pagePath,legalSlug } from "@/lib/dynamic-page-policy";
 
 const DEFAULTS = {
   bg: "#1a1a1a",
@@ -21,7 +23,8 @@ const DEFAULTS = {
 };
 
 export async function Footer() {
-  const [cfg, icons, profitPage] = await Promise.all([getSettings(), readSocialIcons(), getPage("profit-calculator")]);
+  const [cfg, icons, profitPage, studioPages] = await Promise.all([getSettings(), readSocialIcons(), getPage("profit-calculator"),publicDynamicPages().catch(()=>[])]);
+  const studioLinks=studioPages.filter(p=>p.footer&&!legalSlug(p.slug)).sort((a,b)=>a.title.localeCompare(b.title));
   const legacy = cfg as Record<string, string | undefined>;
 
   // Prefer the dedicated footer logo; fall back to the header logo.
@@ -45,12 +48,7 @@ export async function Footer() {
           <Link href="/" className="inline-block max-w-full" aria-label={`${site.wordmark} — Home`}>
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logo}
-                alt={site.wordmark}
-                style={{ height: logoHeight, width: "auto" }}
-                className="block max-w-full object-contain object-left"
-              />
+              <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-w-full object-contain object-left" />
             ) : (
               <span className="text-lg font-semibold">{site.wordmark}</span>
             )}
@@ -127,7 +125,7 @@ export async function Footer() {
         className="footer-legal flex items-center justify-center px-5 pb-24 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
-        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>
+        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<Link href="/privacy" className="ml-2 underline underline-offset-2">Privacy Policy</Link><Link href="/terms" className="ml-2 underline underline-offset-2">Terms of Use</Link>{studioLinks.map(p=><Link key={p.slug} href={pagePath(p.slug)} className="ml-2 underline underline-offset-2">{p.title}</Link>)}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>
       </div>
 
       <div

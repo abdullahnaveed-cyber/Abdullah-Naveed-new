@@ -9,6 +9,8 @@ import { workPath } from "@/lib/home-content";
 import { pageNoindex } from "@/lib/page-seo";
 import { firebaseConfigured } from "@/lib/firebase-admin";
 import { getRedirectRules } from "@/lib/url-redirect-store";
+import { publicDynamicPages } from "@/lib/dynamic-page-store";
+import { pagePath } from "@/lib/dynamic-page-policy";
 
 export const revalidate = 3600;
 const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
@@ -27,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for(const service of servicePages)if(!service.noindex)paths.add(service.detailPath);
   const mainPages = [['home',''],['privacy','/privacy'],['terms','/terms'],['activities','/activities'],...guardedPages.map(k=>[k,'/'+k])] as const;
   await Promise.all(mainPages.map(async ([key,path])=>{if(await pageNoindex(key))paths.delete(path);}));
+  for(const page of await publicDynamicPages()){const url=pagePath(page.slug);if(page.noindex)paths.delete(url);else paths.add(url);}
   // Published dates are not necessarily the last content modification. Omit lastModified
   // until a trustworthy modification timestamp is carried by the public reader.
   // Avoid advertising URLs whose active redirect rule points elsewhere.
