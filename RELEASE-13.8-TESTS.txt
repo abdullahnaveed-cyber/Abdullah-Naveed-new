@@ -1,0 +1,11 @@
+Release 13.8 verification
+Base: 38279b891d32ba800f5e7f3abde4effc86b8afa2
+PASS — TypeScript transpilation/syntax diagnostics for 6 changed source files (not a full project type check).
+PASS — Field classification for services and representative compatible content collections.
+PASS — Structured service Word import mapping including references, two FAQ pairs, unassigned content.
+PASS — Blog Markdown heading/list mapping.
+PASS — Course table text mapping and private curriculum warning.
+PASS — Oversized proposals retained for manual review; unsupported import rejected.
+PASS — Static assertions for hidden-panel mounting, required-field handling and import overwrite confirmation.
+PASS — Chromium browser execution of existing DOCX parser + new mapping logic with actual Service, Course, Article and Case Study Word templates (4 files).
+PENDING — Integrated React UI/browser tests, full project TypeScript check and production build, Vercel preview and live Firebase save/reload tests. No deployment performed.
