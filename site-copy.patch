@@ -1,0 +1,20 @@
+diff --git a/lib/site-copy.ts b/lib/site-copy.ts
+--- a/lib/site-copy.ts
++++ b/lib/site-copy.ts
+@@ -1,5 +1,7 @@
+ // Public interface copy. Stable keys are stored in settings/site.
++import { CONSULTING_ADVISORY_DEFAULTS, CONSULTING_ADVISORY_GROUP } from "./consulting-copy";
+ export const COPY_DEFAULTS = {
++  ...CONSULTING_ADVISORY_DEFAULTS,
+   "copy_contact_appointment_date": "Choose a date",
+   "copy_contact_appointment_times": "Available times",
+   "copy_contact_appointment_name": "Full name",
+@@ -451,7 +453,8 @@
+ } as const;
+ export type CopyKey = keyof typeof COPY_DEFAULTS;
+ export const COPY_KEYS = Object.keys(COPY_DEFAULTS) as CopyKey[];
+ export const COPY_GROUPS = [
++  CONSULTING_ADVISORY_GROUP,
+   {
+     "id": "copy-home-paths",
+     "page": "home",
