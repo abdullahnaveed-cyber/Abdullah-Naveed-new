@@ -31,7 +31,7 @@ const groups: { tab: TabId; title: string; help: string; keys: SettingsKey[] }[]
   { tab: "contact", title: "Social links", help: "Full web addresses starting with https://. Clear a box to hide the icon.", keys: ["instagram", "linkedin", "youtube", "facebook"] },
   { tab: "pages", title: "Privacy policy and terms", help: "Use ## before a heading. Leave a blank line between paragraphs. Start a line with - for a bullet point.", keys: ["privacyText", "termsText"] },
   { tab: "pages", title: "About page: My story", help: "A photo and the story text on the About page.", keys: ["storyImage", "storyText"] },
-  { tab: "pages", title: "Consulting page", help: "Heading and intro at the top of the page.", keys: ["consultingTitle", "consultingIntro"] },
+  { tab: "pages", title: "Consulting page", help: "Legacy heading and intro overrides. Clear to use the strategic advisory copy in the Site Editor.", keys: ["consultingTitle", "consultingIntro"] },
   { tab: "pages", title: "Training page", help: "Heading and intro at the top of the page.", keys: ["trainingTitle", "trainingIntro"] },
   { tab: "pages", title: "Work With Me page", help: "Heading and intro at the top of the page.", keys: ["workTitle", "workIntro"] },
   { tab: "seo", title: "Home page in search results", help: "The title and description people see on Google and when the home page is shared. Leave empty to use the built-in text.", keys: ["seoTitle", "seoDescription"] },
