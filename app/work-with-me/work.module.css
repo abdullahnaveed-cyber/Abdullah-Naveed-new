@@ -121,3 +121,9 @@
 @media(min-width:1024px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .detailHero.hasImage { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); } .detailGrid { grid-template-columns:minmax(0,1fr) minmax(0,2.5fr); gap:2rem; } .detailGrid aside { position:sticky; top:7rem; } }
 @media(max-width:360px) { .searchForm { flex-wrap:wrap; } .searchBox { flex-basis:100%; } }
 @media(prefers-reduced-motion:reduce) { .service:hover,.projectCard:hover { transform:none; } }
+
+/* Card hover contrast takes precedence over Icon Studio inline color only in this state. */
+.service:hover .icon svg,
+.step:hover .icon svg {
+  color: #fff !important;
+}

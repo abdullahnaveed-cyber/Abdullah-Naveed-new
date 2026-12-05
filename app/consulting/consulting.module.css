@@ -124,3 +124,10 @@
   .roadmapList li { grid-template-columns: auto auto minmax(0,1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .service:hover { transform: none; } }
+
+/* Card hover contrast takes precedence over Icon Studio inline color only in this state. */
+.service:hover .icon svg,
+.problemList li:hover .icon svg,
+.processGrid li:hover .icon svg {
+  color: #fff !important;
+}
