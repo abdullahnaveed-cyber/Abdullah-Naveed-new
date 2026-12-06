@@ -1,0 +1,3 @@
+/* No color is forced unless the admin explicitly sets a hover color. Existing card white hover rules remain authoritative. */
+.hoverColor:hover, :global(a:hover) .hoverColor, :global(button:hover) .hoverColor,
+:global(a:focus-visible) .hoverColor, :global(button:focus-visible) .hoverColor { color:var(--studio-icon-hover-color) !important; }

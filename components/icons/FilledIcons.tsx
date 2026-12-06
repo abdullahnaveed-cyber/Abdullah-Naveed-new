@@ -1,24 +1,25 @@
 "use client";
 // Solar icons by 480 Design (CC BY 4.0); Font Awesome fallback remains bundled.
-import type { IconBaseProps, IconType } from "react-icons";
-import { FaArrowDown, FaArrowLeft, FaArrowRight, FaArrowUp, FaAward, FaBars, FaBookOpen, FaBox, FaBriefcase, FaBullhorn, FaBullseye, FaCalculator, FaCalendarAlt, FaChalkboardTeacher, FaChartLine, FaCheckCircle, FaChevronDown, FaChevronLeft, FaChevronRight, FaClipboardCheck, FaClock, FaCode, FaCog, FaColumns, FaComment, FaDesktop, FaDownload, FaEnvelope, FaExpand, FaExternalLinkAlt, FaEye, FaEyeSlash, FaFileAlt, FaFilm, FaGlobe, FaGraduationCap, FaHandshake, FaImages, FaInbox, FaLayerGroup, FaLightbulb, FaLink, FaLocationArrow, FaMagic, FaMapMarkerAlt, FaMobileAlt, FaMousePointer, FaNewspaper, FaPaintBrush, FaPalette, FaPaperPlane, FaPencilAlt, FaPhoneAlt, FaPlay, FaPlug, FaProjectDiagram, FaQuestionCircle, FaQuoteLeft, FaReceipt, FaRegStar, FaRobot, FaRocket, FaSearch, FaShoppingBag, FaSignOutAlt, FaStar, FaThLarge, FaTimes, FaTrophy, FaUserCircle, FaUsers, FaWhatsapp, FaWrench } from "react-icons/fa";
-import { useIconTheme } from "./IconStudioProvider";
-import { resolveStudioIcon, type IconKey } from "@/lib/icon-studio-policy";
-export type FilledIcon = IconType;
+import type {IconBaseProps,IconType} from 'react-icons';
+import {FaArrowDown,FaArrowLeft,FaArrowRight,FaArrowUp,FaAward,FaBars,FaBold,FaBookOpen,FaBox,FaBriefcase,FaBullhorn,FaBullseye,FaCalculator,FaCalendarAlt,FaChalkboardTeacher,FaChartLine,FaCheckCircle,FaChevronDown,FaChevronLeft,FaChevronRight,FaClipboardCheck,FaClock,FaCode,FaCog,FaColumns,FaComment,FaDesktop,FaDownload,FaEnvelope,FaEraser,FaExpand,FaExternalLinkAlt,FaEye,FaEyeSlash,FaFileAlt,FaFilm,FaGlobe,FaGraduationCap,FaGripVertical,FaHandshake,FaHeading,FaImages,FaInbox,FaItalic,FaLayerGroup,FaLightbulb,FaLink,FaListOl,FaListUl,FaLocationArrow,FaMagic,FaMapMarkerAlt,FaMobileAlt,FaMousePointer,FaNewspaper,FaPaintBrush,FaPalette,FaPaperPlane,FaParagraph,FaPencilAlt,FaPhoneAlt,FaPlay,FaPlug,FaProjectDiagram,FaQuestionCircle,FaQuoteLeft,FaReceipt,FaRedo,FaRegStar,FaRobot,FaRocket,FaSearch,FaShoppingBag,FaSignOutAlt,FaStar,FaTable,FaThLarge,FaTimes,FaTrophy,FaUndo,FaUnlink,FaUserCircle,FaUsers,FaWhatsapp,FaWrench} from 'react-icons/fa';
+import {useIconTheme} from './IconStudioProvider';
+import {resolveStudioIcon,type IconKey} from '@/lib/icon-studio-policy';
+import {iconAppearance} from './icon-appearance';
+export type FilledIcon=IconType;
 function studioGlyph(key:IconKey,Fallback:IconType):IconType{
  return function StudioGlyph({size,color,style,className,title,...props}:IconBaseProps){
-  const choice=resolveStudioIcon(useIconTheme(),key);
-  const dimension=choice.size??size??'1em';
-  const appearance={...style,...(choice.color||color?{color:choice.color??color}:{})};
-  const classes=[className,choice.motion!=='none'?`studio-icon-${choice.motion}`:''].filter(Boolean).join(' ');
-  if(!choice.asset)return <Fallback {...props} size={dimension} color={choice.color??color} style={appearance} className={classes} title={title}/>;
-  return <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" style={appearance} className={classes} focusable={props.focusable??'false'} aria-hidden={props['aria-hidden']??(title||props['aria-label']?undefined:true)} data-solar-icon={choice.asset}>{title&&<title>{title}</title>}<use href={`/solar-icons/${choice.asset}.svg#icon`} width="24" height="24"/></svg>;
+  const choice=resolveStudioIcon(useIconTheme(),key);const dimension=choice.size??size??'1em';
+  const appearance=iconAppearance(choice,style,color,className);
+  if(!choice.asset)return <Fallback {...props} size={dimension} color={choice.color??color} {...appearance} title={title} data-studio-icon={key}/>;
+  return <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" {...appearance} focusable={props.focusable??'false'} aria-hidden={props['aria-hidden']??(title||props['aria-label']?undefined:true)} data-solar-icon={choice.asset} data-studio-icon={key}>{title&&<title>{title}</title>}<use href={`/solar-icons/${choice.asset}.svg#icon`} width="24" height="24"/></svg>;
  };
 }
+function LegacyArrowUpRight({style,...props}:IconBaseProps){return <FaArrowUp {...props} style={{...style,transform:`${style?.transform?style.transform+" ":""}rotate(45deg)`}}/>;}
 export const ArrowDown=studioGlyph("ArrowDown",FaArrowDown);
 export const ArrowDownToLine=studioGlyph("ArrowDownToLine",FaDownload);
 export const ArrowLeft=studioGlyph("ArrowLeft",FaArrowLeft);
 export const ArrowRight=studioGlyph("ArrowRight",FaArrowRight);
+export const ArrowUpRight=studioGlyph("ArrowUpRight",LegacyArrowUpRight);
 export const Award=studioGlyph("Award",FaAward);
 export const BookOpen=studioGlyph("BookOpen",FaBookOpen);
 export const Bot=studioGlyph("Bot",FaRobot);
@@ -88,8 +89,21 @@ export const Wrench=studioGlyph("Wrench",FaWrench);
 export const X=studioGlyph("X",FaTimes);
 export const CheckCircle=studioGlyph("CheckCircle",FaCheckCircle);
 export const LinkIcon=studioGlyph("LinkIcon",FaLink);
-function LegacyArrowUpRight({style,...props}:IconBaseProps){return <FaArrowUp {...props} style={{...style,transform:`${style?.transform?style.transform+" ":""}rotate(45deg)`}}/>;}
-export const ArrowUpRight=studioGlyph("ArrowUpRight",LegacyArrowUpRight);
-// Preserve rating semantics and trademark artwork, regardless of visual preferences.
-export function Star({fill,...props}:IconBaseProps){const Glyph=fill==="none"?FaRegStar:FaStar;return <Glyph {...props}/>;}
-export const WhatsApp=FaWhatsapp;
+export const ArrowUp=studioGlyph("ArrowUp",FaArrowUp);
+export const DragHandle=studioGlyph("DragHandle",FaGripVertical);
+export const Paragraph=studioGlyph("Paragraph",FaParagraph);
+export const Heading=studioGlyph("Heading",FaHeading);
+export const Bold=studioGlyph("Bold",FaBold);
+export const Italic=studioGlyph("Italic",FaItalic);
+export const ListBullets=studioGlyph("ListBullets",FaListUl);
+export const ListNumbers=studioGlyph("ListNumbers",FaListOl);
+export const Undo=studioGlyph("Undo",FaUndo);
+export const Redo=studioGlyph("Redo",FaRedo);
+export const ClearFormatting=studioGlyph("ClearFormatting",FaEraser);
+export const Unlink=studioGlyph("Unlink",FaUnlink);
+export const Table=studioGlyph("Table",FaTable);
+export const StarFilled=studioGlyph("StarFilled",FaStar);
+export const StarEmpty=studioGlyph("StarEmpty",FaRegStar);
+// Separate keys preserve the filled/empty rating distinction under every theme.
+export function Star({fill,...props}:IconBaseProps){const Glyph=fill==='none'?StarEmpty:StarFilled;return <Glyph {...props}/>;}
+export const WhatsApp=studioGlyph("SocialWhatsApp",FaWhatsapp);
