@@ -1,52 +1,12 @@
-SERVICES BULK UPLOAD PATCH
-==========================
-Target: Abdullah-Naveed-new (Next.js / Firebase)
-Based on the inspected main-branch Services content page (blob 2ceb6567019fd547a66265b8d1ce08ae4ac50402).
+COURSES BULK UPLOAD — drag-and-drop patch
 
-INSTALL
-1. Back up your current repository, or commit all current changes first.
-2. Extract the ZIP. Copy the app, components and lib folders into the existing
-   project root (the folder containing package.json). Merge folders; do NOT
-   delete existing folders. Replace only the supplied page.tsx file.
-3. Existing read-excel-file 9.2.0 dependency is reused. No package.json changes.
-4. Run npm install (if needed), then npm run build. Deploy only if build passes.
-5. Push the four files to GitHub and verify the Vercel deployment.
-6. Open /admin/content/services and click Bulk upload.
+1. Back up your repository. Copy the app, components and lib folders into the website root (where package.json exists). Merge directories; do not delete existing files. Replace only app/admin/(protected)/content/[collection]/page.tsx.
+2. This shared page was based on the GitHub blob 01a96bdd95a51245ca87fb5bda474452a4b95826 (already includes Services Bulk Upload). If you changed it later, merge the three CourseBulkUpload additions rather than overwriting your changes.
+3. Commit the four code files and redeploy. No new package, installer, config or Firestore rules change is required. Existing read-excel-file/browser and lib/service-bulk-import.ts are reused.
+4. Open /admin/content/courses and choose Bulk upload. Fill the separate Courses-Bulk-Import-Template.xlsx or CSV with your real course content. Do not upload the blank template itself. Keep row 1 as headers.
+5. Review all rows, admission settings and the public publication confirmation. Import creates records only; no existing course is overwritten. New courses become public through existing Training logic. Blank admission status defaults to Closed, unless you change that setting. This release does not introduce course drafts, course images in spreadsheets, or export.
+6. Verify the Training listing, one standalone URL, SEO metadata, and automatic icon. Re-import the same file to verify duplicates are skipped. Existing manual editing remains available.
 
-FILES
-NEW      lib/service-bulk-import.ts
-NEW      components/admin/ServiceBulkUpload.tsx
-NEW      app/admin/(protected)/content/service-import-actions.ts
-REPLACE  app/admin/(protected)/content/[collection]/page.tsx
+Limits: 100 records per file, 1 MB, atomic Firestore transaction. IDs are deterministic for retry safety. Duplicate detection uses normalized titles, existing canonical slugs, and record IDs. Existing archived course records, if any, are skipped. The current recovery policy does not archive courses normally.
 
-If your collection page changed after the inspected version, instead of
-replacing it, add the ServiceBulkUpload import, the services-only Bulk upload
-header link, and the services-only component render from the supplied page.
-
-IMPORT
-Choose the supplied services spreadsheet or CSV. Header row is required.
-1–100 rows per file, maximum 1 MB. Required headers: Service, Short description.
-Optional: URL, Meta title, Meta description, Suggested focus keyword (metrics: Not verified).
-The keyword is stored in the existing admin tags field, not a meta keywords tag.
-Preview and choose visibility before clicking Import. All publication checkboxes
-are off by default. The Work With Me, Consulting, standalone and indexing options
-are independent (indexing requires standalone publication).
-Existing/archived title, URL or record-ID matches are skipped, not updated.
-Icons are not explicitly assigned: existing SmartIcon resolution is retained.
-The final standalone URL follows the existing /services/slug~stable-id contract.
-The supplied sheet contains short descriptions; full service content is not generated.
-No database rules or schema migration is required by this patch.
-
-VERIFICATION
-Strict TypeScript compilation of standalone validation module passed.
-CSV parser validated all 40 supplied records and original CSV without URL column.
-Excel cells extracted via openpyxl produced the same validated records.
-Duplicate, invalid URL, oversized description, quoting and multiline checks passed.
-All four source files passed TypeScript syntax transpilation.
-Full Next.js build, browser workbook reading, authenticated Firestore transaction
-and production deployment have not been run in this environment.
-
-ROLLBACK
-Revert the patch commit to remove the upload UI and server action. Services already
-created are not automatically deleted on code rollback. Review/archive them in the
-existing admin recovery workflow if needed.
+Validation: strict TypeScript compilation of the parser, 15 parser assertions, TS/TSX syntax checks of all four code files. Full project build, live browser upload, and Firestore transaction have not been run in this environment.

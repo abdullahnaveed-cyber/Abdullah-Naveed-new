@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { collections } from "@/lib/admin-collections";
 import { FaqBulkUpload } from "@/components/admin/FaqBulkUpload";
 import { ServiceBulkUpload } from "@/components/admin/ServiceBulkUpload";
+import { CourseBulkUpload } from "@/components/admin/CourseBulkUpload";
 import { getHomeLayout } from "@/lib/home-layout";
 import { testimonialStatus } from "@/lib/testimonial-visibility";
 import { showHomeTestimonials } from "@/app/admin/(protected)/home/actions";
@@ -37,7 +38,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       <PageHeader
         title={cfg.label}
         badges={<span className="text-sm text-[#616161]">{items.length} {items.length === 1 ? "item" : "items"}</span>}
-        actions={<>{collection === "services" && <Link className={btnLight} href="#service-bulk-upload">Bulk upload</Link>}{canTransfer(collection)&&<Link className={btnLight} href={`/admin/content-tools/${collection}/transfer`}>Import / export</Link>}{canReorder(collection)&&<Link className={btnLight} href={`/admin/content-tools/${collection}/order`}>Display order</Link>}{collection === "testimonials" && <><Link href="/admin/testimonial-submissions" className={btnLight}>Review submissions</Link><Link href="/testimonials" target="_blank" rel="noopener noreferrer" className={btnLight}>Public feedback form</Link></>}{(collection === "faqs" || collection === "seoFaqs") && <Link href="/faq" target="_blank" rel="noopener noreferrer" prefetch={false} className={btnLight}>Preview FAQ page</Link>}<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link></>}
+        actions={<>{collection === "courses" && <Link className={btnLight} href="#course-bulk-upload">Bulk upload</Link>}{collection === "services" && <Link className={btnLight} href="#service-bulk-upload">Bulk upload</Link>}{canTransfer(collection)&&<Link className={btnLight} href={`/admin/content-tools/${collection}/transfer`}>Import / export</Link>}{canReorder(collection)&&<Link className={btnLight} href={`/admin/content-tools/${collection}/order`}>Display order</Link>}{collection === "testimonials" && <><Link href="/admin/testimonial-submissions" className={btnLight}>Review submissions</Link><Link href="/testimonials" target="_blank" rel="noopener noreferrer" className={btnLight}>Public feedback form</Link></>}{(collection === "faqs" || collection === "seoFaqs") && <Link href="/faq" target="_blank" rel="noopener noreferrer" prefetch={false} className={btnLight}>Preview FAQ page</Link>}<Link href={`/admin/content/${collection}/new`} className={btnDark}>Add {cfg.singular}</Link></>}
       />
       {error && <Notice kind="error">{error}</Notice>}
       {saved && <Notice kind="success">{saved === "1" ? "Saved. The site updates within a minute." : saved}</Notice>}
@@ -45,6 +46,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {(collection === "faqs" || collection === "seoFaqs") && <p className="mb-4 text-sm text-[#616161]">The full FAQ page is a private admin preview. Only regular FAQs selected for public sections appear on those sections.</p>}
       {collection === "faqs" && <FaqBulkUpload />}
       {collection === "services" && <ServiceBulkUpload />}
+      {collection === "courses" && <CourseBulkUpload />}
       {collection === "seoFaqs" && <p className="mb-4 text-sm"><Link className="underline" href="/admin/content/faqs">← Back to FAQs / bulk upload</Link></p>}
       {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Only organizations saved in this module appear on the website. Add your current or past affiliations here.</p>}
       {collection === "activities" && <p className="mb-4 text-sm text-[#616161]">Tick both Published and Show on homepage on an activity to display it in the latest three homepage activities.</p>}
