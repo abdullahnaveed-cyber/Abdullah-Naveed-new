@@ -14,6 +14,7 @@ import { getHomeLayout } from "@/lib/home-layout";
 import { testimonialStatus } from "@/lib/testimonial-visibility";
 import { showHomeTestimonials } from "@/app/admin/(protected)/home/actions";
 import { ContentList } from "@/components/admin/ContentList";
+import { TestimonialMotionSettings } from "@/components/admin/TestimonialMotionSettings";
 import { Badge, Card, Notice, PageHeader, btnDark, btnLight } from "@/components/admin/ui";
 
 export default async function ContentPage({ params, searchParams }: { params: Promise<{ collection: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
@@ -51,6 +52,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {collection === "affiliations" && <p className="mb-4 text-sm text-[#616161]">Only organizations saved in this module appear on the website. Add your current or past affiliations here.</p>}
       {collection === "activities" && <p className="mb-4 text-sm text-[#616161]">Tick both Published and Show on homepage on an activity to display it in the latest three homepage activities.</p>}
       {ratingSummary && <div className="mb-4 grid gap-3 sm:grid-cols-2"><Card className="p-4"><p className="text-sm text-[#616161]">Average saved rating · eligible records</p><p className="mt-2 text-2xl font-semibold">{ratingSummary.average===null?"Not rated":`${ratingSummary.average.toFixed(2)} / 5`}</p></Card><Card className="p-4"><p className="text-sm text-[#616161]">Eligible rated testimonials</p><p className="mt-2 text-2xl font-semibold">{ratingSummary.count}</p></Card></div>}
+      {collection === "testimonials" && <TestimonialMotionSettings />}
       {collection === "testimonials" && <Card className="mb-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="text-sm font-semibold">Homepage testimonial status</h2><p className="mt-1 text-sm text-[#616161]">{readyTestimonials} of {items.length} records ready to display. A name and either testimonial text or a valid video URL are required.</p></div>
