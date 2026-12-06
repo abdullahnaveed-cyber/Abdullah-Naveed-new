@@ -1,0 +1,44 @@
+const fs=require('node:fs');const path=require('node:path');
+const root=path.resolve(process.argv[2]||process.cwd());
+const source=path.join(__dirname,'SmartIconPicker.tsx');
+const edits=new Map();
+function edit(file,fn){const p=path.join(root,file);const original=fs.readFileSync(p,'utf8');edits.set(p,{original,next:fn(original)});}
+function replace(s,old,next,file){if(s.includes(next))return s;const at=s.indexOf(old);if(at<0||s.indexOf(old,at+old.length)>=0)throw Error('Unexpected source in '+file+'; no files changed.');return s.slice(0,at)+next+s.slice(at+old.length);}
+try{
+ const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));if(pkg.name!=='abdullah-naveed-site')throw Error('Select the Abdullah-Naveed-new repository root.');
+ edit('scripts/generate-solar-icons.mjs',s=>{
+  s=replace(s,"const bases=[...new Set([...Object.values(map),...extra])];", "const bases=[...new Set([...Object.values(map),...extra])]; // Retained for compatibility; full upstream catalogue is added below.",'generator');
+  return replace(s,"for(const name of bases)for(const style of STYLES){", "for(const name of [...new Set([...bases,...Object.keys(data.icons).map(key=>key.replace(/-(bold-duotone|line-duotone|bold|linear|outline|broken)$/, ''))])])for(const style of STYLES){",'generator');
+ });
+ edit('lib/icon-studio-policy.ts',s=>replace(s,'const knownNames=new Set([...Object.values(iconMap),...extra]);','const knownNames=new Set([...Object.values(iconMap),...extra,...manifest.map(n=>n.replace(/-(bold-duotone|line-duotone|bold|linear|outline|broken)$/,\'\'))]);','studio policy'));
+ edit('lib/smart-icons.ts',s=>{
+  s=replace(s,'// Shared, deterministic icon catalogue. No API requests or AI tokens required.','// Shared, deterministic icon catalogue. No API requests or AI tokens required.\nimport { LIBRARY_NAMES } from "./icon-studio-policy";','smart icons');
+  s=replace(s,'export type IconName = keyof typeof iconNames;',`export type IconName = keyof typeof iconNames;
+const localSolarNames=new Set(LIBRARY_NAMES);
+export const manualIconOptions:string[]=[...Object.keys(iconNames),...LIBRARY_NAMES.map(n=>'solar:'+n)];
+export function isManualIconName(v:unknown):v is string {return isIconName(v)||(typeof v==='string'&&v.startsWith('solar:')&&localSolarNames.has(v.slice(6)));}`,'smart icons');
+  return replace(s,'iconName: isIconName(d.iconName) ? d.iconName : undefined','iconName: isManualIconName(d.iconName) ? d.iconName : undefined','smart icons');
+ });
+ edit('lib/admin-collections.ts',s=>{
+  s=replace(s,'import { iconCollections, iconNames } from "./smart-icons";','import { iconCollections, manualIconOptions } from "./smart-icons";','admin collections');
+  return replace(s,'options:Object.keys(iconNames)','options:manualIconOptions','admin collections');
+ });
+ edit('components/icons/SmartIcon.tsx',s=>{
+  s=replace(s,'import {resolveIcon,type IconContext,type IconName,type SmartIconFields}', 'import {resolveIcon,isManualIconName,type IconContext,type IconName,type SmartIconFields}','SmartIcon');
+  s=replace(s,'import {resolveStudioIcon,type IconKey}', 'import {assetFor,resolveStudioIcon,type IconKey,type IconStyle}','SmartIcon');
+  s=replace(s,' const custom=url&&!(theme.overrides[key]?.name&&resolveStudioIcon(theme,key).asset)?url:undefined;',` const direct=fields.iconMode==='manual'&&isManualIconName(fields.iconName)&&fields.iconName.startsWith('solar:')?fields.iconName.slice(6):null;
+ // Record-level manual artwork takes precedence over semantic artwork replacements.
+ // Theme color, hover, size and motion still apply. In legacy mode fall back to the existing semantic icon.
+ const styles:IconStyle[]=[theme.style,'bold-duotone','line-duotone','bold','linear','outline','broken'];
+ const directAsset=direct&&theme.style!=='legacy'?styles.map(style=>assetFor(direct,style)).find(Boolean):null;
+ if(directAsset){const choice={asset:directAsset,color:theme.color,size:theme.size,motion:theme.motion,...(theme.hoverColor?{hoverColor:theme.hoverColor}:{})};const appearance=iconAppearance(choice);const dimension=choice.size??size;return <span className={\`inline-flex shrink-0 items-center justify-center \${className}\`} aria-hidden="true"><svg viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" {...appearance} focusable="false" data-solar-icon={directAsset}><use href={\`/solar-icons/\${directAsset}.svg#icon\`} width="24" height="24"/></svg></span>;}
+ const custom=url&&!(theme.overrides[key]?.name&&resolveStudioIcon(theme,key).asset)?url:undefined;`,'SmartIcon');
+  return s;
+ });
+ edit('components/admin/SmartIconPicker.tsx',s=>{if(!s.includes('export function SmartIconPicker(')||!s.includes('name="iconName"'))throw Error('Unexpected SmartIconPicker version.');return fs.readFileSync(source,'utf8');});
+ const changes=[...edits].filter(([,v])=>v.original!==v.next);if(!changes.length){console.log('Already applied.');process.exit(0);}
+ const backup=path.join(root,'.icon-library-backup-'+Date.now());
+ for(const [p,v] of changes){const b=path.join(backup,path.relative(root,p));fs.mkdirSync(path.dirname(b),{recursive:true});fs.writeFileSync(b,v.original);}
+ for(const [p,v] of changes)fs.writeFileSync(p,v.next);
+ console.log('Updated '+changes.length+' files. Backup: '+backup);console.log('Run npm run icons:prepare, then npm run build. Do not commit the backup directory.');
+}catch(e){console.error(e.message);process.exitCode=1;}
