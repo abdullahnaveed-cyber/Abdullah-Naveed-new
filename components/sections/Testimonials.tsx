@@ -1,109 +1,94 @@
 "use client";
 import { useSiteCopy, SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import TestimonialVideo from "./TestimonialVideo";
 import { testimonialVideo } from "@/lib/testimonial-video";
-import { ChevronLeft, ChevronRight, Star, UserRound } from "@/components/icons/FilledIcons";
+import { Star, UserRound, X } from "@/components/icons/FilledIcons";
+import styles from "./testimonial-marquee.module.css";
 
 export type Testimonial = { id: string; quote: string; name: string; role?: string; kind: "client" | "student"; order?: number; image?: string; videoUrl?: string; videoLayout?: string; videoShape?: string; videoPoster?: string; rating?: number };
 const tabs = [{ key: "client", label: "For Businesses" }, { key: "student", label: "For Students" }] as const;
 
-function TestimonialCard({ item }: { item: Testimonial }) {
-  const rating = item.rating;
-  const hasRating = typeof rating === "number" && Number.isInteger(rating) && rating >= 1 && rating <= 5;
-  return <li className="flex min-w-0 snap-start flex-col rounded-card border border-ink/5 bg-card p-5 shadow-sm sm:p-6">
-    <div className="flex items-center gap-3">
-      {item.image ? <img src={item.image} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-full object-cover" /> : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand/15 text-brand-dark"><UserRound size={22} aria-hidden="true" /></span>}
-      <div className="min-w-0">
-        <p className="break-words text-base font-semibold leading-snug text-ink">{item.name}</p>
-        {item.role && <p className="mt-0.5 break-words text-sm leading-snug text-muted">{item.role}</p>}
-      </div>
-    </div>
-    {item.quote && <blockquote className="mt-5 whitespace-pre-line break-words text-sm leading-relaxed text-ink">“{item.quote}”</blockquote>}
-    <TestimonialVideo {...item}><SiteText name="copy_home_testimonials_watch_testimonial" /></TestimonialVideo>
-    {hasRating && <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-      {hasRating && <span role="img" aria-label={`${rating} out of 5 stars`} className="flex items-center gap-1 text-brand-dark">
-        {[1,2,3,4,5].map(n => <Star key={n} size={16} fill={n <= rating! ? "currentColor" : "none"} className={n <= rating! ? "text-brand" : "opacity-40"} aria-hidden="true" />)}
-      </span>}
-    </div>}
+function Rating({ rating }: { rating?: number }) {
+  if (typeof rating !== "number" || !Number.isInteger(rating) || rating < 1 || rating > 5) return null;
+  return <span role="img" aria-label={`${rating} out of 5 stars`} className={styles.rating}>{[1,2,3,4,5].map(n => <Star key={n} size={17} fill={n <= rating ? "currentColor" : "none"} className={n <= rating ? "" : styles.emptyStar} aria-hidden="true" />)}</span>;
+}
+function Identity({ item }: {item: Testimonial}) {
+  return <div className={styles.identity}>
+    {item.image ? <img src={item.image} alt="" loading="lazy" decoding="async" className={styles.avatar} /> : <span className={`${styles.avatar} ${styles.avatarFallback}`}><UserRound size={23} aria-hidden="true" /></span>}
+    <div className="min-w-0"><p className={styles.name}>{item.name}</p>{item.role && <p className={styles.role}>{item.role}</p>}</div>
+  </div>;
+}
+function ReviewCard({item, moving, onOpen}: {item: Testimonial; moving: boolean; onOpen: () => void}) {
+  const video = !!testimonialVideo(item.videoUrl);
+  return <li className={`${styles.card} ${moving ? styles.movingCard : ""}`} onClick={moving ? onOpen : undefined}>
+    <Identity item={item}/>
+    {item.quote && <blockquote className={styles.quote}>{item.quote}</blockquote>}
+    <div className={styles.cardFoot}><Rating rating={item.rating}/>{moving ? <span className={styles.readLink}>{video ? "Watch video" : "Read review"} ↗</span> : <button type="button" className={styles.readLink} onClick={onOpen}>{video ? "Watch video" : "Read full review"} <span aria-hidden="true">↗</span><span className="sr-only"> from {item.name}</span></button>}</div>
   </li>;
 }
-
-function TestimonialCarousel({ items }: { items: Testimonial[] }) {
-  const track = useRef<HTMLUListElement>(null);
-  const [pages, setPages] = useState<number[]>([0]);
-  const [page, setPage] = useState(0);
-  const twoRows = items.length >= 4 && !items.some(item => { const source = testimonialVideo(item.videoUrl); return source && source.kind !== "link"; });
-  const columns = items.length <= 2 || items.length === 4 ? 2 : 3;
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    let stops = [0];
-    const sync = () => {
-      const x = el.scrollLeft;
-      setPage(stops.reduce((best, offset, i) => Math.abs(offset - x) < Math.abs(stops[best] - x) ? i : best, 0));
-    };
-    const measure = () => {
-      const max = Math.max(0, el.scrollWidth - el.clientWidth);
-      // Measure physical positions in the scrolling element, independent of the page's margins.
-      const origin = el.getBoundingClientRect().left;
-      const offsets = Array.from(new Set(Array.from(el.children, child => Math.round(child.getBoundingClientRect().left - origin + el.scrollLeft)))).sort((a,b) => a-b);
-      const visible = Math.max(1, offsets.filter(x => x < el.clientWidth - 1).length);
-      stops = [0];
-      for (let i = visible; i < offsets.length; i += visible) {
-        const x = Math.min(max, Math.max(0, offsets[i]));
-        if (x - stops[stops.length - 1] > 2) stops.push(x);
-      }
-      if (max - stops[stops.length - 1] > 2) stops.push(max);
-      setPages(stops);
-      sync();
-    };
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : undefined;
-    observer?.observe(el);
-    window.addEventListener("resize", measure);
-    el.addEventListener("scroll", sync, { passive: true });
-    measure();
-    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); el.removeEventListener("scroll", sync); };
-  }, [items.length, twoRows]);
-
-  const goTo = (index: number) => {
-    const el = track.current;
-    if (!el || index < 0 || index >= pages.length) return;
-    el.scrollTo({ left: pages[index], behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-  return <>
-    <ul ref={track} tabIndex={0} aria-label="Testimonials — scroll horizontally to see more" className={`relative mt-8 grid grid-flow-col auto-cols-[100%] grid-rows-1 gap-4 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%_-_1rem)/2)] ${columns === 3 ? "lg:auto-cols-[calc((100%_-_2rem)/3)]" : ""} ${twoRows ? "sm:grid-rows-2" : ""} ${items.length === 1 ? "sm:justify-center" : ""}`}>
-      {items.map(item => <TestimonialCard key={item.id} item={item} />)}
-    </ul>
-    {pages.length > 1 && <div className="mt-4 flex items-center justify-center gap-3">
-      <button type="button" aria-label="Previous testimonials" disabled={page === 0} onClick={() => goTo(page - 1)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/10 bg-card text-ink transition-colors hover:bg-brand hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"><ChevronLeft size={20} aria-hidden="true" /></button>
-      <div className="flex max-w-full flex-wrap justify-center gap-1" aria-label="Testimonial pages">
-        {pages.map((_, i) => <button key={i} type="button" aria-label={`Go to testimonial page ${i + 1}`} aria-current={i === page ? "page" : undefined} onClick={() => goTo(i)} className="grid h-11 min-w-8 place-items-center px-0.5"><span className={`h-1 w-5 rounded-full transition-colors ${i === page ? "bg-brand-dark" : "bg-ink/20"}`} /></button>)}
-      </div>
-      <button type="button" aria-label="Next testimonials" disabled={page === pages.length - 1} onClick={() => goTo(page + 1)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/10 bg-card text-ink transition-colors hover:bg-brand hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"><ChevronRight size={20} aria-hidden="true" /></button>
-    </div>}
-  </>;
+function MarqueeRow({items, reverse, onOpen}: {items: Testimonial[]; reverse: boolean; onOpen: (item: Testimonial) => void}) {
+  // Each group covers the bounded viewport at desktop and mobile widths; the second group is an exact copy.
+  const repeat = Math.max(1, Math.ceil(6 / items.length));
+  const group = Array.from({length:repeat},()=>items).flat();
+  return <div className={styles.row} aria-hidden="true">
+    <div className={`${styles.track} ${reverse ? styles.reverse : ""}`} style={{animationDuration:`${Math.max(42,group.length * 8)}s`}}>
+      {[0,1].map(copy=><ul className={styles.group} key={copy}>{group.map((item,i)=><ReviewCard key={`${item.id}-${i}`} item={item} moving onOpen={()=>onOpen(item)}/>)}</ul>)}
+    </div>
+  </div>;
 }
 
-export default function Testimonials({ items }: { items: Testimonial[] }) {
-  const copy = useSiteCopy();
-  const available = tabs.filter(t => items.some(i => i.kind === t.key));
-  const [selected, setSelected] = useState<"client" | "student">("client");
-  const active = available.some(t => t.key === selected) ? selected : available[0]?.key;
-  if (!active) return null;
-  const current = items.filter(i => i.kind === active).sort((a,b) => (a.order ?? 0) - (b.order ?? 0));
-  return <section id="testimonials" aria-labelledby="testimonials-heading" className="bg-page py-10 md:py-14" style={{ backgroundImage: "radial-gradient(ellipse at 80% 35%, rgb(var(--brand-rgb) / 0.09), transparent 60%)" }}>
-    <div className="mx-auto max-w-7xl px-5 md:px-8">
-      <header className="text-center">
-        <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark"><SiteText name="copy_home_testimonials_testimonials" /></p>
-        <h2 id="testimonials-heading" className="mt-2 text-2xl font-semibold tracking-tight text-ink md:text-3xl"><SiteText name="copy_home_testimonials_what_people_say_about_me" /></h2>
-        {available.length > 1 && <div role="group" aria-label="Testimonial audience" className="mt-5 inline-flex max-w-full flex-wrap justify-center rounded-full bg-card p-1">
-          {available.map(t => <button key={t.key} type="button" aria-pressed={active === t.key} onMouseEnter={() => setSelected(t.key)} onFocus={() => setSelected(t.key)} onClick={() => setSelected(t.key)} className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium transition-colors ${active === t.key ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{copy[t.key === "client" ? "copy_home_testimonials_client" : "copy_home_testimonials_student"]}</button>)}
-        </div>}
-      </header>
-      <TestimonialCarousel key={active} items={current} />
-      <div className="mt-6 text-center"><Link href="/testimonials" className="inline-flex rounded-full border border-brand-dark px-5 py-3 text-sm font-semibold text-brand-dark transition hover:bg-brand/10">Leave a testimonial</Link></div>
-    </div>
+export function TestimonialMarquee({items,videoLabel}: {items: Testimonial[]; videoLabel?:ReactNode}) {
+  const [staticView,setStaticView]=useState(false);
+  const [reduced,setReduced]=useState(true);
+  const [active,setActive]=useState<Testimonial|null>(null);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const toggle=useRef<HTMLButtonElement>(null);
+  const previousFocus=useRef<HTMLElement|null>(null);
+  const heading=useId();
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync=()=>setReduced(media.matches);
+    sync();media.addEventListener('change',sync);
+    return ()=>media.removeEventListener('change',sync);
+  },[]);
+  useEffect(()=>{if(active && dialog.current && !dialog.current.open)dialog.current.showModal();},[active]);
+  const sorted=useMemo(()=>[...items].sort((a,b)=>(a.order??0)-(b.order??0)),[items]);
+  const top=sorted.filter((_,i)=>i%2===0),bottom=sorted.filter((_,i)=>i%2===1);
+  const moving=sorted.length>=2 && !staticView && !reduced;
+  function open(item:Testimonial){previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setActive(item);}
+  function close(){dialog.current?.close();}
+  if(!sorted.length)return null;
+  return <div className={styles.marquee} data-static={moving?"false":"true"} data-dialog={active?"true":"false"}>
+    {sorted.length>=2&&!reduced&&<div className={styles.controls}><button ref={toggle} type="button" className={styles.toggle} onClick={()=>setStaticView(v=>!v)}>{staticView?"Resume animation":"Pause & read all"}</button></div>}
+    {moving ? <div className={styles.animated}>
+      <MarqueeRow items={top} reverse onOpen={open}/>
+      <MarqueeRow items={bottom} reverse={false} onOpen={open}/>
+    </div> : <ul className={styles.staticGrid} aria-label="Testimonials">{sorted.map(item=><ReviewCard key={item.id} item={item} moving={false} onOpen={()=>open(item)}/>)}</ul>}
+    {moving&&<p className="sr-only">Use Pause and read all to browse every testimonial without animation.</p>}
+    <dialog ref={dialog} className={styles.dialog} aria-labelledby={heading} onClick={e=>{if(e.target===e.currentTarget)close();}} onClose={()=>{setActive(null);const target=previousFocus.current;if(target?.isConnected && target!==document.body)target.focus();else toggle.current?.focus();}}>
+      {active&&<div className={styles.dialogInner}><header className={styles.dialogHeader}><h2 id={heading} className="text-lg font-semibold">Testimonial</h2><button type="button" autoFocus aria-label="Close testimonial" className={styles.close} onClick={close}><X size={21} aria-hidden="true"/></button></header><Identity item={active}/>{active.quote&&<blockquote className={styles.fullQuote}>{active.quote}</blockquote>}<Rating rating={active.rating}/><TestimonialVideo {...active}>{videoLabel??<SiteText name="copy_home_testimonials_watch_testimonial"/>}</TestimonialVideo></div>}
+    </dialog>
+  </div>;
+}
+
+export default function Testimonials({items}: {items: Testimonial[]}) {
+  const copy=useSiteCopy();
+  const available=tabs.filter(t=>items.some(i=>i.kind===t.key));
+  const [selected,setSelected]=useState<"client"|"student">("client");
+  const active=available.some(t=>t.key===selected)?selected:available[0]?.key;
+  if(!active)return null;
+  const current=items.filter(i=>i.kind===active);
+  return <section id="testimonials" aria-labelledby="testimonials-heading" className={styles.section}>
+    <header className={styles.header}>
+      <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark"><SiteText name="copy_home_testimonials_testimonials"/></p>
+      <h2 id="testimonials-heading" className="mt-3 text-3xl font-semibold tracking-tight text-ink md:text-5xl"><SiteText name="copy_home_testimonials_what_people_say_about_me"/></h2>
+      {available.length>1&&<div role="group" aria-label="Testimonial audience" className="mt-6 inline-flex max-w-full flex-wrap justify-center rounded-full bg-card p-1">
+        {available.map(t=><button key={t.key} type="button" aria-pressed={active===t.key} onClick={()=>setSelected(t.key)} className={`min-h-11 rounded-full px-5 py-2 text-sm font-medium transition-colors ${active===t.key?"bg-ink text-white":"text-muted hover:text-ink"}`}>{copy[t.key==="client"?"copy_home_testimonials_client":"copy_home_testimonials_student"]}</button>)}
+      </div>}
+    </header>
+    <TestimonialMarquee key={active} items={current}/>
+    <div className="mt-7 text-center"><Link href="/testimonials" className="inline-flex rounded-full border border-brand-dark px-5 py-3 text-sm font-semibold text-brand-dark transition hover:bg-brand/10">Leave a testimonial</Link></div>
   </section>;
 }
