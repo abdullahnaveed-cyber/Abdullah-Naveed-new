@@ -18,6 +18,8 @@ import { getSettings } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
 import { TrainingCatalogue } from "@/components/training/TrainingCatalogue";
 import styles from "./training.module.css";
+import { getPublicStudentProjects } from "@/lib/student-portfolio";
+import { TrainingStudentShowcase } from "@/components/student-portfolio/ProjectShowcase";
 
 export async function generateMetadata() { return buildPageMetadata("training"); }
 export const revalidate = 60;
@@ -29,8 +31,8 @@ const learningCategories = new Set(["Workshops", "Guest Sessions", "Alumni Meetu
 
 export default async function TrainingPage({ searchParams }: { searchParams: Promise<{ course?: string | string[] }> }) {
   const requested = (await searchParams)?.course;
-  const [courseRecords, faqRecords, cfg, page, problemRecords, feedback, activityRecords] = await Promise.all([
-    getCourses(), getFaqs("training"), getSettings(), getPage("training"), getProblems(), getAudienceTestimonials(), getActivities(),
+  const [courseRecords, faqRecords, cfg, page, problemRecords, feedback, activityRecords, studentProjects] = await Promise.all([
+    getCourses(), getFaqs("training"), getSettings(), getPage("training"), getProblems(), getAudienceTestimonials(), getActivities(), getPublicStudentProjects(),
   ]);
   if (page?.visible === false) notFound();
   const journey = [
@@ -47,6 +49,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
   const activities = activityRecords.filter(a => learningCategories.has(a.category)).slice(0, 3);
   const chapters = [
     { id: "courses", label: cfg.copy_training_chapters_courses, show: true }, { id: "learning-challenges", label: cfg.copy_training_chapters_learning_challenges, show: problems.length > 0 },
+    { id: "student-portfolio", label: "Student portfolio", show: studentProjects.length > 0 },
     { id: "learning-journey", label: cfg.copy_training_chapters_learning_journey, show: true },
     { id: "training-activities", label: cfg.copy_training_chapters_activities, show: activities.length > 0 }, { id: "testimonials", label: cfg.copy_training_chapters_student_feedback, show: reviews.length > 0 }, { id: "faq", label: cfg.copy_training_chapters_faqs, show: faqs.length > 0 },
   ].filter(c => c.show);
@@ -82,6 +85,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
       <header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_training_courses_find_your_next_skill" /></p><h2 id="training-courses"><SiteText name="copy_training_courses_courses" /></h2></div><p><SiteText name="copy_training_courses_explore_course_details_duration_and_admission_availabi" /></p></header>
       <TrainingCatalogue courses={courses} />
     </section>
+    <TrainingStudentShowcase projects={studentProjects} logo={cfg.logoImage} />
     {problems.length > 0 && <section id="learning-challenges" className={styles.whiteSection} aria-labelledby="training-challenges"><div className={`${container} ${section} ${styles.split}`}>
       <div className={styles.splitIntro}><p className={styles.eyebrow}><SiteText name="copy_training_learning_challenges_not_sure_where_to_begin" /></p><h2 id="training-challenges"><SiteText name="copy_training_learning_challenges_find_the_right_direction" /></h2><p><SiteText name="copy_training_learning_challenges_start_with_the_challenges_you_want_to_solve_then_choos" /></p><a href="#courses" className={styles.primary}><SiteText name="copy_training_learning_challenges_find_a_course" />{" "}<ArrowRight size={16} aria-hidden="true" /></a></div>
       <ul className={styles.challengeGrid}>{problems.map((p,i) => <li key={`${p.title}-${i}`}><span className={styles.icon}><SmartIcon title={p.title} secondary={p.text} context="problem" fields={p} size={24} /></span><div><h3>{p.title}</h3><p>{p.text}</p></div></li>)}</ul>

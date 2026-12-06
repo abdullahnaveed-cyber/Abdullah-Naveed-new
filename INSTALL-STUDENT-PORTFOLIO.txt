@@ -1,0 +1,37 @@
+STUDENT PORTFOLIO SHOWCASE — INTEGRATION PATCH
+
+INSTALL
+1. Extract the ZIP. Merge app/, components/ and lib/ into your existing Next.js repository root (where package.json is located). Do not delete existing directories.
+2. Two existing files are replaced: app/training/page.tsx and components/admin/AdminShell.tsx. If either file has changed since the source inspected for this patch, merge the additions rather than overwriting your newer code. All other TS/TSX files in this patch are new.
+3. Commit and push to GitHub, then deploy via Vercel as usual. No additional package, environment variable or database migration is required. The existing Firebase Admin SDK is used, with a new studentProjects collection created on the first save.
+4. Open Admin > Content management > Student portfolio, or /admin/student-portfolio. Add a project title, student/team display name, course, summary, optional description and HTTPS portfolio/project link. Upload a cover, recommended 1200 x 900. Use images and names only with permission.
+5. Save as a private draft, or confirm creator permission and check Publish. Featured projects are shown first, then display order. Optionally enable the training showcase branding badge with permission.
+6. Public pages: /student-portfolio (search, course filter, pagination), /student-portfolio/[id] (project details), and /training#student-portfolio (up to three published projects, hidden if empty). Admin can edit, unpublish or delete. Each public image request rechecks publication and consent. The badge is display-only and does not claim ownership of a student's work.
+
+NEW FILES
+app/admin/(protected)/student-portfolio/page.tsx
+app/admin/(protected)/student-portfolio/actions.ts
+app/api/student-portfolio/[id]/image/route.ts
+app/student-portfolio/page.tsx
+app/student-portfolio/[id]/page.tsx
+components/student-portfolio/ProjectShowcase.tsx
+lib/student-portfolio.ts
+lib/student-portfolio-policy.ts
+
+REPLACED FILES
+app/training/page.tsx (showcase, navigation and data loading)
+components/admin/AdminShell.tsx (navigation link)
+
+VERIFY AFTER DEPLOYMENT
+- Admin login: create a draft, confirm it is not visible publicly; then publish with permission and a cover.
+- Open training showcase, public directory and individual project link. Test search, course filter and mobile layout. Try editing, unpublishing and direct image URL after unpublishing.
+- Test your existing training catalogue and enrolment form, and admin navigation.
+- Check that Firestore rules prevent unauthorized client writes/reads of studentProjects. Keep the existing server/admin auth configuration. No Firestore rules are replaced by this ZIP. If current rules allow public access to arbitrary collections, secure the new collection before storing drafts.
+
+SCOPE & TEST STATUS
+- Admin-managed only; no public student upload account, gallery of multiple images per project, course-detail-specific showcase, global navigation change, or bulk import included.
+- Course input suggests existing course titles; a custom title is also allowed. The filter uses the saved course text.
+- Only a single compressed JPEG cover is stored per record. The existing ImageInput is used. Public links accept HTTPS only.
+- Publishing is gated by an admin-confirmed permission checkbox and cover. This is not independent consent verification. No private contact details are requested. Already downloaded or cached copies cannot be recalled.
+- Delete permanently removes that project; not integrated into the existing content recovery module.
+- Both replaced originals were checked against the inspected Git blob hashes. Syntax transpilation passed for all 10 TypeScript/TSX files; isolated strict TypeScript check and 14 policy assertions passed. Full Next.js build, deployment, live Firebase and browser interaction are not verified.

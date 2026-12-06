@@ -33,6 +33,7 @@ const groups = [
     { label: "Scheduled publishing", href: "/admin/publishing", icon: CalendarDays },
     { label: "Staff draft review", href: "/admin/staff-review", icon: FileText },
     { label: "Courses", href: "/admin/content/courses", icon: GraduationCap },
+    { label: "Student portfolio", href: "/admin/student-portfolio", icon: Briefcase },
     { label: "Professional affiliations", href: "/admin/content/affiliations", icon: Briefcase },
     { label: "Selected work", href: "/admin/content/work", icon: Briefcase },
     { label: "Problem cards", href: "/admin/content/problems", icon: Lightbulb },
