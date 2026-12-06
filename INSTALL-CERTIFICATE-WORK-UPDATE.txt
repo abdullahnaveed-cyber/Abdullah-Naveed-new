@@ -1,0 +1,29 @@
+CERTIFICATE VIEWER, PORTFOLIO WATERMARK & HOMEPAGE PATH ICON PATCH
+
+INSTALL
+1. Download/extract the ZIP. Merge its app/, components/ and lib/ folders into the existing repository root (the folder containing package.json). Do not delete existing directories. Replace only the five listed existing files. If those files changed after the inspected source, merge rather than blindly replacing.
+2. Commit and push the files to GitHub. Deploy normally with Vercel. No installer, new package, environment variable or database migration is required.
+3. In existing Site Settings, upload your website logo (Logo / logoImage). The footer logo is the secondary choice. If neither is configured, the watermark uses the text Abdullah Naveed.
+4. In admin Content > Professional certifications, use the existing certificate image, issuer, credential ID and verification link fields. Paste the exact HTTPS verification URL printed on the certificate. The URL takes precedence. If no URL is supplied and the issuer includes Coursera, a regular course verification link is derived from an alphanumeric ID. For professional certificates and specializations, supply their actual full URL. Verification itself takes place on the issuing site, not here.
+5. Test About > Certifications on desktop and mobile: click certificate, fit/zoom, close via Escape/button, check credential link. Visit homepage Selected Work, Work With Me portfolio cards, spotlight and case-study detail; verify watermark. Hover/focus the homepage path cards and confirm icons stay visible.
+
+EXISTING FILES TO REPLACE
+app/work-with-me/ProjectCard.tsx
+app/work-with-me/[id]/page.tsx
+components/credentials/CertificationCard.tsx
+components/sections/PathSelector.tsx
+components/sections/WorkCards.tsx
+
+NEW FILES
+components/credentials/CertificateViewer.tsx
+components/media/PortfolioImage.tsx
+components/media/WatermarkedImage.tsx
+components/sections/PathCardIcon.tsx
+components/sections/path-card-icon.module.css
+lib/credential-verification.ts
+
+SCOPE / LIMITATIONS
+- Display-only watermark; original uploads are not modified. It is not DRM, screenshot prevention, or a replacement for permanently watermarked originals. Only public certificate and selected-work image displays are covered; unrelated course, blog and event images are unchanged.
+- The certificate viewer keeps existing data fields and adds a native modal with a zoom option. Image quality depends on the existing uploaded asset.
+- Path-card icon fix forces contrast on the three homepage selector cards and provides a local inline fallback when the Studio SVG has no measurable geometry. It does not change global Icon Studio settings. Exact live rendering cause and production behavior remain unverified.
+- Tested: 10 TS/TSX syntax checks; isolated strict TypeScript compilation of verification helper; 12 verification URL assertions. Not tested: full Next.js production build, live Firebase, real-browser modal, hover, SVG rendering or watermark position.

@@ -1,0 +1,5 @@
+/* Path-selector only: prevent configured foreground colors from matching the badge on hover. */
+.badge { color: var(--brand-dark, #7a5c0f); }
+.badge :is(span, svg) { color: inherit !important; }
+:global(a:hover) .badge, :global(a:focus-visible) .badge { color: #fff !important; }
+:global(a:hover) .badge :is(span, svg), :global(a:focus-visible) .badge :is(span, svg) { color: #fff !important; }
