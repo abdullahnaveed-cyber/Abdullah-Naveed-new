@@ -1,12 +1,14 @@
-COURSES BULK UPLOAD — drag-and-drop patch
+COURSES + SERVICES BULK IMPORT — DUPLICATE UPDATE PATCH
 
-1. Back up your repository. Copy the app, components and lib folders into the website root (where package.json exists). Merge directories; do not delete existing files. Replace only app/admin/(protected)/content/[collection]/page.tsx.
-2. This shared page was based on the GitHub blob 01a96bdd95a51245ca87fb5bda474452a4b95826 (already includes Services Bulk Upload). If you changed it later, merge the three CourseBulkUpload additions rather than overwriting your changes.
-3. Commit the four code files and redeploy. No new package, installer, config or Firestore rules change is required. Existing read-excel-file/browser and lib/service-bulk-import.ts are reused.
-4. Open /admin/content/courses and choose Bulk upload. Fill the separate Courses-Bulk-Import-Template.xlsx or CSV with your real course content. Do not upload the blank template itself. Keep row 1 as headers.
-5. Review all rows, admission settings and the public publication confirmation. Import creates records only; no existing course is overwritten. New courses become public through existing Training logic. Blank admission status defaults to Closed, unless you change that setting. This release does not introduce course drafts, course images in spreadsheets, or export.
-6. Verify the Training listing, one standalone URL, SEO metadata, and automatic icon. Re-import the same file to verify duplicates are skipped. Existing manual editing remains available.
+Installation: merge app/, components/, lib/ into the root of Abdullah-Naveed-new. Replace four existing files, add one new file. Do not delete existing folders. No dependency or config changes. Commit to GitHub and deploy. This patch is based on the existing service/course importers verified against main on 2026-12-06. Back up Firestore content before using replacement.
 
-Limits: 100 records per file, 1 MB, atomic Firestore transaction. IDs are deterministic for retry safety. Duplicate detection uses normalized titles, existing canonical slugs, and record IDs. Existing archived course records, if any, are skipped. The current recovery policy does not archive courses normally.
+Admin routes: /admin/content/courses and /admin/content/services.
+1. Choose existing Excel/CSV sheet, review preview.
+2. Select Update existing (default), Skip existing, or Replace supported spreadsheet content.
+3. Confirm publication for courses and the destructive blank-field warning for replacement; then import.
 
-Validation: strict TypeScript compilation of the parser, 15 parser assertions, TS/TSX syntax checks of all four code files. Full project build, live browser upload, and Firestore transaction have not been run in this environment.
+Matching: normalized title OR current URL handle, not fuzzy title matching. If keys identify different records, or multiple rows identify the same record, those conflicts are not imported. Existing archive IDs and matches are protected. New records are created in every mode. Already identical records are skipped. Existing document IDs and URLs stay stable; legacy course URLs are made explicit when necessary. URL handles in the spreadsheet apply to new records only.
+
+Update: writes non-empty supported text fields. Replace: writes all supported text fields, including blanks or omitted optional columns, which clear old values. Both preserve existing publication/admission status, icons, images, order, rich editor content, and any fields outside the supported spreadsheet schema. Services support title, short description and SEO fields/tags only; Courses additionally support duration, overview, audience, learning outcomes, class format and private topics. Rich editor content is not replaced by a spreadsheet upload. Existing data outside those fields is not altered. No rollback UI or snapshot history is added in this patch. Existing visibility defaults for new services and explicit publication confirmation for new courses remain unchanged.
+
+Testing: strict TypeScript check of shared pure policy; 17 policy/validation checks, five syntax checks, seven mocked server-action tests. No real Firestore transaction or Next.js production build was run. Run npm run build in your repository or check Vercel deployment, then test with a small sheet before importing all records.
