@@ -1,9 +1,10 @@
 import { slugify } from './slug';
 import { servicePath } from './service-path';
-export const SEARCH_GROUPS = ['all','pages','services','courses','articles','activities','work'] as const;
+import { isPublicProject, readStudentProject } from './student-portfolio-policy';
+export const SEARCH_GROUPS = ['all','pages','services','courses','articles','activities','work','student-projects'] as const;
 export type SearchGroup = typeof SEARCH_GROUPS[number];
 export type ResultGroup = Exclude<SearchGroup,'all'>;
-export const GROUP_LABELS: Record<SearchGroup,string> = {all:'All results',pages:'Pages',services:'Services',courses:'Courses',articles:'Articles',activities:'Activities',work:'Projects'};
+export const GROUP_LABELS: Record<SearchGroup,string> = {all:'All results',pages:'Pages',services:'Services',courses:'Courses',articles:'Articles',activities:'Activities',work:'Projects','student-projects':'Student projects'};
 export const PUBLIC_PAGES = [['home','Home','/'],['about','About','/about'],['consulting','Consulting','/consulting'],['training','Training','/training'],['activities','Activities','/activities'],['work-with-me','Work with me','/work-with-me'],['blog','Blog','/blog'],['contact','Contact','/contact']] as const;
 export const RECORD_LIMIT=200;
 export const PAGE_SIZE=12;
@@ -30,6 +31,7 @@ export function mapSearchRecord(group:Exclude<ResultGroup,'pages'>,id:string,d:R
     case 'articles': if(d.published!==true||!/^[a-z0-9-]{1,120}$/.test(id))return null;path='/blog/'+id;summary=plain(d.description,420);keywords=[text(d.category),text(d.content,50000)].join(" ");break;
     case 'activities': if(d.published!==true||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)||id.length>80)return null;path='/activities/'+id;summary=plain(d.summary,420);keywords=[text(d.description),text(d.category),text(d.organization),text(d.role)].join(' ');break;
     case 'work': if(!/^[A-Za-z0-9_-]{1,80}$/.test(id))return null;path='/work-with-me/'+id;summary=plain(d.summary,420);keywords=[text(d.category),text(d.challenge),text(d.strategy),text(d.execution),text(d.results)].join(' ');break;
+    case 'student-projects': {const p=readStudentProject(id,d);if(!isPublicProject(p))return null;path='/student-portfolio/'+encodeURIComponent(id);summary=plain(p.summary,420);keywords=[p.student,p.course,text(p.description,5000)].join(' ');break;}
   }
   return path?{group,path,title,summary,keywords:[keywords,text(d.tags,2000)].join(" ")}:null;
 }

@@ -15,7 +15,7 @@ function isCard(el:HTMLElement){
   return !!el.querySelector('h2,h3,h4');
 }
 function eligible(el:HTMLElement){
-  if(el.closest(excluded)||el.querySelector('iframe,video,[data-motion-ignore]'))return false;
+  if(el.closest(excluded)||el.querySelector('iframe,video,[data-motion-ignore],form,dialog[open]'))return false;
   if(el.matches('h2'))return true;
   return isCard(el);
 }
@@ -31,7 +31,7 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
     const touched=new Set<HTMLElement>();
     let io:IntersectionObserver|undefined,mo:MutationObserver|undefined,frame=0;
     function finished(event:AnimationEvent){
-      if(!['site-content-enter','site-hero-enter','site-heading-enter','site-portrait-enter'].includes(event.animationName))return;
+      if(!['site-content-enter','site-hero-enter','site-heading-enter','site-portrait-enter','site-project-enter'].includes(event.animationName))return;
       const el=event.target;
       if(el instanceof HTMLElement&&touched.has(el)){el.removeAttribute('data-site-enter');el.removeAttribute('data-motion-variant');el.style.removeProperty('--site-motion-delay');if(!el.hasAttribute('data-site-card'))touched.delete(el);}
     }
@@ -40,7 +40,7 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
       seen.add(el);touched.add(el);
       el.style.setProperty('--site-motion-delay',`${delay}ms`);
       el.setAttribute('data-site-enter',kind);
-      el.setAttribute('data-motion-variant',el.matches('.public-hero-portrait,.site-page-hero-panel')?'media':el.matches('h1,h2')?'heading':'card');
+      el.setAttribute('data-motion-variant',el.matches('.public-hero-portrait,.site-page-hero-panel')?'media':el.matches('h1,h2')?'heading':el.matches('figure')?'project':'card');
     }
     function scan(){
       if(!root||media.matches)return;
@@ -81,7 +81,8 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
       root!.setAttribute('data-site-motion-active','true');
       if('IntersectionObserver' in window){io=new IntersectionObserver(entries=>{
         let count=0;
-        for(const entry of entries){if(!entry.isIntersecting)continue;const el=entry.target as HTMLElement;io?.unobserve(el);observed.delete(el);if(eligible(el))mark(el,'reveal',stagger?Math.min(count++,4)*90:0);}
+        const ordered=[...entries].sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left);
+        for(const entry of ordered){if(!entry.isIntersecting)continue;const el=entry.target as HTMLElement;io?.unobserve(el);observed.delete(el);if(eligible(el))mark(el,'reveal',stagger?Math.min(count++,4)*90:0);}
       },{threshold:0,rootMargin:'0px 0px 12px 0px'});}
       scan();
       if('MutationObserver' in window){mo=new MutationObserver(()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;for(const el of observed)if(!el.isConnected){io?.unobserve(el);observed.delete(el);}for(const el of touched)if(!el.isConnected)touched.delete(el);scan();});});mo.observe(root!,{childList:true,subtree:true});}

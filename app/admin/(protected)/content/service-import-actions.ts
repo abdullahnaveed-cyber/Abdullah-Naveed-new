@@ -5,12 +5,14 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin-auth';
 import { adminDb } from '@/lib/firebase-admin';
+import { auditContent } from '@/lib/admin-audit';
+import { importRevisionWriter, ImportRevisionLimit } from '@/lib/import-revisions';
 import { MAX_SERVICE_ROWS, MAX_SERVICE_FILE, validateServiceRow, serviceTitleKey, serviceSlug, type ServiceRow } from '@/lib/service-bulk-import';
 
 import { isImportMode, planImport, contentPatch, SERVICE_CONTENT_FIELDS } from '@/lib/bulk-import-policy';
 export type ServiceImportResult = { error?: string; added?: number; updated?: number; skipped?: string[]; conflicts?: string[] };
 export async function importServices(raw: unknown, options: unknown): Promise<ServiceImportResult> {
-  await requireAdmin();
+  const actor=await requireAdmin();
   if (!Array.isArray(raw) || !raw.length || raw.length > MAX_SERVICE_ROWS || Buffer.byteLength(JSON.stringify(raw), 'utf8') > MAX_SERVICE_FILE) return { error: 'Invalid import size. Use 1–100 services.' };
   if (!options || typeof options !== 'object' || Array.isArray(options)) return { error: 'Invalid publication settings.' };
   const o = options as Record<string, unknown>;
@@ -38,6 +40,7 @@ export async function importServices(raw: unknown, options: unknown): Promise<Se
    const slugFor=(data:Record<string,unknown>,id:string)=>(typeof data.slug==='string'&&data.slug)||serviceSlug(typeof data.title==='string'?data.title:'')||id;
    const plan=planImport(targets,existing,archived,archivedIds,slugFor,mode);
    let maxOrder=existing.reduce((max,e)=>typeof e.data.order==='number'&&Number.isFinite(e.data.order)?Math.max(max,e.data.order):max,0);
+   const revision=importRevisionWriter(db,tx,'services',actor.uid);
    let added=0,updated=0;const skipped:string[]=[],conflicts:string[]=[];
    for(const p of plan){
     const {row,id}=p.target;
@@ -47,11 +50,13 @@ export async function importServices(raw: unknown, options: unknown): Promise<Se
     if(p.kind==='update'){
      const patch=contentPatch(row,SERVICE_CONTENT_FIELDS,mode);
      if(Object.entries(patch).every(([k,v])=>p.existing.data[k]===v)){skipped.push(`${row.title} — Already up to date`);continue;}
+     revision(p.existing.id,p.existing.data);
      tx.update(col.doc(p.existing.id),{...patch,updatedAt:FieldValue.serverTimestamp()});updated++;
     }
    }
+   if(added||updated)auditContent(tx,actor.uid,'content-edited','services');
    return {added,updated,skipped,conflicts};
   });
- }catch(err){console.error('Service bulk import failed',err);return {error:'Import could not be confirmed. No partial transaction is committed. Retry the same file safely.'};}
+ }catch(err){if(err instanceof ImportRevisionLimit)return {error:err.message};console.error('Service bulk import failed',err);return {error:'Import could not be confirmed. No partial transaction is committed. Retry the same file safely.'};}
  revalidatePath('/','layout');return result;
 }

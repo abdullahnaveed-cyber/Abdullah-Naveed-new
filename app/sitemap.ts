@@ -11,6 +11,7 @@ import { firebaseConfigured } from "@/lib/firebase-admin";
 import { getRedirectRules } from "@/lib/url-redirect-store";
 import { publicDynamicPages } from "@/lib/dynamic-page-store";
 import { pagePath } from "@/lib/dynamic-page-policy";
+import { getPublicStudentProjects } from "@/lib/student-portfolio";
 
 export const revalidate = 3600;
 const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
@@ -26,14 +27,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
   if(allow('blog'))for(const p of posts)if(/^[a-z0-9-]+$/.test(p.slug))paths.add('/blog/'+p.slug);
   if(allow('training'))for(const c of courses)if(c.slug&&c.title.trim())paths.add('/training/'+encodeURIComponent(c.slug));
+  if(allow('training')&&!(await pageNoindex('training'))){
+    const projects=await getPublicStudentProjects();
+    if(projects.length){paths.add('/student-portfolio');for(const p of projects)paths.add('/student-portfolio/'+encodeURIComponent(p.id));}
+  }
   for(const service of servicePages)if(!service.noindex)paths.add(service.detailPath);
   const mainPages = [['home',''],['privacy','/privacy'],['terms','/terms'],['activities','/activities'],...guardedPages.map(k=>[k,'/'+k])] as const;
   await Promise.all(mainPages.map(async ([key,path])=>{if(await pageNoindex(key))paths.delete(path);}));
   for(const page of await publicDynamicPages()){const url=pagePath(page.slug);if(page.noindex)paths.delete(url);else paths.add(url);}
-  // Published dates are not necessarily the last content modification. Omit lastModified
-  // until a trustworthy modification timestamp is carried by the public reader.
   // Avoid advertising URLs whose active redirect rule points elsewhere.
-  // If configured redirect storage fails, return an error rather than guessing the canonical list.
   if(firebaseConfigured && process.env.URL_REDIRECTS_DISABLED!=="true"){
     const redirects=await getRedirectRules();
     for(const rule of redirects)if(rule.enabled)paths.delete(rule.from==='/'?'':rule.from);

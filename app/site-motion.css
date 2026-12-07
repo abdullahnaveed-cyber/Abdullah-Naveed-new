@@ -1,12 +1,17 @@
-/* Icon contrast is independent of animation settings. Only filled, round group-hover badges
-   receive this treatment; general Icon Studio artwork and color overrides remain intact. */
+/* Shared public contrast policy. Studio colors remain the default; explicit contrast
+   surfaces take precedence on hover/focus, independent of the animation master. */
+:root { --public-icon-hover-bg:#7a5c0f; --public-icon-hover-fg:#fff; }
 #main :is(span,div)[class~="group-hover:bg-brand"][class~="group-hover:text-white"] { color:var(--brand-dark,#7a5c0f); }
 #main :is(span,div)[class~="group-hover:bg-brand"][class~="group-hover:text-white"] :is(svg,span) { color:inherit !important; }
-@media (hover:hover) and (pointer:fine) {
-  #main .group:hover :is(span,div)[class~="group-hover:bg-brand"][class~="group-hover:text-white"] { background:#8a6415 !important; color:#fff !important; }
-}
-#main .group:focus-visible :is(span,div)[class~="group-hover:bg-brand"][class~="group-hover:text-white"],
-#main .group:focus-within :is(span,div)[class~="group-hover:bg-brand"][class~="group-hover:text-white"] { background:#8a6415 !important; color:#fff !important; }
+#main :is(.group:hover,.group:focus-within) :is(span,div)[class~="group-hover:bg-brand"][class~="group-hover:text-white"],
+#main :is(li:hover,li:focus-within) [data-icon-badge="true"] { background:var(--public-icon-hover-bg) !important; color:var(--public-icon-hover-fg) !important; }
+#main :is(li:hover,li:focus-within) [data-icon-badge="true"] :is(span,svg),
+#main :is(.group:hover,.group:focus-within) [class~="group-hover:text-white"] :is([data-studio-icon],[data-solar-icon],svg),
+#main :is(a,button)[class~="hover:text-white"]:is(:hover,:focus-visible) :is([data-studio-icon],[data-solar-icon],svg) { color:#fff !important; }
+/* Full gold service cards already declare white text; darken the background for AA contrast. */
+#main .group[class~="hover:bg-brand"]:is(:hover,:focus-within):has([class~="group-hover:text-white"]) { background:var(--public-icon-hover-bg) !important; }
+#main .group[class~="hover:bg-brand"]:is(:hover,:focus-within) [class~="group-hover:text-white"] { color:#fff !important; }
+#main .group[class~="hover:bg-brand"]:focus-within [class~="group-hover:text-white/90"] { color:#fff !important; }
 
 /* New motion system. Only the public main surface is decorated by the controller. */
 [data-site-motion="on"] { --site-motion-duration:720ms; --site-motion-distance:24px; --site-motion-start-opacity:.25; --site-motion-start-scale:.975; --site-motion-ease:cubic-bezier(.16,1,.3,1); --site-motion-hover-scale:1.012; }
@@ -15,7 +20,7 @@
 [data-site-motion="on"][data-motion-speed="fast"] { --site-motion-duration:450ms; }
 [data-site-motion="on"][data-motion-speed="slow"] { --site-motion-duration:980ms; }
 @keyframes site-content-enter { from { opacity:var(--site-motion-start-opacity); translate:0 var(--site-motion-distance); scale:var(--site-motion-start-scale); } to { opacity:1; translate:0 0; scale:1; } }
-@keyframes site-heading-enter { from { opacity:var(--site-motion-start-opacity); translate:0 calc(var(--site-motion-distance) * 1.15); } to { opacity:1; translate:0 0; } }
+@keyframes site-heading-enter { from { opacity:var(--site-motion-start-opacity); translate:0 calc(var(--site-motion-distance) * 1.15); clip-path:inset(0 0 100% 0); } to { opacity:1; translate:0 0; clip-path:inset(0 -8px -8px -8px); } }
 @keyframes site-hero-enter { from { opacity:var(--site-motion-start-opacity); translate:0 var(--site-motion-distance); } to { opacity:1; translate:0 0; } }
 @keyframes site-portrait-enter { from { opacity:.38; translate:0 calc(var(--site-motion-distance) * .55); } to { opacity:1; translate:0 0; } }
 [data-site-motion="on"] #main[data-site-motion-active="true"] [data-site-enter="reveal"] { animation:site-content-enter var(--site-motion-duration) var(--site-motion-ease) var(--site-motion-delay,0ms) both; }
@@ -36,3 +41,14 @@
   [data-site-motion="on"] #main[data-site-motion-active="true"] [data-site-card],
   [data-site-motion="on"] #main[data-site-motion-active="true"] :is(a,button)[data-cta]:active { scale:none; transition:none; }
 }
+
+/* V3: separate editorial media reveal from heading/card entrances. No layout shifts. */
+@keyframes site-project-enter { from { opacity:.35; translate:0 var(--site-motion-distance); clip-path:inset(0 0 9% 0 round 12px); } to { opacity:1; translate:0 0; clip-path:inset(0 0 0 0 round 0); } }
+[data-site-motion="on"] #main[data-site-motion-active="true"] [data-site-enter="reveal"][data-motion-variant="project"] { animation-name:site-project-enter; animation-duration:calc(var(--site-motion-duration) * 1.15); }
+/* The original layered pixel name is intentionally not clipped. */
+[data-site-motion="on"] #main .public-hero-heading h1[data-site-enter="hero"] { animation-name:site-hero-enter; }
+@media (hover:hover) and (pointer:fine) {
+  [data-site-motion="on"][data-motion-hover="on"] #main[data-site-motion-active="true"] [data-site-card="true"] [data-studio-icon] { transition:scale .28s var(--site-motion-ease), color .2s ease; }
+  [data-site-motion="on"][data-motion-hover="on"] #main[data-site-motion-active="true"] [data-site-card="true"]:not([data-site-enter]):hover [data-icon-badge] [data-studio-icon] { scale:1.08; }
+}
+@media(prefers-reduced-motion:reduce){[data-site-motion="on"] #main[data-site-motion-active="true"] [data-site-card="true"] [data-studio-icon]{scale:none!important;transition:none!important;}}

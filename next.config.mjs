@@ -12,14 +12,27 @@ const nextConfig = {
       { source: '/BingSiteAuth.xml', destination: '/api/integration-verification/BingSiteAuth.xml' },
     ];
   },
-  // Preserve existing external embeds; do not impose an untested CSP on the live site.
+  // Opt-in REPORT-ONLY policy for browser compatibility auditing. Never enforce an
+  // untested policy or block the site's existing external integrations.
   async headers() {
+    const reportOnly = process.env.CSP_REPORT_ONLY === 'true' ? [{
+      key:'Content-Security-Policy-Report-Only',
+      value:[
+        "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'self'",
+        "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.clarity.ms https://*.clarity.ms https://apis.google.com https://accounts.google.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' data: https://fonts.gstatic.com",
+        "img-src 'self' data: blob: https:", "media-src 'self' blob: https:", "connect-src 'self' https: wss:",
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com https://accounts.google.com https://*.firebaseapp.com",
+        "form-action 'self'", "worker-src 'self' blob:"
+      ].join('; ')
+    }] : [];
     return [
       { source: '/:path*', headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ...reportOnly,
       ] },
       { source: '/api/cron/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/api/admin/:path*', headers: [

@@ -8,14 +8,14 @@ export function projectLink(v: unknown): string | undefined {
 export function projectImage(v: unknown): v is string {
   return typeof v === 'string' && v.length <= MAX_STUDENT_IMAGE && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(v);
 }
-export const projectFields = ['title','student','course','summary','description','href','consent','published','featured','branding','hasImage','order'] as const;
-export type StudentProject = { id: string; title: string; student: string; course: string; summary: string; description: string; href: string; consent: boolean; published: boolean; featured: boolean; branding: boolean; hasImage: boolean; order: number };
+export const projectFields = ['title','student','course','summary','description','href','consent','published','featured','branding','hasImage','order','archived'] as const;
+export type StudentProject = { id: string; title: string; student: string; course: string; summary: string; description: string; href: string; consent: boolean; published: boolean; featured: boolean; branding: boolean; hasImage: boolean; order: number; archived?: boolean };
 const str = (v: unknown) => typeof v === 'string' ? v.trim() : '';
 export function readStudentProject(id: string, data: Record<string, unknown>): StudentProject {
-  return { id, title: str(data.title), student: str(data.student), course: str(data.course), summary: str(data.summary), description: str(data.description), href: projectLink(data.href) ?? '', consent: data.consent === true, published: data.published === true, featured: data.featured === true, branding: data.branding === true, hasImage: data.hasImage === true, order: typeof data.order === 'number' && Number.isFinite(data.order) ? data.order : 0 };
+  return { id, archived: data.archived === true, title: str(data.title), student: str(data.student), course: str(data.course), summary: str(data.summary), description: str(data.description), href: projectLink(data.href) ?? '', consent: data.consent === true, published: data.published === true, featured: data.featured === true, branding: data.branding === true, hasImage: data.hasImage === true, order: typeof data.order === 'number' && Number.isFinite(data.order) ? data.order : 0 };
 }
 export function isPublicProject(p: StudentProject): boolean {
-  return projectId(p.id) && p.published && p.consent && p.hasImage && !!(p.title && p.student && p.course && p.summary);
+  return projectId(p.id) && p.archived !== true && p.published && p.consent && p.hasImage && !!(p.title && p.student && p.course && p.summary);
 }
 export function validateStudentProject(form: FormData): { error: string } | { data: Omit<StudentProject,'id'> & {image:string} } {
   const limits = {title:120,student:100,course:120,summary:400,description:5000,href:500} as const;

@@ -1,6 +1,7 @@
+import { cache } from "react";
 import { readSeoFields } from "./seo-fields";
 import { readIconFields, type SmartIconFields } from "./smart-icons";
-// Public content readers. Only records saved in Firestore are public.
+// Public content readers. Only public records saved in Firestore are returned.
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 import { slugify } from "./slug";
@@ -34,17 +35,41 @@ async function read<T>(name: string, map: (d: DocumentData, id: string) => T): P
     return null;
   }
 }
+const courseSlug = (d:DocumentData,id:string) => str(d.slug) || slugify(str(d.title)) || id;
+const courseVisible = (d:DocumentData) => d.hidden !== true && d.published !== false && d.visible !== false;
+// Explicit public allowlist: never return the private topics field, even on detail pages.
 function mapCourse(d:DocumentData,id:string,includeBody=false):Course {
-  return { ...readIconFields(d), ...readSeoFields(d), slug: str(d.slug) || slugify(str(d.title)) || id,
-    title: str(d.title), summary: str(d.summary), duration: str(d.duration), topics: str(d.topics).split("\n").map((t) => t.trim()).filter(Boolean),
+  return { ...readIconFields(d), ...readSeoFields(d), slug: courseSlug(d,id),
+    title: str(d.title), summary: str(d.summary), duration: str(d.duration),
     image: str(d.image) || undefined, overview: str(d.overview) || undefined, audience: str(d.audience) || undefined,
     outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean), delivery: str(d.delivery) || undefined, admissionOpen: d.admissionOpen === true,
     ...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
-export async function getCourses(): Promise<Course[]> {return (await read<Course>("courses", (d,id)=>mapCourse(d,id)))??[];}
-export async function getCourse(slug: string): Promise<Course | undefined> {
-  return ((await read<Course>('courses',(d,id)=>mapCourse(d,id,true)))??[]).find(course=>course.slug===slug);
-}
+export const getCourses = cache(async (): Promise<Course[]> => {
+  if(!firebaseConfigured)return [];
+  try {
+    // No topics, rich body or unrelated private fields are loaded for catalogue listings.
+    const snap=await adminDb().collection('courses').select('title','slug','summary','duration','image','overview','audience','outcomes','delivery','admissionOpen','iconMode','iconName','iconUrl','seoTitle','seoDescription','order','hidden','published','visible').get();
+    return snap.docs.filter(doc=>courseVisible(doc.data())).sort((a,b)=>(Number(a.data().order)||0)-(Number(b.data().order)||0)).map(doc=>mapCourse(doc.data(),doc.id));
+  } catch(err){console.error('Course catalogue read failed',err);return [];}
+});
+export const getCourse = cache(async (slug: string): Promise<Course | undefined> => {
+  if(!firebaseConfigured||!slug||slug.length>120)return undefined;
+  try{
+    const col=adminDb().collection('courses');
+    const exact=await col.where('slug','==',slug).get();
+    if(!exact.empty){
+      const doc=exact.docs.filter(d=>courseVisible(d.data())).sort((a,b)=>(Number(a.data().order)||0)-(Number(b.data().order)||0))[0];
+      return doc?mapCourse(doc.data(),doc.id,true):undefined;
+    }
+    // Legacy records may have no saved slug. Read only identity metadata in that case.
+    const legacy=await col.select('slug','title','order','hidden','published','visible').get();
+    const match=legacy.docs.filter(d=>courseVisible(d.data())&&courseSlug(d.data(),d.id)===slug).sort((a,b)=>(Number(a.data().order)||0)-(Number(b.data().order)||0))[0];
+    if(!match)return undefined;
+    const doc=await col.doc(match.id).get(), data=doc.data();
+    return data&&courseVisible(data)&&courseSlug(data,doc.id)===slug?mapCourse(data,doc.id,true):undefined;
+  }catch(err){console.error('Course detail read failed',err);return undefined;}
+});
 export async function getTestimonials(): Promise<Testimonial[]> {return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? [];}
 export async function getBatches(): Promise<Batch[]> {return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? [];}
 function mapWork(d: DocumentData, id: string,includeBody=false): WorkItem {

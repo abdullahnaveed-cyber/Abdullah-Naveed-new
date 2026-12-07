@@ -4,16 +4,18 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin-auth';
 import { adminDb } from '@/lib/firebase-admin';
+import { auditContent } from '@/lib/admin-audit';
+import { importRevisionWriter, ImportRevisionLimit } from '@/lib/import-revisions';
 import { slugify } from '@/lib/slug';
 import { MAX_COURSE_ROWS, MAX_COURSE_FILE, validateCourseRow, courseTitleKey, type CourseRow } from '@/lib/course-bulk-import';
 import { isImportMode, planImport, contentPatch, COURSE_CONTENT_FIELDS } from '@/lib/bulk-import-policy';
 export type CourseImportResult = {error?:string;added?:number;updated?:number;skipped?:string[];conflicts?:string[]};
 export async function importCourses(raw:unknown,options:unknown):Promise<CourseImportResult>{
- await requireAdmin();
+ const actor=await requireAdmin();
  if(!Array.isArray(raw)||!raw.length||raw.length>MAX_COURSE_ROWS||Buffer.byteLength(JSON.stringify(raw),'utf8')>MAX_COURSE_FILE)return {error:'Invalid import size. Use 1–100 courses, up to 1 MB of mapped data.'};
  if(!options||typeof options!=='object'||Array.isArray(options))return {error:'Confirm public publication first.'};
  const o=options as Record<string,unknown>;
- if(o.confirmPublic!==true||typeof o.defaultAdmissionOpen!=='boolean')return {error:'Confirm public publication first.'};
+ if(o.confirmPublic!==true||(o.createDrafts!==undefined&&typeof o.createDrafts!=='boolean')||typeof o.defaultAdmissionOpen!=='boolean')return {error:'Confirm public publication first.'};
  const mode = o.mode === undefined ? 'skip' : o.mode;
  if(!isImportMode(mode)) return {error:'Invalid duplicate handling mode.'};
  if(mode==='replace' && o.confirmReplace!==true) return {error:'Confirm replacement of blank supported fields first.'};
@@ -33,22 +35,25 @@ export async function importCourses(raw:unknown,options:unknown):Promise<CourseI
    const slugFor=(data:Record<string,unknown>,id:string)=>(typeof data.slug==='string'&&data.slug)||slugify(typeof data.title==='string'?data.title:'')||id;
    const plan=planImport(targets,existing,archived,archivedIds,slugFor,mode);
    let maxOrder=existing.reduce((max,e)=>typeof e.data.order==='number'&&Number.isFinite(e.data.order)?Math.max(max,e.data.order):max,0);
+   const revision=importRevisionWriter(db,tx,'courses',actor.uid);
    let added=0,updated=0;const skipped:string[]=[],conflicts:string[]=[];
    for(const p of plan){
     const {row,id}=p.target;
     if(p.kind==='skip'){skipped.push(`${row.title} — ${p.reason}`);continue;}
     if(p.kind==='conflict'){conflicts.push(`${row.title} — ${p.reason}`);continue;}
-    if(p.kind==='create'){tx.create(col.doc(id),{...row,admissionOpen:row.admissionOpen??(o.defaultAdmissionOpen===true),order:++maxOrder,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});added++;continue;}
+    if(p.kind==='create'){tx.create(col.doc(id),{...row,hidden:o.createDrafts===true,admissionOpen:row.admissionOpen??(o.defaultAdmissionOpen===true),order:++maxOrder,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});added++;continue;}
     if(p.kind==='update'){
      const patch=contentPatch(row,COURSE_CONTENT_FIELDS,mode);
      // Preserve legacy course URLs derived from the old title when no explicit slug was stored.
      if(typeof p.existing.data.slug!=='string'||!p.existing.data.slug) patch.slug=slugFor(p.existing.data,p.existing.id);
      if(Object.entries(patch).every(([k,v])=>p.existing.data[k]===v)){skipped.push(`${row.title} — Already up to date`);continue;}
+     revision(p.existing.id,p.existing.data);
      tx.update(col.doc(p.existing.id),{...patch,updatedAt:FieldValue.serverTimestamp()});updated++;
     }
    }
+   if(added||updated)auditContent(tx,actor.uid,'content-edited','courses');
    return {added,updated,skipped,conflicts};
   });
- }catch(err){console.error('Course bulk import failed',err);return {error:'Import could not be confirmed. No partial transaction is committed. Retry the same file safely.'};}
+ }catch(err){if(err instanceof ImportRevisionLimit)return {error:err.message};console.error('Course bulk import failed',err);return {error:'Import could not be confirmed. No partial transaction is committed. Retry the same file safely.'};}
  revalidatePath('/','layout');return result;
 }

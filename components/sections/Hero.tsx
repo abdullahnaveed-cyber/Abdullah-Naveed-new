@@ -87,12 +87,6 @@ export async function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-[34%] bg-white/5 backdrop-blur-md [mask-image:linear-gradient(to_top,#000_30%,transparent)]"
       />
 
-      {/* Two small glass triangles, right side (desktop only) */}
-      <svg aria-hidden="true" viewBox="0 0 90 90" className="pointer-events-none absolute right-[14%] top-[38%] z-20 hidden h-20 w-20 md:block">
-        <path d="M8 62 L40 14 L72 62 Z" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.7)" />
-        <path d="M34 80 L58 44 L82 80 Z" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.55)" />
-      </svg>
-
       {/* Roles stay bottom-right; flow spacing prevents collisions with longer copy. */}
       <div className="public-hero-roles public-hero-role-flow relative z-40 ml-auto mt-auto [&_*]:!font-semibold">
         <HeroRoles roles={roles} />

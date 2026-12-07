@@ -8,6 +8,7 @@ const configs = [
   {group:'articles',collection:'posts',parent:'blog',fields:['description','category','content'],published:'published'},
   {group:'activities',collection:'activities',parent:'activities',fields:['summary','description','category','organization','role'],published:'published'},
   {group:'work',collection:'work',parent:'work-with-me',fields:['summary','category','challenge','strategy','execution','results'],published:null},
+  {group:'student-projects',collection:'studentProjects',parent:'training',fields:['student','course','summary','description','consent','hasImage','archived'],published:'published'},
 ] as const;
 const common=['title','visible','hidden','noindex','published','tags'];
 export async function findPublicContent(query:string,group:SearchGroup){

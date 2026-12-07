@@ -1,0 +1,38 @@
+# Website Quality & Stability — Phase 1
+
+Target: Abdullah-Naveed-new, main tree e62c0039421324187c63e7f0e596763215ee7d8a (source inspected December 8, 2026). This is a source replacement patch, not a deployed application. The previous Premium Animations & Global Icon Fix, testimonials, student portfolio and import patches must already be present (as observed in the inspected source).
+
+## Install
+1. Back up your GitHub branch and Firestore before replacing source or importing content. Keep a rollback commit.
+2. Merge the ZIP's `app`, `components`, `lib`, `scripts` directories into your project root (the directory containing `package.json`). Replace `next.config.mjs`. Do not delete existing directories or the current Solar prebuild script. README is optional; do not upload a containing ZIP folder into the repo.
+3. Commit these exact files and let Vercel run its normal build. No new npm dependencies and no migration required. If your current main has newer modifications to these files, merge rather than blindly replacing them.
+4. Optional locally: `node scripts/test-quality-stability.cjs` and `npm run build`.
+
+## Changes
+- Hero: remove only the two decorative glass triangles. Name/portrait/zoom/gradient/frosted layer retained. Hero roles no longer run an independent Framer Motion animation; the existing Animation Studio hero switch controls their wrapper entrance.
+- White-hover contrast: shared CSS policy for existing gold group badges, service grids and explicit training/consulting/work badge markers, plus explicit white-hover CTA icons. Darker gold #7a5c0f ensures ~6.24:1 white contrast. This intentionally takes precedence over custom Studio colors on these contrast surfaces; other artwork and normal Studio color selection remain unchanged. Official social logos are not recolored. Existing fallback and Solar prebuild retained; not a guarantee that all SVG assets are available offline.
+- Motion: heading clip reveal, editorial figure reveal, visually ordered stagger, controlled icon micro-interaction, form/modal exclusions, reduced motion and existing master switch. Existing independent footer/testimonial marquee controls remain unchanged. No new animation dependency.
+- Courses: public catalogue projection omits private syllabus topics and rich body; detail mapping also omits topics. Exact slug lookup avoids full collection read for standard records; legacy no-slug fallback reads identity metadata then one record. Explicit hidden/draft flags are honored. No automatic changes to existing course visibility or database schema. Private fields may have existed in cached older browser payloads: redeploy, invalidate old caches and review prior exposure separately.
+- Course bulk upload: option to create private drafts; existing default public workflow and explicit confirmation remain. Manage visibility and restore bulk-import revisions at `/admin/course-visibility` (link from Courses bulk upload). Manual Add course still follows existing save workflow; use visibility manager or draft bulk import. Hidden courses cannot be looked up by the course enquiry/enrolment API. Publishing validates URL uniqueness and keeps the existing parent Training page visibility rules.
+- Courses and services: before changing a matched record, save the old snapshot in private `contentHistory`, atomically with the import and an admin audit event. Unchanged/conflicting rows do not create revisions. Per-record and total snapshot byte limits reject an oversized import without partial writes. Split large sheets into batches. New records do not have a previous snapshot. Courses restore via the new visibility screen as hidden with closed admissions and stable current URL; services use existing Record actions & recovery > Revision history > Restore as draft. This is individual revision recovery, not one-click reversal of an entire import. Prior revisions cannot be retroactively created.
+- Student portfolio: archive instead of destructive Delete. Restore as private draft with consent reset, requiring fresh creator permission before public publication. Archive excludes project from listing, direct reader, image route, search, and sitemap. Previously deleted records are not recoverable via this patch. Archive retains the data; a formal privacy erasure workflow and retention policy remain to be added.
+- Student portfolio SEO/search: public projects included in sitemap and a new Student projects search filter; only published, consented, non-archived records with required fields/cover, respecting training visibility and noindex for discovery. Sitemap invalidated on project changes. Existing parent visibility protection was already present in the server reader and is preserved.
+- Optional security diagnostic: set `CSP_REPORT_ONLY=true` in a preview environment and redeploy to log Content Security Policy violations in browser console. Default OFF. This is not an enforced CSP or security certification. Existing headers and embeds unchanged.
+
+## Verification
+Local syntax-only transpilation of 19 TypeScript/TSX files and parsing of one CSS file; 23 mock/source regression assertions, two config header assertions, JS syntax check. Run full Next.js build and check the live UI and Firestore in your environment. No live credentials, authenticated dashboard, production database, browser crawl, Lighthouse or penetration test used.
+
+## Deployment acceptance checklist
+- Homepage hero: no triangles on NAVEED, unchanged portrait/position, desktop/mobile. Check animation ON/OFF and OS reduced-motion.
+- Hover all business/student problem cards, services, training challenges and learning journey, consulting cards, Work With Me cards and buttons; inspect normal/hover/focus. Check manual/custom Solar icons and footer/social artwork.
+- In preview/staging create a test course as draft; confirm absent from home/training/search/sitemap and direct URL returns not found. Test private topics not present in rendered payload; publish and verify course URL and admissions; hide again.
+- Import a small test CSV with matching course and service, verify old snapshot, stable IDs, images, icons and visibility; restore revisions and verify draft behavior before publishing. Use backup for a full rollback. Test 100-row imports only after small successful tests.
+- Publish a permission-confirmed test student project; search it, check sitemap; archive, check list/detail/image/search unavailable, restore as draft, confirm not public until permission reapproved.
+- `npm run audit:deployed -- https://YOUR-ACTUAL-DOMAIN` (existing read-only audit script); inspect CSS/JS and image requests. Check analytics/booking/calendar/newsletter and admin before production rollout.
+
+## Remaining work (not included / not verified)
+- Full offline Solar asset vendoring and build validation; every unique icon state across all pages, custom icons and themes.
+- Full global reusable design system, per-page/per-section motion editor, live preview, bespoke image/transition choreography and comprehensive cross-device testing.
+- Manual course creation as private draft, recoverable course deletion, whole-batch import rollback/change preview, site-wide media lifecycle and recovery, privacy erasure and retention.
+- Pagination and storage optimization across every public/admin collection; migrate inline images only with a tested migration; existing watermark remains a display overlay.
+- Enforced CSP after staging validation, dependency vulnerability audit, penetration test, live provider verification, Search Console and performance/production QA. Do not treat this patch as a complete audit remediation.
