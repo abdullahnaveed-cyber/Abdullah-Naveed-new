@@ -1,3 +1,4 @@
+import {MotionRulesEditor} from '@/components/admin/MotionRulesEditor';
 import {FieldValue} from 'firebase-admin/firestore';
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
@@ -39,6 +40,7 @@ export default async function AnimationStudioPage({searchParams}:{searchParams:P
     <form action={saveMotion} className="space-y-5">
       <Card><CardHeader title="Global motion controls"/><div className="space-y-3 p-4 sm:p-5">{controls.map(setting=><Switch key={setting.key} setting={setting} checked={settings[setting.key]}/>)}</div></Card>
       <Card><CardHeader title="Motion style & timing"/><div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5"><div><label htmlFor="motion-preset" className="mb-1.5 block text-sm font-medium">Intensity</label><select id="motion-preset" name="preset" defaultValue={settings.preset} className={input}>{motionPresets.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><p className="mt-1.5 text-xs text-[#616161]">Controls entrance travel, opacity and scale. Expressive gives the strongest motion; mobile movement stays shorter.</p></div><div><label htmlFor="motion-speed" className="mb-1.5 block text-sm font-medium">Entrance speed</label><select id="motion-speed" name="speed" defaultValue={settings.speed} className={input}>{motionSpeeds.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><p className="mt-1.5 text-xs text-[#616161]">Fast 450 ms · Normal 720 ms · Slow 980 ms.</p></div></div></Card>
+      <MotionRulesEditor settings={settings}/>
       <Card className="p-5"><h2 className="text-sm font-semibold">Independent motion systems</h2><p className="mt-2 text-sm leading-relaxed text-[#616161]">The existing testimonial marquee, footer marquee, menus and Icon Studio effects are not changed by this master switch. The new system respects reduced-motion preferences and does not animate admin forms.</p><div className="mt-3 flex flex-wrap gap-3"><Link className="text-sm font-medium underline" href="/admin/content/testimonials">Testimonial settings</Link><Link className="text-sm font-medium underline" href="/admin/settings/icons">Icon Studio</Link></div></Card>
       <div className="flex justify-end"><button type="submit" className={btnDark}>Save animation settings</button></div>
     </form></>;

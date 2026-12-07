@@ -22,13 +22,13 @@ export function CourseCard({ course }: { course: CourseCardData }) {
   }
 
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-panel bg-card p-5 transition duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0 sm:p-6">
+    <article data-public-card="course" className="group flex h-full min-w-0 flex-col rounded-panel bg-card">
       <div className="relative">
         <Link href={detailHref} aria-label={"View " + course.title + " course details"} className="block">
-          <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-card bg-page">
-            {course.image ? <img src={course.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-brand/10 text-brand"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={52}/></div>}
+          <div className="site-card-media mb-4 aspect-[4/3] w-full overflow-hidden rounded-card bg-page">
+            {course.image ? <img src={course.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-brand/10 text-brand"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={52}/></div>}
           </div>
-          <h3 className="flex items-start gap-2 text-lg font-semibold leading-snug tracking-tight"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={21} className="mt-0.5 text-brand"/><span className="min-w-0">{course.title}</span></h3>
+          <h3 className="site-card-heading flex items-start gap-2 text-lg font-semibold leading-snug tracking-tight"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={21} className="mt-0.5 text-brand"/><span className="min-w-0">{course.title}</span></h3>
         </Link>
         {course.admissionOpen && (
           <span className="absolute right-2 top-2 flex overflow-hidden rounded-full text-[10px] font-bold uppercase tracking-wide">
@@ -37,7 +37,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
           </span>
         )}
       </div>
-      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{course.summary}</p>
+      <p className="site-card-copy mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{course.summary}</p>
       {course.duration && <p className="mt-auto pt-4 text-xs font-medium uppercase tracking-wide text-muted"><SiteText name="copy_training_course_card_duration" />{" "}{course.duration}</p>}
       <div className={course.duration ? "mt-4 flex flex-wrap gap-2" : "mt-auto flex flex-wrap gap-2 pt-4"}>
         <Link href={detailHref} data-cta={"course-details-" + course.slug} className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-brand/30"><SiteText name="copy_training_course_card_view_details" /></Link>
@@ -48,7 +48,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
           <div><h2 className="text-xl font-semibold"><SiteText name="copy_training_course_card_course_enquiry" /></h2><p className="mt-1 text-sm text-muted"><SiteText name="copy_training_course_card_share_your_details_and_we_will_get_back_to_you" /></p></div>
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close enquiry form" className="rounded-full p-2 hover:bg-white"><X size={20} /></button>
         </div>
-        {formVisible && <CourseEnquiryForm course={course} />}
+        {formVisible && <CourseEnquiryForm course={{slug:course.slug,title:course.title}} />}
       </dialog>
     </article>
   );

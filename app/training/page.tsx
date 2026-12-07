@@ -83,7 +83,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
     <nav className={`${container} ${styles.chapters}`} aria-label="Training sections">{chapters.map(c => <a href={`#${c.id}`} key={c.id}>{c.label}<ArrowDown size={13} aria-hidden="true" /></a>)}</nav>
     <section id="courses" className={`${container} ${section}`} aria-labelledby="training-courses">
       <header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_training_courses_find_your_next_skill" /></p><h2 id="training-courses"><SiteText name="copy_training_courses_courses" /></h2></div><p><SiteText name="copy_training_courses_explore_course_details_duration_and_admission_availabi" /></p></header>
-      <TrainingCatalogue courses={courses} />
+      <TrainingCatalogue courses={courses.map(({slug,title,summary,duration,image,admissionOpen,iconMode,iconName,iconUrl})=>({slug,title,summary,duration,image,admissionOpen,iconMode,iconName,iconUrl}))} />
     </section>
     <TrainingStudentShowcase projects={studentProjects} logo={cfg.logoImage} />
     {problems.length > 0 && <section id="learning-challenges" className={styles.whiteSection} aria-labelledby="training-challenges"><div className={`${container} ${section} ${styles.split}`}>

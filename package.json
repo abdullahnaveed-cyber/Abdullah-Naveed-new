@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/solar-library-hotfix.cjs && node scripts/generate-solar-icons.mjs && node scripts/check-todo.mjs",
+    "prebuild": "node scripts/solar-library-hotfix.cjs && node scripts/prepare-solar.mjs && node scripts/check-todo.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -20,8 +20,11 @@
     "check:hosting": "node scripts/check-hosting.mjs",
     "cron:self-host": "node scripts/run-host-cron.mjs",
     "measure:host": "node scripts/measure-host.mjs",
-    "predev": "node scripts/solar-library-hotfix.cjs && node scripts/generate-solar-icons.mjs",
-    "icons:prepare": "node scripts/solar-library-hotfix.cjs && node scripts/generate-solar-icons.mjs"
+    "predev": "node scripts/solar-library-hotfix.cjs && node scripts/prepare-solar.mjs",
+    "icons:prepare": "node scripts/solar-library-hotfix.cjs && node scripts/prepare-solar.mjs",
+    "icons:vendor": "node scripts/solar-library-hotfix.cjs && node scripts/prepare-solar.mjs --vendor",
+    "icons:verify": "node scripts/prepare-solar.mjs --verify-only",
+    "test:quality-phase2": "node scripts/test-quality-phase2.cjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -48,12 +51,12 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/pdfkit": "0.17.2",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.16.0",
     "eslint-config-next": "^15.1.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.2",
-    "@types/pdfkit": "0.17.2"
+    "typescript": "^5.7.2"
   }
 }

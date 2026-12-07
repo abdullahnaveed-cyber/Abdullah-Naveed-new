@@ -5,16 +5,16 @@ import type { StudentProject } from '@/lib/student-portfolio-policy';
 
 export function StudentProjectImage({project,logo,detail=false}:{project:StudentProject;logo?:string;detail?:boolean}) {
   const mark=safeCardImage(logo);
-  return <div className={`relative overflow-hidden rounded-xl bg-page ${detail?'':'aspect-[4/3]'}`}>
+  return <div className={`site-card-media relative overflow-hidden rounded-xl bg-page ${detail?'':'aspect-[4/3]'}`}>
     <img src={`/api/student-portfolio/${encodeURIComponent(project.id)}/image`} alt={`${project.title} by ${project.student}`} loading={detail?'eager':'lazy'} decoding="async" className={detail?'mx-auto block max-h-[70dvh] w-full object-contain':'block h-full w-full object-contain'} />
     {project.branding&&<div className="pointer-events-none absolute bottom-2 right-2 flex max-w-[75%] items-center gap-2 rounded-md bg-white/90 px-2 py-1 text-[10px] font-medium text-[#242424] shadow-sm sm:text-xs">{mark&&<img src={mark} alt="" className="h-5 max-w-[72px] object-contain"/>}<span>Training showcase</span></div>}
   </div>;
 }
 export function StudentProjectCards({projects,logo}:{projects:StudentProject[];logo?:string}) {
-  return <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{projects.map(p=><li key={p.id} className="flex min-w-0 flex-col rounded-panel bg-card p-4 shadow-sm sm:p-5">
+  return <ul className="site-card-grid grid sm:grid-cols-2 lg:grid-cols-3">{projects.map(p=><li key={p.id} data-public-card="student-project" className="flex min-w-0 flex-col rounded-panel bg-card">
     <Link href={`/student-portfolio/${encodeURIComponent(p.id)}`} aria-label={`View ${p.title} by ${p.student}`} className="block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><StudentProjectImage project={p} logo={logo}/></Link>
     <div className="mt-4 flex flex-wrap items-center gap-2"><span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand-dark">{p.course}</span>{p.featured&&<span className="text-xs text-muted">Featured project</span>}</div>
-    <h3 className="mt-3 break-words text-xl font-semibold tracking-tight">{p.title}</h3><p className="mt-1 text-sm font-medium text-muted">Created by {p.student}</p><p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">{p.summary}</p>
+    <h3 className="site-card-heading mt-3 break-words text-xl font-semibold tracking-tight">{p.title}</h3><p className="mt-1 text-sm font-medium text-muted">Created by {p.student}</p><p className="site-card-copy mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">{p.summary}</p>
     <Link className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-brand-dark hover:underline" href={`/student-portfolio/${encodeURIComponent(p.id)}`}>Explore project <ArrowUpRight size={16}/></Link>
   </li>)}</ul>;
 }
