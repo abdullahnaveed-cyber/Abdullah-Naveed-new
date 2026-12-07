@@ -6,6 +6,8 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin-auth';
 import { adminDb } from '@/lib/firebase-admin';
 import { auditContent } from '@/lib/admin-audit';
+import { IMPORT_BATCHES, commitImportBatch } from '@/lib/import-batches';
+import type { BatchChange } from '@/lib/import-batch-policy';
 import { importRevisionWriter, ImportRevisionLimit } from '@/lib/import-revisions';
 import { MAX_SERVICE_ROWS, MAX_SERVICE_FILE, validateServiceRow, serviceTitleKey, serviceSlug, type ServiceRow } from '@/lib/service-bulk-import';
 
@@ -29,7 +31,9 @@ export async function importServices(raw: unknown, options: unknown): Promise<Se
   let result:ServiceImportResult;
  try {
   const db=adminDb(),col=db.collection('services');
+  const batchId=db.collection(IMPORT_BATCHES).doc().id;
   result=await db.runTransaction(async tx=>{
+   const changes:BatchChange[]=[];
    const live=await tx.get(col),trash=await tx.get(db.collection('contentTrash').where('collection','==','services'));
    const existing=live.docs.map(doc=>({id:doc.id,data:doc.data()}));
    const archivedIds=new Set<string>(),archived:{id:string;data:Record<string,unknown>}[]=[];
@@ -46,15 +50,16 @@ export async function importServices(raw: unknown, options: unknown): Promise<Se
     const {row,id}=p.target;
     if(p.kind==='skip'){skipped.push(`${row.title} — ${p.reason}`);continue;}
     if(p.kind==='conflict'){conflicts.push(`${row.title} — ${p.reason}`);continue;}
-    if(p.kind==='create'){tx.create(col.doc(id),{...row,publishDetail:o.publishDetail===true,showWorkWithMe:o.showWorkWithMe===true,showConsulting:o.showConsulting===true,noindex:!(o.publishDetail===true&&o.allowIndexing===true),order:++maxOrder,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});added++;continue;}
+    if(p.kind==='create'){tx.create(col.doc(id),{...row,publishDetail:o.publishDetail===true,showWorkWithMe:o.showWorkWithMe===true,showConsulting:o.showConsulting===true,noindex:!(o.publishDetail===true&&o.allowIndexing===true),importBatchId:batchId,order:++maxOrder,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});changes.push({id,kind:'created'});added++;continue;}
     if(p.kind==='update'){
      const patch=contentPatch(row,SERVICE_CONTENT_FIELDS,mode);
      if(Object.entries(patch).every(([k,v])=>p.existing.data[k]===v)){skipped.push(`${row.title} — Already up to date`);continue;}
-     revision(p.existing.id,p.existing.data);
-     tx.update(col.doc(p.existing.id),{...patch,updatedAt:FieldValue.serverTimestamp()});updated++;
+     const revisionId=revision(p.existing.id,p.existing.data);
+     changes.push({id:p.existing.id,kind:'updated',revisionId});
+     tx.update(col.doc(p.existing.id),{...patch,importBatchId:batchId,updatedAt:FieldValue.serverTimestamp()});updated++;
     }
    }
-   if(added||updated)auditContent(tx,actor.uid,'content-edited','services');
+   if(added||updated){commitImportBatch(db,tx,batchId,'services',actor.uid,changes,mode);auditContent(tx,actor.uid,'content-edited','services');}
    return {added,updated,skipped,conflicts};
   });
  }catch(err){if(err instanceof ImportRevisionLimit)return {error:err.message};console.error('Service bulk import failed',err);return {error:'Import could not be confirmed. No partial transaction is committed. Retry the same file safely.'};}

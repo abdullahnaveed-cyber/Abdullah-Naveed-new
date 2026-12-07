@@ -10,5 +10,6 @@ export function importRevisionWriter(db:Firestore,tx:Transaction,collection:'cou
     if(bytes>800_000||total>6_000_000)throw new ImportRevisionLimit('The revision backup would be too large. Split this spreadsheet into smaller imports or reduce oversized images. No records were changed.');
     const ref=db.collection('contentHistory').doc(`${collection}--${id}`).collection('versions').doc();
     tx.create(ref,{snapshot,actor,reason:'bulk-import',createdAt:FieldValue.serverTimestamp()});
+    return ref.id;
   };
 }

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { pageMotionEnabled, motionEffect, type MotionSection, type SiteMotionSettings } from '@/lib/site-motion-policy';
+import { namedMotionSections, pageMotionEnabled, motionEffect, type MotionSection, type SiteMotionSettings } from '@/lib/site-motion-policy';
 
 // Never hide server-rendered content or animate modal/menu/form controls.
 const excluded='[data-motion-ignore], [data-ui-admin], dialog, form, nav, [role="dialog"], [role="alert"], #testimonials, #client-feedback, [class*="testimonial-marquee"], .footer-marquee-window, .public-hero, .site-page-hero, [aria-hidden="true"], [hidden], [inert]';
@@ -30,6 +30,8 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
     const mobile=window.matchMedia('(max-width: 640px)');
     const disabled=()=>media.matches||(!settings.mobile&&mobile.matches);
     const section=(el:HTMLElement,kind:'hero'|'reveal'):MotionSection=>kind==='hero'?'hero':el.matches('h2')?'headings':el.matches('figure,[data-motion-media]')?'media':'cards';
+    const namedRules=namedMotionSections.filter(rule=>rule.path===pathname);
+    const effectFor=(el:HTMLElement,kind:'hero'|'reveal')=>motionEffect(settings,section(el,kind),namedRules.find(rule=>el.closest(rule.selector))?.key);
     const observed=new Set<HTMLElement>();
     const seen=new WeakSet<HTMLElement>();
     const touched=new Set<HTMLElement>();
@@ -40,9 +42,9 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
       if(el instanceof HTMLElement&&touched.has(el)){el.removeAttribute('data-site-enter');el.removeAttribute('data-motion-variant');el.removeAttribute('data-motion-effect');el.style.removeProperty('--site-motion-delay');if(!el.hasAttribute('data-site-card'))touched.delete(el);}
     }
     function mark(el:HTMLElement,kind:'hero'|'reveal',delay=0){
-      if(seen.has(el)||motionEffect(settings,section(el,kind))==='off')return;
+      if(seen.has(el)||effectFor(el,kind)==='off')return;
       seen.add(el);touched.add(el);
-      el.setAttribute('data-motion-effect',motionEffect(settings,section(el,kind)));
+      el.setAttribute('data-motion-effect',effectFor(el,kind));
       el.style.setProperty('--site-motion-delay',`${delay}ms`);
       el.setAttribute('data-site-enter',kind);
       el.setAttribute('data-motion-variant',el.matches('.public-hero-portrait,.site-page-hero-panel')?'media':el.matches('h1,h2')?'heading':el.matches('figure,[data-motion-media]')?'project':'card');
@@ -67,8 +69,8 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
         let parent=el.parentElement, nested=false;
         while(parent&&parent!==root){if(cards.has(parent)){nested=true;break;}parent=parent.parentElement;}
         if(nested)continue;
-        if(hover&&motionEffect(settings,section(el,'reveal'))!=='off'&&cards.has(el)&&!el.matches('figure')&&!el.hasAttribute('data-site-card')&&!el.querySelector('form,dialog[open],video,iframe')){el.setAttribute('data-site-card','true');touched.add(el);}
-        if(!reveal||!io||motionEffect(settings,section(el,'reveal'))==='off'||seen.has(el)||observed.has(el))continue;
+        if(hover&&effectFor(el,'reveal')!=='off'&&cards.has(el)&&!el.matches('figure')&&!el.hasAttribute('data-site-card')&&!el.querySelector('form,dialog[open],video,iframe')){el.setAttribute('data-site-card','true');touched.add(el);}
+        if(!reveal||!io||effectFor(el,'reveal')==='off'||seen.has(el)||observed.has(el))continue;
         const rect=el.getBoundingClientRect();
         if(!rect.width||!rect.height)continue;
         // Never replay items already scrolled past; visible and near-viewport cards can enter once.

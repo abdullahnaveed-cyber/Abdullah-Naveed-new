@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { importServices, type ServiceImportResult } from '@/app/admin/(protected)/content/service-import-actions';
 import { MAX_SERVICE_FILE, MAX_SERVICE_ROWS, parseServiceCsv, parseServiceSheet, type ServiceRow, type ServiceImportOptions } from '@/lib/service-bulk-import';
 import { Card, CardHeader, Notice, btnDark, input } from './ui';
@@ -54,7 +55,7 @@ export function ServiceBulkUpload() {
     } catch { setError('Import could not be confirmed. Select the file again and retry; matching services will be checked again.'); }
     finally { lock.current = false; setBusy(null); }
   }
-  return <Card className="mb-6" ><CardHeader title="Bulk upload services" />
+  return <Card className="mb-6" ><CardHeader title="Bulk upload services" action={<Link className="text-sm font-semibold underline" href="/admin/import-history">Batch history &amp; rollback</Link>} />
     <div id="service-bulk-upload" className="space-y-4 p-5 scroll-mt-24">
       <p className="text-sm text-[#616161]">Upload all your services at once. Excel and CSV columns are mapped automatically. New records are private drafts by default. Matching existing services can be updated; archived records are protected. Changes to existing published services may appear immediately.</p>
       <label className="block text-sm font-medium" htmlFor="service-file">Excel (.xlsx) or CSV (.csv)</label>

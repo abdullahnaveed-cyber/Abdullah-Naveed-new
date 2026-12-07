@@ -27,7 +27,7 @@ export function CourseBulkUpload(){
   catch{setError('Import could not be confirmed. Select the file again and retry; matching courses will be checked again.');}finally{lock.current=false;setBusy(null);}
  }
  return <Card className="mb-6"><CardHeader title="Bulk upload courses"/><div id="course-bulk-upload" className="space-y-4 p-5 scroll-mt-24">
-  <Link href="/admin/course-visibility" className="inline-flex text-sm font-semibold underline">Manage course visibility &amp; import revisions</Link>
+  <Link href="/admin/course-visibility" className="inline-flex text-sm font-semibold underline">Manage course visibility &amp; import revisions</Link> <Link href="/admin/import-history" className="ml-3 inline-flex text-sm font-semibold underline">Batch history &amp; rollback</Link>
   <p className="text-sm text-[#616161]">Import courses from one Excel or CSV file. Matching existing courses can be updated. New courses can be imported as drafts. Updates to existing public courses may appear immediately. Previous content is saved before a matched record is updated.</p>
   <label htmlFor="course-file" className="block text-sm font-medium">Excel (.xlsx) or CSV (.csv)</label><input id="course-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className={input} disabled={!!busy} onChange={e=>void load(e.currentTarget.files?.[0])}/>
   <p className="text-xs text-[#616161]">Up to {MAX_COURSE_ROWS} courses per file, 1 MB. Required: Course name and Short description. Optional: URL, Duration, Overview, Audience, Learning outcomes, Class format, Topics, Meta title, Meta description, Focus keyword, Admission open.</p>

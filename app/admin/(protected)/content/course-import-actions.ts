@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin-auth';
 import { adminDb } from '@/lib/firebase-admin';
 import { auditContent } from '@/lib/admin-audit';
+import { IMPORT_BATCHES, commitImportBatch } from '@/lib/import-batches';
+import type { BatchChange } from '@/lib/import-batch-policy';
 import { importRevisionWriter, ImportRevisionLimit } from '@/lib/import-revisions';
 import { slugify } from '@/lib/slug';
 import { MAX_COURSE_ROWS, MAX_COURSE_FILE, validateCourseRow, courseTitleKey, type CourseRow } from '@/lib/course-bulk-import';
@@ -24,7 +26,9 @@ export async function importCourses(raw:unknown,options:unknown):Promise<CourseI
  let result:CourseImportResult;
  try {
   const db=adminDb(),col=db.collection('courses');
+  const batchId=db.collection(IMPORT_BATCHES).doc().id;
   result=await db.runTransaction(async tx=>{
+   const changes:BatchChange[]=[];
    const live=await tx.get(col),trash=await tx.get(db.collection('contentTrash').where('collection','==','courses'));
    const existing=live.docs.map(doc=>({id:doc.id,data:doc.data()}));
    const archivedIds=new Set<string>(),archived:{id:string;data:Record<string,unknown>}[]=[];
@@ -41,17 +45,18 @@ export async function importCourses(raw:unknown,options:unknown):Promise<CourseI
     const {row,id}=p.target;
     if(p.kind==='skip'){skipped.push(`${row.title} — ${p.reason}`);continue;}
     if(p.kind==='conflict'){conflicts.push(`${row.title} — ${p.reason}`);continue;}
-    if(p.kind==='create'){tx.create(col.doc(id),{...row,hidden:o.createDrafts===true,admissionOpen:row.admissionOpen??(o.defaultAdmissionOpen===true),order:++maxOrder,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});added++;continue;}
+    if(p.kind==='create'){tx.create(col.doc(id),{...row,hidden:o.createDrafts===true,admissionOpen:row.admissionOpen??(o.defaultAdmissionOpen===true),importBatchId:batchId,order:++maxOrder,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});changes.push({id,kind:'created'});added++;continue;}
     if(p.kind==='update'){
      const patch=contentPatch(row,COURSE_CONTENT_FIELDS,mode);
      // Preserve legacy course URLs derived from the old title when no explicit slug was stored.
      if(typeof p.existing.data.slug!=='string'||!p.existing.data.slug) patch.slug=slugFor(p.existing.data,p.existing.id);
      if(Object.entries(patch).every(([k,v])=>p.existing.data[k]===v)){skipped.push(`${row.title} — Already up to date`);continue;}
-     revision(p.existing.id,p.existing.data);
-     tx.update(col.doc(p.existing.id),{...patch,updatedAt:FieldValue.serverTimestamp()});updated++;
+     const revisionId=revision(p.existing.id,p.existing.data);
+     changes.push({id:p.existing.id,kind:'updated',revisionId});
+     tx.update(col.doc(p.existing.id),{...patch,importBatchId:batchId,updatedAt:FieldValue.serverTimestamp()});updated++;
     }
    }
-   if(added||updated)auditContent(tx,actor.uid,'content-edited','courses');
+   if(added||updated){commitImportBatch(db,tx,batchId,'courses',actor.uid,changes,mode);auditContent(tx,actor.uid,'content-edited','courses');}
    return {added,updated,skipped,conflicts};
   });
  }catch(err){if(err instanceof ImportRevisionLimit)return {error:err.message};console.error('Course bulk import failed',err);return {error:'Import could not be confirmed. No partial transaction is committed. Retry the same file safely.'};}
