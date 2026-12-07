@@ -23,8 +23,11 @@ import { COPY_KEYS, type CopyKey } from "@/lib/site-copy";
 import { publicDynamicPages } from "@/lib/dynamic-page-store";
 import { pagePath } from "@/lib/dynamic-page-policy";
 import { StudioChrome } from "@/components/page-studio/StudioChrome";
+import { readSiteMotion } from "@/lib/site-motion";
+import { SiteMotion } from "@/components/ui/SiteMotion";
 import "./globals.css";
 import "./ui-experience.css";
+import "./site-motion.css";
 
 // Every font the admin can choose is loaded here. The choice sets --font-sans on <html>.
 const instrument = Instrument_Sans({ subsets: ["latin"], style: ["normal", "italic"], display: "swap", variable: "--font-f-instrument" });
@@ -49,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [cfg, integrations, icons, iconStudio, studioPages] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons(), readIconStudio(),publicDynamicPages().catch(()=>[])]);
+  const [cfg, integrations, icons, iconStudio, studioPages, siteMotion] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons(), readIconStudio(),publicDynamicPages().catch(()=>[]),readSiteMotion()]);
   const tracking = trackingIds(cfg, integrations, {ga4:process.env.NEXT_PUBLIC_GA_ID,clarity:process.env.NEXT_PUBLIC_CLARITY_ID});
   const font = FONT_OPTIONS.some((f) => f.value === cfg.fontChoice) ? cfg.fontChoice : "instrument";
   const chrome=studioPages.filter(p=>!p.showHeader||!p.showFooter).map(p=>({path:pagePath(p.slug),showHeader:p.showHeader,showFooter:p.showFooter}));
@@ -62,7 +65,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${instrument.variable} ${inter.variable} ${poppins.variable} ${dm.variable} ${pixel.variable}`}
       style={{ "--font-sans": `var(--font-f-${font})` } as CSSProperties}
     >
-      <body className="font-sans">
+      <body className="font-sans" data-site-motion={siteMotion.enabled?"on":"off"} data-motion-preset={siteMotion.preset} data-motion-speed={siteMotion.speed} data-motion-hover={siteMotion.hover?"on":"off"}>
         <style dangerouslySetInnerHTML={{ __html: themeCss(cfg) + spacingCss(cfg) }} />
         <a
           href="#main"
@@ -74,6 +77,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteCopyProvider values={Object.fromEntries(COPY_KEYS.map(key => [key, cfg[key]])) as Record<CopyKey, string>}>
         <StudioChrome rules={chrome} part="header"><Nav logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} extraLinks={links}/></StudioChrome>
         <main id="main" tabIndex={-1}>{children}</main>
+        <SiteMotion settings={siteMotion} />
         <HideOnAdmin><StudioChrome rules={chrome} part="footer"><Footer /></StudioChrome></HideOnAdmin>
         <HideOnAdmin><CookieNotice trackingOn={Object.values(tracking).some(Boolean)} /></HideOnAdmin>
         {enabled(integrations,"chat") && process.env.ANTHROPIC_API_KEY && <HideOnAdmin><ChatWidget name={integrations.chatName} welcome={integrations.chatWelcome} /></HideOnAdmin>}

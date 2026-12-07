@@ -26,16 +26,22 @@ export function isManualIconName(v:unknown):v is string {return isIconName(v)||(
  edit('components/icons/SmartIcon.tsx',s=>{
   s=replace(s,'import {resolveIcon,type IconContext,type IconName,type SmartIconFields}', 'import {resolveIcon,isManualIconName,type IconContext,type IconName,type SmartIconFields}','SmartIcon');
   s=replace(s,'import {resolveStudioIcon,type IconKey}', 'import {assetFor,resolveStudioIcon,type IconKey,type IconStyle}','SmartIcon');
-  s=replace(s,' const custom=url&&!(theme.overrides[key]?.name&&resolveStudioIcon(theme,key).asset)?url:undefined;',` const direct=fields.iconMode==='manual'&&isManualIconName(fields.iconName)&&fields.iconName.startsWith('solar:')?fields.iconName.slice(6):null;
+  if(!s.includes('const direct=fields.iconMode')) s=replace(s,' const custom=url&&!(theme.overrides[key]?.name&&resolveStudioIcon(theme,key).asset)?url:undefined;',` const direct=fields.iconMode==='manual'&&isManualIconName(fields.iconName)&&fields.iconName.startsWith('solar:')?fields.iconName.slice(6):null;
  // Record-level manual artwork takes precedence over semantic artwork replacements.
  // Theme color, hover, size and motion still apply. In legacy mode fall back to the existing semantic icon.
  const styles:IconStyle[]=[theme.style,'bold-duotone','line-duotone','bold','linear','outline','broken'];
  const directAsset=direct&&theme.style!=='legacy'?styles.map(style=>assetFor(direct,style)).find(Boolean):null;
  if(directAsset){const choice={asset:directAsset,color:theme.color,size:theme.size,motion:theme.motion,...(theme.hoverColor?{hoverColor:theme.hoverColor}:{})};const appearance=iconAppearance(choice);const dimension=choice.size??size;return <span className={\`inline-flex shrink-0 items-center justify-center \${className}\`} aria-hidden="true"><svg viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" {...appearance} focusable="false" data-solar-icon={directAsset}><use href={\`/solar-icons/\${directAsset}.svg#icon\`} width="24" height="24"/></svg></span>;}
  const custom=url&&!(theme.overrides[key]?.name&&resolveStudioIcon(theme,key).asset)?url:undefined;`,'SmartIcon');
+  s=replace(s,"import {iconAppearance} from './icon-appearance';", "import {iconAppearance} from './icon-appearance';\nimport {ReliableSolarIcon} from './ReliableSolarIcon';",'SmartIcon reliable artwork');
+  s=replace(s,'<svg viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" {...appearance} focusable="false" data-solar-icon={directAsset}><use href={`/solar-icons/${directAsset}.svg#icon`} width="24" height="24"/></svg>', '<ReliableSolarIcon asset={directAsset} width={dimension} height={dimension} {...appearance} focusable="false" aria-hidden="true" fallback={<Icon size={24} aria-hidden="true" style={{color:"inherit"}}/>}/>','SmartIcon reliable manual artwork');
   return s;
  });
- edit('components/admin/SmartIconPicker.tsx',s=>{if(!s.includes('export function SmartIconPicker(')||!s.includes('name="iconName"'))throw Error('Unexpected SmartIconPicker version.');return fs.readFileSync(source,'utf8');});
+ edit('components/icons/FilledIcons.tsx',s=>{
+  s=replace(s,"import {iconAppearance} from './icon-appearance';", "import {iconAppearance} from './icon-appearance';\nimport {ReliableSolarIcon} from './ReliableSolarIcon';",'FilledIcons reliable import');
+  return replace(s,'return <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" {...appearance} focusable={props.focusable??\'false\'} aria-hidden={props[\'aria-hidden\']??(title||props[\'aria-label\']?undefined:true)} data-solar-icon={choice.asset} data-studio-icon={key}>{title&&<title>{title}</title>}<use href={`/solar-icons/${choice.asset}.svg#icon`} width="24" height="24"/></svg>;', 'return <ReliableSolarIcon {...props} asset={choice.asset} width={dimension} height={dimension} {...appearance} focusable={props.focusable??\'false\'} aria-hidden={props[\'aria-hidden\']??(title||props[\'aria-label\']?undefined:true)} data-studio-icon={key} label={title} fallback={<Fallback size={24} aria-hidden="true" focusable="false"/>}/>;','FilledIcons reliable renderer');
+ });
+ edit('components/admin/SmartIconPicker.tsx' ,s=>{if(!s.includes('export function SmartIconPicker(')||!s.includes('name="iconName"'))throw Error('Unexpected SmartIconPicker version.');return fs.readFileSync(source,'utf8');});
  const changes=[...edits].filter(([,v])=>v.original!==v.next);if(!changes.length){console.log('Solar library hotfix: already applied.');process.exit(0);}
  const backup=fs.mkdtempSync(path.join(os.tmpdir(),'solar-library-backup-'));
  for(const [p,v] of changes){const b=path.join(backup,path.relative(root,p));fs.mkdirSync(path.dirname(b),{recursive:true});fs.writeFileSync(b,v.original);}
