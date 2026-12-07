@@ -2,6 +2,7 @@ import { cache } from "react";
 import { readSeoFields } from "./seo-fields";
 import { readIconFields, type SmartIconFields } from "./smart-icons";
 // Public content readers. Only public records saved in Firestore are returned.
+import { courseImageSource, publicCourseVisible } from "./course-image-policy";
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 import { slugify } from "./slug";
@@ -21,10 +22,22 @@ import { testimonialStatus } from "./testimonial-visibility";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
-async function read<T>(name: string, map: (d: DocumentData, id: string) => T): Promise<T[] | null> {
+// Project only the fields each list reader uses. Keep legacy records without order fields.
+const serviceFields = ['title','text','description','slug','iconMode','iconName','iconUrl','icon','seoTitle','seoDescription','showConsulting','showWorkWithMe','publishDetail'];
+const faqFields = ['q','a','showHome','showConsulting','showTraining'];
+const projectedFields:Record<string,string[]> = {
+ testimonials:['quote','name','role','audience','showConsulting','image','videoUrl','videoLayout','videoShape','videoPoster','hidden','rating'],
+ batches:['course','start','notes'], work:['title','client','summary','href','image','category','challenge','strategy','execution','results','hideOnHome','seoTitle','seoDescription'],
+ affiliations:['name','status','logo','href','hidden'],faqs:faqFields,seoFaqs:['q','a'],
+ problems:['title','text','icon','iconMode','iconName','iconUrl','forBusiness','forStudents'],services:serviceFields,
+};
+const serviceDetailFields=[...serviceFields,'overview','audience','deliverables','process','image','imageAlt','noindex','expertInsight','keyTakeaways','serviceReferences','serviceAnswers'];
+async function read<T>(name: string, map: (d: DocumentData, id: string) => T, fields=projectedFields[name], flag?:string): Promise<T[] | null> {
   if (!firebaseConfigured) return null;
   try {
-    const snap = await adminDb().collection(name).get();
+    const col=adminDb().collection(name);
+    const query=flag?col.where(flag,"==",true):col;
+    const snap = await (fields?query.select(...new Set([...fields,"order"])):query).get();
     if (snap.empty) return null;
     return snap.docs
       .map((doc) => ({ o: typeof doc.data().order === "number" ? doc.data().order : 0, v: map(doc.data(), doc.id) }))
@@ -36,12 +49,12 @@ async function read<T>(name: string, map: (d: DocumentData, id: string) => T): P
   }
 }
 const courseSlug = (d:DocumentData,id:string) => str(d.slug) || slugify(str(d.title)) || id;
-const courseVisible = (d:DocumentData) => d.hidden !== true && d.published !== false && d.visible !== false;
+const courseVisible = publicCourseVisible;
 // Explicit public allowlist: never return the private topics field, even on detail pages.
 function mapCourse(d:DocumentData,id:string,includeBody=false):Course {
   return { ...readIconFields(d), ...readSeoFields(d), slug: courseSlug(d,id),
     title: str(d.title), summary: str(d.summary), duration: str(d.duration),
-    image: str(d.image) || undefined, overview: str(d.overview) || undefined, audience: str(d.audience) || undefined,
+    image: courseImageSource(id,d.image), overview: str(d.overview) || undefined, audience: str(d.audience) || undefined,
     outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean), delivery: str(d.delivery) || undefined, admissionOpen: d.admissionOpen === true,
     ...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
@@ -88,7 +101,7 @@ export async function getAffiliations(): Promise<Affiliation[]> {
   return mergeAffiliations([], saved ?? []);
 }
 export async function getFaqs(page: "home" | "consulting" | "training"): Promise<Faq[]> {
-  const all = (await read<Faq>("faqs", (d) => ({q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,}))) ?? [];
+  const all = (await read<Faq>("faqs", (d) => ({q: str(d.q), a: str(d.a), home: d.showHome === true, consulting: d.showConsulting === true, training: d.showTraining === true,}),faqFields,({home:"showHome",consulting:"showConsulting",training:"showTraining"})[page])) ?? [];
   return all.filter((f) => f[page]);
 }
 function mapService(d: DocumentData, id: string): Service {
@@ -101,8 +114,8 @@ function mapServiceDetail(d: DocumentData,id:string,includeBody=false): ServiceD
   if(!service.detailPath) return null;
   return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true,expertInsight:str(d.expertInsight),keyTakeaways:str(d.keyTakeaways).split("\n").map(v=>v.trim()).filter(Boolean),references:serviceReferences(d.serviceReferences),answers:parseServiceAnswers(d.serviceAnswers).items,...(includeBody?{richBody:str(d.richBody)||undefined}:{})};
 }
-export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {return ((await read<Service>("services",mapService)) ?? []).filter(s=>s[page]);}
-export async function getServicePages(): Promise<ServiceDetail[]> {return ((await read<ServiceDetail|null>("services",mapServiceDetail)) ?? []).filter((s):s is ServiceDetail=>s!==null);}
+export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {return ((await read<Service>("services",mapService,serviceFields,page==="consulting"?"showConsulting":"showWorkWithMe")) ?? []).filter(s=>s[page]);}
+export async function getServicePages(): Promise<ServiceDetail[]> {return ((await read<ServiceDetail|null>("services",mapServiceDetail,serviceDetailFields,"publishDetail")) ?? []).filter((s):s is ServiceDetail=>s!==null);}
 export async function getServicePage(handle:string): Promise<ServiceDetail | null> {
   const id=serviceRouteId(handle);if(!id||!firebaseConfigured)return null;
   try {const doc=await adminDb().collection("services").doc(id).get();const data=doc.data();return data?mapServiceDetail(data,id,true):null;}

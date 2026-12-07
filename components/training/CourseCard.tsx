@@ -14,6 +14,8 @@ export type CourseCardData = SmartIconFields & Pick<Course, "slug" | "title" | "
 export function CourseCard({ course }: { course: CourseCardData }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [formVisible, setFormVisible] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | undefined>();
+  const cover = course.image && course.image !== failedImage ? course.image : undefined;
   const detailHref = "/training/" + encodeURIComponent(course.slug);
 
   function openEnquiry() {
@@ -26,7 +28,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
       <div className="relative">
         <Link href={detailHref} aria-label={"View " + course.title + " course details"} className="block">
           <div className="site-card-media mb-4 aspect-[4/3] w-full overflow-hidden rounded-card bg-page">
-            {course.image ? <img src={course.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-brand/10 text-brand"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={52}/></div>}
+            {cover ? <img src={cover} alt="" loading="lazy" decoding="async" onError={() => setFailedImage(cover)} className="h-full w-full object-cover" /> : <div aria-hidden="true" className="grid h-full place-items-center bg-brand/10 text-brand"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={52}/></div>}
           </div>
           <h3 className="site-card-heading flex items-start gap-2 text-lg font-semibold leading-snug tracking-tight"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={21} className="mt-0.5 text-brand"/><span className="min-w-0">{course.title}</span></h3>
         </Link>

@@ -4,7 +4,7 @@ import {mediaId,validateMedia} from '@/lib/media-policy';
 import {imageMime} from '@/lib/media-admin-policy';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
-const headers={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
+const headers={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow'};
 const unavailable=()=>new Response(null,{status:404,headers});
 export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params;

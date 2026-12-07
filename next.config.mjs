@@ -32,6 +32,8 @@ const nextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        // Baseline CSP restricts embedding and base tags, without restricting existing scripts or integrations.
+        ...(process.env.CSP_BASELINE_DISABLED === 'true' ? [] : [{ key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'" }]),
         ...reportOnly,
       ] },
       { source: '/api/cron/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
