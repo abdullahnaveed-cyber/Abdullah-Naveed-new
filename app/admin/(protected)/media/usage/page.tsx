@@ -3,7 +3,8 @@ import {notFound} from 'next/navigation';
 import {FieldPath} from 'firebase-admin/firestore';
 import {adminDb} from '@/lib/firebase-admin';
 import {requireAdmin} from '@/lib/admin-auth';
-import {mediaId,validateMedia} from '@/lib/media-policy';
+import {mediaId} from '@/lib/media-policy';
+import {readLibraryImage} from '@/lib/media-assets';
 import {listCursor} from '@/lib/admin-list-policy';
 import {usageCollections,usageCollection,USAGE_PAGE_SIZE,matchingFields,usageRecordHref} from '@/lib/media-usage-policy';
 import {Card,PageHeader,btnLight,btnDark,input} from '@/components/admin/ui';
@@ -11,7 +12,7 @@ export const dynamic='force-dynamic';
 export default async function UsagePage({searchParams}:{searchParams:Promise<{id?:string;collection?:string;after?:string}>}){
  await requireAdmin();const p=await searchParams;if(!mediaId(p.id))notFound();
  const id=p.id,key=usageCollection(p.collection)?p.collection:'courses';const db=adminDb();
- const media=(await db.collection('adminMedia').doc(id).get()).data();const asset=media&&validateMedia(media.name,media.image);if(!asset)notFound();
+ const asset=await readLibraryImage(db,id);if(!asset)notFound();
  let q=db.collection(key).select('title','name','caption','student',...usageCollections[key]).orderBy(FieldPath.documentId()).limit(USAGE_PAGE_SIZE+1);if(listCursor(p.after))q=q.startAfter(p.after);
  const snap=await q.get(),rows=snap.docs.slice(0,USAGE_PAGE_SIZE);
  const matches=rows.flatMap(doc=>{const d=doc.data();const fields=matchingFields(key,d,asset.image);return fields.length?[{id:doc.id,title:String(d.title||d.name||d.caption||doc.id),fields}]:[];});

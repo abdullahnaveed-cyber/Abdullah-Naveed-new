@@ -1,6 +1,7 @@
 import {getAdmin} from '@/lib/admin-auth';
 import {adminDb} from '@/lib/firebase-admin';
-import {mediaId,validateMedia} from '@/lib/media-policy';
+import {mediaId} from '@/lib/media-policy';
+import {readLibraryImage} from '@/lib/media-assets';
 import {imageMime} from '@/lib/media-admin-policy';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -10,8 +11,7 @@ export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  if(!mediaId(id)||!await getAdmin())return unavailable();
  try{
-  const doc=await adminDb().collection('adminMedia').doc(id).get(),raw=doc.data();
-  const image=raw&&validateMedia(raw.name,raw.image);
+  const image=await readLibraryImage(adminDb(),id);
   if(!image)return unavailable();const mime=imageMime(image.image);if(!mime)return unavailable();
   const bytes=Buffer.from(image.image.slice(image.image.indexOf(',')+1),'base64');
   const download=new URL(req.url).searchParams.get('download')==='1';
