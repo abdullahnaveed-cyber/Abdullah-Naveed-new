@@ -28,6 +28,7 @@ import { SiteMotion } from "@/components/ui/SiteMotion";
 import "./globals.css";
 import "./ui-experience.css";
 import "./site-motion.css";
+import "./ui-icon-contrast.css";
 
 // Every font the admin can choose is loaded here. The choice sets --font-sans on <html>.
 const instrument = Instrument_Sans({ subsets: ["latin"], style: ["normal", "italic"], display: "swap", variable: "--font-f-instrument" });
