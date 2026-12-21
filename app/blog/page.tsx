@@ -22,7 +22,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const q = await searchParams;
   const page = typeof q.page === "string" && /^\d{1,6}$/.test(q.page) ? Math.max(1,Number(q.page)) : 1;
   const meta = await buildPageMetadata("blog", { description, path: q.q||q.category?"/blog":blogHref("","",page), pageNumber: q.q||q.category?1:page });
-  return q.q||q.category ? { ...meta, robots: { index:false, follow:!NOINDEX } } : meta;
+  const posts = await getPosts();
+  return q.q||q.category||posts.length===0 ? { ...meta, robots: { index:false, follow:!NOINDEX } } : meta;
 }
 export default async function BlogPage({ searchParams }: Props) {
   const [posts,page,query] = await Promise.all([getPosts(),getPage("blog"),searchParams]);

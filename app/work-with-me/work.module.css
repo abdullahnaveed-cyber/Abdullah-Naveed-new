@@ -55,7 +55,7 @@
 .icon { display:grid; place-items:center; flex:none; width:3rem; height:3rem; border-radius:50%; background:rgb(var(--brand-rgb) / .13); color:var(--brand-dark); transition:background-color .22s,color .22s; }
 .service p,.step p,.fit p:not(.eyebrow),.summary,.projectClient,.reviewer p { margin-top:.55rem; color:var(--muted); font-size:.94rem; line-height:1.65; white-space:pre-line; }
 .service,.projectCard { transition:background-color .25s,border-color .25s,transform .25s; }
-.service:hover,.projectCard:hover { background:color-mix(in srgb,var(--brand) 10%,var(--card)); border-color:rgb(var(--brand-rgb) / .5); transform:translateY(-2px); }
+.service[data-has-link="true"]:hover,.projectCard:hover { background:color-mix(in srgb,var(--brand) 10%,var(--card)); border-color:rgb(var(--brand-rgb) / .5); transform:translateY(-2px); }
 .service:hover .icon,.step:hover .icon { color:#fff; background:var(--brand-dark); }
 .archive { background:color-mix(in srgb,var(--brand) 4%,var(--card)); }
 .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }

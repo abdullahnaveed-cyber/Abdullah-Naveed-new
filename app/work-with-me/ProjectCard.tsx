@@ -14,7 +14,7 @@ export function WorkProjectCard({ project:w }: { project:WorkItem }) {
   const detail=workPath(w.id), external=safeLink(w.href);
   return <li className={s.projectCard}>
     {detail?<Link href={detail} aria-label={`View ${w.title}`} className={s.projectMedia}><ProjectVisual project={w}/></Link>:<ProjectVisual project={w}/>}
-    <div className={s.projectCopy}>{w.category&&<p className={s.eyebrow}>{w.category}</p>}<h3>{w.title}</h3>{w.client&&<p className={s.projectClient}>{w.client}</p>}{w.summary&&<p className={s.summary}>{w.summary}</p>}
+    <div className={s.projectCopy}>{w.category&&<p className={s.eyebrow}>{w.category}</p>}<h3>{w.title}</h3>{w.client&&<p className={s.projectClient}>{w.client}</p>}{w.summary&&!/^[-\u2013\u2014.]+$/.test(w.summary.trim())&&<p className={s.summary}>{w.summary}</p>}
       {detail?<Link href={detail} className={s.textLink}><SiteText name="copy_work_hero_and_navigation_view_case_study" />{" "}<ArrowUpRight size={17} aria-hidden="true"/></Link>:external?<a href={external} className={s.textLink}><SiteText name="copy_work_hero_and_navigation_view_project" />{" "}<ArrowUpRight size={17} aria-hidden="true"/></a>:null}
     </div>
   </li>;

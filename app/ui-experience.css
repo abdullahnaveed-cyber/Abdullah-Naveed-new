@@ -91,7 +91,7 @@
 #main { min-width: 0; scroll-margin-top: 5.5rem; }
 #main :where(h1,h2,h3) { overflow-wrap: anywhere; }
 #main :where(p,a,li) { overflow-wrap: break-word; }
-#main :where(section[id],h2[id],h3[id]) { scroll-margin-top: 6rem; }
+#main :where(section[id],h2[id],h3[id],[id="book"],[id="message"],[id="enroll"]) { scroll-margin-top: 7.5rem; }
 #main :where(button, a, input, textarea, select, summary):focus-visible { scroll-margin-block: 6rem 5rem; }
 #main :where(textarea) { resize: vertical; }
 #main :where(img, video, iframe) { max-width: 100%; }
@@ -111,7 +111,7 @@
 .site-footer .site-footer-social:focus-visible { background: var(--footer-accent, #CC991D); color: var(--footer-bg, #1a1a1a); }
 .site-footer .footer-marquee-controls, .site-footer .footer-marquee-control { display: none; }
 @media (prefers-reduced-motion: reduce) { .site-footer .site-footer-social { transition: none; transform: none; } }
-.site-footer .footer-legal { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+.site-footer .footer-legal { padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 767px) {
   .site-footer .footer-nav-link { min-height: 44px; }
   [data-ui-admin] .admin-page-actions > *, [data-ui-admin] .admin-record-save > * { min-height: 44px; }
@@ -151,12 +151,12 @@
 
 /* Release 07.2: shared hero text flow. Preserve portrait and original name tint. */
 .public-hero-reflow { min-height: max(100svh, 38rem); }
-.public-hero-heading { padding-top: clamp(10rem, 31svh, 22rem); }
+.public-hero-heading { padding-top: clamp(7.5rem, 17svh, 12rem); }
 .public-hero-greeting { margin: 0 0 .45rem .12em; font-size: clamp(1.25rem, 3.1vw, 2.65rem); }
 .public-hero-description { margin: .85rem 0 0 .12em; overflow-wrap: anywhere; }
 .public-hero-role-flow { padding-top: 1.5rem; margin-right: 1.25rem; padding-bottom: 2rem; }
 @media (min-width: 768px) {
-  .public-hero-heading { padding-top: clamp(10rem, 31svh, 24rem); }
+  .public-hero-heading { padding-top: clamp(7.5rem, 17svh, 13rem); }
   .public-hero-description { max-width: min(20rem, 30vw); }
   .public-hero-role-flow { margin-right: 2.5rem; padding-bottom: 3rem; }
 }
@@ -284,3 +284,8 @@
 @media (min-width: 1024px) {
   .site-page-hero.site-page-hero .site-page-hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); }
 }
+
+/* Audit 2026-12-21 fixes: readable gold text, marquee pause, tap targets. */
+#main .text-brand { color: var(--brand-dark); }
+.footer-marquee-window:focus-within .footer-marquee { animation-play-state: paused; }
+#main summary { min-height: 44px; }

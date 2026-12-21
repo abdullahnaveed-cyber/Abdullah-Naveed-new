@@ -64,7 +64,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
           <div className={styles.heroCopy}>
             <p className={`${styles.eyebrow} site-page-hero-eyebrow`}><SiteText name="copy_training_training_training_practical_digital_skills" /></p>
             <h1 id="training-heading">{cfg.trainingTitle}</h1>
-            <p className={`${styles.intro} site-page-hero-intro`}>{cfg.trainingIntro}</p>
+            <p className={`${styles.intro} site-page-hero-intro`}>{cfg.trainingIntro.replace(/\bI teach (?:four|\d+) courses\b/i, `I teach ${courses.length} courses`)}</p>
             <div className={`${styles.actions} site-page-hero-actions`}><a href="#courses" className={styles.primary}><SiteText name="copy_training_training_explore_courses" />{" "}<ArrowDown size={18} aria-hidden="true" /></a><Link href={enroll} data-cta="training-hero" className={styles.secondary}><SiteText name="copy_training_training_enroll_now" />{" "}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
             <div className={styles.stats}>
               <div><strong>{courses.length}</strong><span><SiteText name="copy_training_training_listed_courses" /></span></div><div><strong>{open.length}</strong><span><SiteText name="copy_training_training_admissions_open" /></span></div>

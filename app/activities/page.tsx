@@ -23,7 +23,8 @@ const archiveUrl = (category: string, q: string) => {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const metadata = await buildPageMetadata("activities", { description });
   const query = await searchParams;
-  if (query.category || query.q) return { ...metadata, robots: { index: false, follow: !NOINDEX } };
+  const items = await getActivities();
+  if (query.category || query.q || items.length===0) return { ...metadata, robots: { index: false, follow: !NOINDEX } };
   return metadata;
 }
 function ActivityImage({ activity, eager = false }: { activity: Activity; eager?: boolean }) {

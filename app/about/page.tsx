@@ -37,15 +37,26 @@ function Section({ id, title, children, label }: { id: string; title: ReactNode;
   </section>;
 }
 
+const MONTHS: Record<string, number> = { january:0, february:1, march:2, april:3, may:4, june:5, july:6, august:7, september:8, october:9, november:10, december:11, jan:0, feb:1, mar:2, apr:3, jun:5, jul:6, aug:7, sep:8, sept:8, oct:9, nov:10, dec:11 };
+function dateValue(v: string): number {
+  const t = v.trim().toLowerCase();
+  if (!t || /present|current|now/.test(t)) return Number.MAX_SAFE_INTEGER;
+  const year = Number(t.match(/\d{4}/)?.[0] ?? 0);
+  const month = MONTHS[t.match(/[a-z]+/)?.[0] ?? ""] ?? 0;
+  return year * 12 + month;
+}
 function Timeline({ roles, current }: { roles: RoleItem[]; current: boolean }) {
+  const sorted = [...roles].sort((a, b) => dateValue(b.start) - dateValue(a.start));
+  const nowValue = new Date().getFullYear() * 12 + new Date().getMonth();
   return <ol className={styles.timeline}>
-    {roles.map((r, i) => {
+    {sorted.map((r, i) => {
+      const stillCurrent = current && (!r.end.trim() || dateValue(r.end) >= nowValue);
       const period = r.start ? [r.start, r.end || (current ? "Present" : "")].filter(Boolean).join(" – ") : r.end;
       return <li key={`${r.org}-${r.role}-${i}`} className={styles.timelineItem}>
         <div className={styles.timelineMeta}>
           <span className={styles.timelineDot} aria-hidden="true" />
           {period && <span className={styles.period}>{period}</span>}
-          {current && <span className={styles.currentTag}><SiteText name="copy_about_hero_and_navigation_current_role" /></span>}
+          {stillCurrent && <span className={styles.currentTag}><SiteText name="copy_about_hero_and_navigation_current_role" /></span>}
         </div>
         <article className={styles.roleCard}>
           <h3>{r.role || r.org}</h3>
@@ -167,7 +178,7 @@ export default async function AboutPage() {
       <div className={styles.cvBand}><span className={styles.recordIcon}><BriefcaseBusiness size={24} aria-hidden="true" /></span><div><h3><SiteText name="copy_about_cv_my_professional_profile" /></h3><p><SiteText name="copy_about_cv_view_my_full_cv_or_download_the_latest_pdf" /></p></div><Button href="/cv" data-cta="about-cv"><SiteText name="copy_about_cv_view_and_download_cv" />{" "}<ArrowDownToLine size={16} aria-hidden="true" /></Button></div>
     </Section>}
 
-    <CtaBand title={cfg.workTitle || "Want to work together?"} text={cfg.workIntro || "Tell me what you're working on and I'll suggest a next step."} cta={{ label: "Book Free Call", href: "/contact#book", id: "about-band" }} />
+    <CtaBand title={cfg.workTitle || "Want to work together?"} text={cfg.workIntro || "Tell me what you're working on and I'll suggest a next step."} cta={{ label: "Request a call", href: "/contact#book", id: "about-band" }} />
   
       <PublicGeoSection pageKey="about" />
     </div>;
