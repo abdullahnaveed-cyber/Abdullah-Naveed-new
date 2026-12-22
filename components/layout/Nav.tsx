@@ -90,7 +90,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
       <nav ref={navRef} aria-label="Main" className="mx-auto max-w-7xl px-3 sm:px-5 md:px-8">
         <div data-ui-nav-row data-scrolled={scrolled} className="flex min-h-16 items-center justify-between gap-2 px-3 py-1.5 sm:gap-4 sm:px-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link href="/" className="flex min-w-0 flex-1 items-center self-center text-base font-semibold tracking-tight xl:w-full xl:max-w-[240px] xl:justify-self-start">
-            {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-h-14 min-h-10 max-w-full object-contain object-left" /> : <span className="truncate">{site.wordmark}</span>}
+            {logo ? <img loading="eager" src={logo} alt={site.wordmark} fetchPriority="high" decoding="async" style={{ height: logoHeight, width: "auto" }} className="block max-h-14 min-h-10 max-w-full object-contain object-left" /> : <span className="truncate">{site.wordmark}</span>}
           </Link>
 
           {/* One glass surface surrounds logo, links and booking CTA. */}

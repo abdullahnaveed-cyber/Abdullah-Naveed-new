@@ -11,7 +11,7 @@ function TintedImage({src,size,iconKey}:{src:string;size:number;iconKey:IconKey}
  const id=`smart-icon-${useId().replace(/[^\w-]/g,'')}`;const choice=resolveStudioIcon(useIconTheme(),iconKey);const dimension=choice.size??size;const appearance=iconAppearance(choice,undefined,undefined,'relative inline-flex shrink-0');
  return <span className={appearance.className} aria-hidden="true" data-studio-icon={iconKey} style={{...appearance.style,width:dimension,height:dimension}}>
   <svg width="0" height="0" className="absolute pointer-events-none" focusable="false"><defs><filter id={id} colorInterpolationFilters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 0 1" result="ink"/><feComposite in="ink" in2="SourceAlpha" operator="in" result="mask"/><feFlood floodColor="currentColor" result="theme"/><feComposite in="theme" in2="mask" operator="in"/></filter></defs></svg>
-  <img src={src} alt="" width={dimension} height={dimension} className="h-full w-full object-contain" style={{filter:`url("#${id}")`}}/>
+  <img decoding="async" loading="lazy" src={src} alt="" width={dimension} height={dimension} className="h-full w-full object-contain" style={{filter:`url("#${id}")`}}/>
  </span>;
 }
 export function SmartIcon({title,context='service',secondary='',fields={},legacyUrl,size=24,className=''}:{title:string;context?:IconContext;secondary?:string;fields?:SmartIconFields;legacyUrl?:string|null;size?:number;className?:string}){

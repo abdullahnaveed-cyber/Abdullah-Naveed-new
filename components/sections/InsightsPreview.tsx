@@ -17,7 +17,7 @@ export async function InsightsPreview() {
     <p className="mb-6 text-sm text-muted"><SiteText name="copy_home_insights_practical_insights_on_branding_ai_marketing_and_e_comm" /></p>
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{posts.map(p => <li key={p.slug}>
       <Link href={`/blog/${p.slug}`} className="flex h-full min-w-0 flex-col rounded-panel bg-card p-5 transition hover:-translate-y-1 motion-reduce:hover:translate-y-0 md:p-6">
-        {p.image ? <img src={p.image} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-card object-cover" /> : <div className="mb-4 grid aspect-video place-items-center rounded-card bg-page text-brand-dark" aria-hidden="true"><Newspaper size={36} /></div>}
+        {p.image ? <img decoding="async" src={p.image} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-card object-cover" /> : <div className="mb-4 grid aspect-video place-items-center rounded-card bg-page text-brand-dark" aria-hidden="true"><Newspaper size={36} /></div>}
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{p.category}</p>
         <h3 className="mt-2 text-lg font-semibold tracking-tight">{p.title}</h3>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{p.description}</p>

@@ -48,7 +48,7 @@ export async function Footer() {
           <Link href="/" className="inline-block max-w-full" aria-label={`${site.wordmark} — Home`}>
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-w-full object-contain object-left" />
+              <img decoding="async" loading="lazy" src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-w-full object-contain object-left" />
             ) : (
               <span className="text-lg font-semibold">{site.wordmark}</span>
             )}
@@ -125,7 +125,7 @@ export async function Footer() {
         className="footer-legal relative z-10 flex items-center justify-center px-5 pb-10 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
-        <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<Link href="/privacy" className="ml-2 underline underline-offset-2">Privacy Policy</Link><Link href="/terms" className="ml-2 underline underline-offset-2">Terms of Use</Link>{studioLinks.map(p=><Link key={p.slug} href={pagePath(p.slug)} className="ml-2 underline underline-offset-2">{p.title}</Link>)}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>
+        <p>{"© "}{new Date().getFullYear()}{" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<Link href="/privacy" className="ml-2 underline underline-offset-2">Privacy Policy</Link><Link href="/terms" className="ml-2 underline underline-offset-2">Terms of Use</Link>{studioLinks.map(p=><Link key={p.slug} href={pagePath(p.slug)} className="ml-2 underline underline-offset-2">{p.title}</Link>)}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>
       </div>
 
       <div

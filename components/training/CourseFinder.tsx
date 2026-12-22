@@ -10,6 +10,10 @@ export type CourseFinderCourse = {
   title: string;
   summary?: string;
   duration?: string;
+  feePkr?: number | null;
+  discountedFeePkr?: number | null;
+  nextBatch?: string;
+  mode?: string;
   admissionOpen?: boolean;
 };
 
@@ -226,13 +230,14 @@ export function CourseFinder({ courses = [] }: { courses?: CourseFinderCourse[] 
               </p>
               <h3 className={styles.resultTitle}>{result.course.title}</h3>
               {result.course.duration && <p className={styles.duration}>Duration: {result.course.duration}</p>}
+              <p className={styles.duration}>{result.course.discountedFeePkr || result.course.feePkr ? `Fee: Rs ${(result.course.discountedFeePkr ?? result.course.feePkr)?.toLocaleString()}` : "Fee: ask on enquiry"}{result.course.nextBatch ? ` · Next batch: ${result.course.nextBatch}` : ""}{result.course.mode ? ` · ${result.course.mode}` : ""}</p>
               <p className={styles.why}>{result.why}</p>
               <div className={styles.actions}>
                 <Link href={`/training/${encodeURIComponent(result.course.slug)}`} className={styles.primary}>
                   View course <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
                 <Link
-                  href={`/training?course=${encodeURIComponent(result.course.slug)}#enroll`}
+                  href={`/apply?course=${encodeURIComponent(result.course.slug)}`}
                   className={styles.secondary}
                 >
                   Enquire now <ArrowUpRight size={16} aria-hidden="true" />

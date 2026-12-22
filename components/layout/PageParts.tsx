@@ -52,7 +52,7 @@ export function CardGrid({ items, cols = 3 }: { items: { title: string; text: st
           )}
           {i.image && (
             <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-card">
-              <img src={i.image} alt={i.title} className="h-full w-full object-cover" />
+              <img decoding="async" loading="lazy" src={i.image} alt={i.title} className="h-full w-full object-cover" />
             </div>
           )}
           <h3 className="text-lg font-semibold tracking-tight">{i.title}</h3>

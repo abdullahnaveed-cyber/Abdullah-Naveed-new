@@ -48,6 +48,8 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
       el.style.setProperty('--site-motion-delay',`${delay}ms`);
       el.setAttribute('data-site-enter',kind);
       el.setAttribute('data-motion-variant',el.matches('.public-hero-portrait,.site-page-hero-panel')?'media':el.matches('h1,h2')?'heading':el.matches('figure,[data-motion-media]')?'project':'card');
+      // Safety: never leave an element stuck mid-animation.
+      window.setTimeout(()=>{if(el.isConnected&&el.hasAttribute('data-site-enter')){el.removeAttribute('data-site-enter');el.removeAttribute('data-motion-variant');el.removeAttribute('data-motion-effect');el.style.removeProperty('--site-motion-delay');}},(settings.durationMs||980)+delay+600);
     }
     function scan(){
       if(!root||disabled())return;
@@ -75,6 +77,9 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
         if(!rect.width||!rect.height)continue;
         // Never replay items already scrolled past; visible and near-viewport cards can enter once.
         if(rect.bottom<=0){seen.add(el);continue;}
+        // Already in viewport on load/refresh: animate immediately instead of
+        // waiting on the observer (refresh/restored-scroll race left items stuck).
+        if(rect.top<window.innerHeight*0.92){mark(el,'reveal',0);continue;}
         observed.add(el);io.observe(el);
       }
     }

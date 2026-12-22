@@ -39,3 +39,14 @@ button.readLink { min-height:44px; padding:.25rem 0; }
 @keyframes slide { from { transform:translateX(0); } to { transform:translateX(-50%); } }
 @media(max-width:640px) { .movingCard{ width:min(82vw,340px); min-width:240px; padding:1.1rem; } .group{gap:.85rem;padding-right:.85rem;} .animated{gap:.65rem;} }
 @media(prefers-reduced-motion:reduce) { .track { animation:none; } .row { overflow-x:auto; scrollbar-width:thin; } }
+
+/* 2026-12-23 alignment: equal-height cards, aligned identity/text/foot. */
+.staticGrid{align-items:stretch;grid-auto-rows:1fr}
+.card{height:100%}
+.identity{min-height:3.25rem;align-items:center}
+.role{min-height:1.15rem}
+.quote{flex:1}
+.avatar{object-position:center top;background:rgb(var(--brand-rgb)/.1)}
+.group{align-items:stretch}
+.movingCard{height:auto}
+.section{padding-bottom:clamp(5.5rem,9vw,7.5rem)} /* clearance so WhatsApp float never covers card text */

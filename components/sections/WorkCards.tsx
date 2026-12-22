@@ -8,7 +8,7 @@ const cleanSummary = (v?: string) => {
   return /^[-\u2013\u2014.]+$/.test(t) ? "" : t;
 };
 export function WorkCards({items}:{items:WorkItem[]}){
- return <ul className="site-card-grid grid sm:grid-cols-2 lg:grid-cols-3">{items.map((w,i)=>{
+ return <ul className={`site-card-grid grid ${items.length===1?"max-w-xl":items.length===2?"sm:grid-cols-2 lg:max-w-4xl":"sm:grid-cols-2 lg:grid-cols-3"}`}>{items.map((w,i)=>{
  const detail=workPath(w.id),href=detail||w.href,summary=cleanSummary(w.summary);
  const initials=(w.client||w.title).split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
  return <li key={w.id??`${w.title}-${i}`} data-public-card="project" className="relative flex min-w-0 flex-col rounded-panel bg-card">

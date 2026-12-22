@@ -9,7 +9,7 @@ export function ActivityCards({ items }: { items: Activity[] }) {
     const image = publicImage(a.image);
     return <li key={a.slug} className="flex min-w-0 flex-col rounded-panel bg-card p-5 md:p-6">
       <Link href={`/activities/${a.slug}`} aria-label={`View ${a.title}`} className="mb-4 block overflow-hidden rounded-card">
-        {image ? <img src={image} alt={a.title} loading="lazy" className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center bg-page text-brand-dark"><SmartIcon title={a.title} secondary={a.category} context="activity" fields={a} size={36}/></div>}
+        {image ? <img decoding="async" src={image} alt={a.title} loading="lazy" className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center bg-page text-brand-dark"><SmartIcon title={a.title} secondary={a.category} context="activity" fields={a} size={36}/></div>}
       </Link>
       <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-dark"><SmartIcon title={a.title} secondary={a.category} context="activity" fields={a} size={18}/>{a.category}</p>
       <h3 className="text-lg font-semibold tracking-tight"><Link href={`/activities/${a.slug}`} className="hover:underline">{a.title}</Link></h3>

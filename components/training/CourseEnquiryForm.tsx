@@ -5,10 +5,10 @@ import { useId, useState, type FormEvent } from "react";
 import { Honeypot } from "@/components/forms/Honeypot";
 import { send, type Status } from "@/components/forms/send";
 
-type Props = { course: { slug: string; title: string } };
+type Props = { course: { slug: string; title: string }; batch?: string };
 const field = "w-full rounded-card border border-line bg-white px-4 py-3 text-sm";
 
-export function CourseEnquiryForm({ course }: Props) {
+export function CourseEnquiryForm({ course, batch }: Props) {
   const id = useId();
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
@@ -24,6 +24,7 @@ export function CourseEnquiryForm({ course }: Props) {
         name: String(form.get("name") ?? ""),
         phone: String(form.get("phone") ?? ""),
         courseSlug: course.slug,
+        topic: batch ? `${course.title} — batch ${batch}` : course.title,
         website: String(form.get("website") ?? ""),
       });
       setStatus("done");

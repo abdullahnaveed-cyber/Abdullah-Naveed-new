@@ -16,7 +16,7 @@ function Rating({ rating }: { rating?: number }) {
 }
 function Identity({ item }: {item: Testimonial}) {
   return <div className={styles.identity}>
-    {item.image ? <img src={item.image} alt="" loading="lazy" decoding="async" className={styles.avatar} /> : <span className={`${styles.avatar} ${styles.avatarFallback}`}><UserRound size={23} aria-hidden="true" /></span>}
+    {item.image ? <img src={item.image} alt="" width={104} height={104} loading="lazy" decoding="async" className={styles.avatar} /> : <span className={`${styles.avatar} ${styles.avatarFallback}`}><UserRound size={23} aria-hidden="true" /></span>}
     <div className="min-w-0"><p className={styles.name}>{item.name===item.name.toUpperCase()?item.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):item.name}</p>{item.role && <p className={styles.role}>{item.role}</p>}</div>
   </div>;
 }
@@ -56,7 +56,7 @@ export function TestimonialMarqueeClient({items,videoLabel,pauseOnHover=false}: 
   useEffect(()=>{if(active && dialog.current && !dialog.current.open)dialog.current.showModal();},[active]);
   const sorted=useMemo(()=>[...items].sort((a,b)=>(a.order??0)-(b.order??0)),[items]);
   const top=sorted.filter((_,i)=>i%2===0),bottom=sorted.filter((_,i)=>i%2===1);
-  const moving=sorted.length>=8 && !staticView && !reduced; // fewer reviews: static grid, no repeated faces in one viewport
+  const moving=sorted.length>=4 && !staticView && !reduced; // two-row marquee like the reference; very few reviews stay a static grid
   function open(item:Testimonial){previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setActive(item);}
   function close(){dialog.current?.close();}
   if(!sorted.length)return null;
@@ -89,6 +89,6 @@ export default function TestimonialsClient({items,pauseOnHover=false}: {items: T
       </div>}
     </header>
     <TestimonialMarqueeClient key={active} items={current} pauseOnHover={pauseOnHover}/>
-    <div className="mt-7 text-center"><Link href="/testimonials" className="inline-flex rounded-full border border-brand-dark px-5 py-3 text-sm font-semibold text-brand-dark transition hover:bg-brand/10">Leave a testimonial</Link></div>
+    <div className="mt-7 text-center"><Link href="/testimonials" className="inline-flex min-h-12 items-center rounded-full bg-brand px-6 py-3 text-sm font-bold text-[#171717] shadow-[0_10px_24px_-12px_rgb(var(--brand-rgb)/.9)] transition hover:bg-brand-dark hover:text-white">Leave a testimonial</Link></div>
   </section>;
 }

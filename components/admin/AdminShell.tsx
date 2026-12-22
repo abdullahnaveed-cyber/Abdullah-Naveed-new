@@ -15,6 +15,7 @@ const groups = [
     { label: "Profit calculator", href: "/admin/profit-calculator", icon: Wrench },
     { label: "Newsletter", href: "/admin/marketing", icon: Inbox },
     { label: "Books & readers", href: "/admin/books", icon: BookOpen },
+    { label: "Free resources", href: "/admin/resources", icon: Download },
   ] },
   { title: "Professional profile", items: [
     { label: "Work experience", href: "/admin/content/roles", icon: UserRound },

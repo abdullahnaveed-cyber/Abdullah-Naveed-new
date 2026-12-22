@@ -31,7 +31,7 @@ export function Faq({
         <div>
           <div className="space-y-3">
             {items.map((f, i) => (
-              <details key={i} className="group rounded-card bg-page p-5 open:bg-white open:shadow-sm open:ring-1 open:ring-line">
+              <details key={i} open={i===0} className="group rounded-card bg-page p-5 open:bg-white open:shadow-sm open:ring-1 open:ring-line">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <ChevronDown size={16} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />

@@ -18,7 +18,7 @@ export async function CertificationCard({ item }: { item: Certification }) {
     <li className="flex h-full flex-col rounded-panel bg-card p-5 md:p-6">
       {image ? <CertificateViewer image={image} title={item.title} issuer={item.issuer} credentialId={item.credentialId} logo={logo} verification={verification}/> : <span data-icon-badge="true" className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand/10 text-brand"><SmartIcon title={item.title} context="certification" fields={item} size={22}/></span>}
       <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
-      {(issuerLogo || item.issuer) && <div className="mt-2 flex items-center gap-2 text-sm text-muted">{issuerLogo && <img src={issuerLogo} alt="" loading="lazy" className="h-8 w-8 object-contain" />}{item.issuer}</div>}
+      {(issuerLogo || item.issuer) && <div className="mt-2 flex items-center gap-2 text-sm text-muted">{issuerLogo && <img decoding="async" src={issuerLogo} alt="" loading="lazy" className="h-8 w-8 object-contain" />}{item.issuer}</div>}
       {(item.issueDate || item.year) && <p className="mt-2 text-sm text-muted"><SiteText name="copy_about_certification_card_issued" />{" "}{item.issueDate ? activityDate(item.issueDate) : item.year}</p>}
       {item.credentialId && <p className="mt-1 break-all text-sm text-muted"><SiteText name="copy_about_certification_card_credential_id" />{" "}{item.credentialId}</p>}
       {item.details.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">{item.details.map((d,i) => <li key={i}>{d}</li>)}</ul>}

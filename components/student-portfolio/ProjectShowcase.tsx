@@ -7,7 +7,7 @@ export function StudentProjectImage({project,logo,detail=false}:{project:Student
   const mark=safeCardImage(logo);
   return <div className={`site-card-media relative overflow-hidden rounded-xl bg-page ${detail?'':'aspect-[4/3]'}`}>
     <img src={`/api/student-portfolio/${encodeURIComponent(project.id)}/image`} alt={`${project.title} by ${project.student}`} loading={detail?'eager':'lazy'} decoding="async" className={detail?'mx-auto block max-h-[70dvh] w-full object-contain':'block h-full w-full object-contain'} />
-    {project.branding&&<div className="pointer-events-none absolute bottom-2 right-2 flex max-w-[75%] items-center gap-2 rounded-md bg-white/90 px-2 py-1 text-[10px] font-medium text-[#242424] shadow-sm sm:text-xs">{mark&&<img src={mark} alt="" className="h-5 max-w-[72px] object-contain"/>}<span>Training showcase</span></div>}
+    {project.branding&&<div className="pointer-events-none absolute bottom-2 right-2 flex max-w-[75%] items-center gap-2 rounded-md bg-white/90 px-2 py-1 text-[10px] font-medium text-[#242424] shadow-sm sm:text-xs">{mark&&<img decoding="async" loading="lazy" src={mark} alt="" className="h-5 max-w-[72px] object-contain"/>}<span>Training showcase</span></div>}
   </div>;
 }
 export function StudentProjectCards({projects,logo}:{projects:StudentProject[];logo?:string}) {
