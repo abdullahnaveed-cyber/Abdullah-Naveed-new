@@ -34,6 +34,9 @@ export const EDIT_PAGES = [
   { id: "contact", label: "Contact", path: "/contact" },
   { id: "cv", label: "CV", path: "/cv" },
   { id: "faq", label: "SEO FAQs", path: "/faq" },
+  { id: "books", label: "Books", path: "/books" },
+  { id: "resources", label: "Free Resources", path: "/resources" },
+  { id: "apply", label: "Apply / Admission", path: "/apply" },
   { id: "global", label: "Whole site", path: "/" },
 ] as const;
 const originalPages: Record<string, string> = { hero: "home", paths: "home", about: "home", numbers: "home", method: "home", guide: "home", problems: "home", workCourses: "home", faq: "home", story: "about", consulting: "consulting", training: "training", work: "work", contact: "contact", brand: "global", spacing: "global", seo: "global" };
@@ -48,6 +51,9 @@ const collections: Record<string, { label: string; href: string }[]> = {
   contact: [{label:"Contact leads",href:"/admin/leads"},{label:"Booking and integrations",href:"/admin/integrations"}],
   cv: [{label:"CV Manager",href:"/admin/cv"},...records("roles","education","certifications","expertise","achievements","skills","work")],
   faq: records("faqs","seoFaqs"),
+  books: [{label:"Books, readers & payments",href:"/admin/books"}],
+  resources: [{label:"Free resources",href:"/admin/resources"}],
+  apply: [{label:"Applications (Leads)",href:"/admin/leads"}, ...records("courses")],
   global: [{label:"Page visibility",href:"/admin/content/pages"},{label:"Full site settings",href:"/admin/settings"}],
 };
 function records(...ids: string[]) { const names: Record<string,string> = { roles:"Experience",activityPhotos:"Activity galleries",seoFaqs:"SEO FAQs / bulk upload",posts:"Blog posts",work:"Selected work / case studies",faqs:"FAQs",problems:"Problem cards",affiliations:"Professional affiliations" };return ids.map(id=>({label:names[id] || id.charAt(0).toUpperCase()+id.slice(1),href:`/admin/content/${id}`})); }
@@ -57,6 +63,10 @@ const allSections: EditSection[] = [
   { id: "about-shared", page: "about", title: "Profile introduction and statistics", help: "Shared homepage profile and statistics. The work title and introduction are also used in the About final CTA.", keys: ["heroName", "heroImage", "aboutLead", "aboutRest", "workTitle", "workIntro", "stat1Value", "stat1Label", "stat2Value", "stat2Label", "stat3Value", "stat3Label", "stat4Value", "stat4Label"] },
   { id: "training-testimonials-shared", page: "training", title: "Student testimonials heading and labels", help: "Shared with the homepage testimonials carousel.", keys: ["copy_home_testimonials_testimonials", "copy_home_testimonials_what_people_say_about_me", "copy_home_testimonials_student"], manage: records("testimonials") },
   { id: "faq-shared", page: "faq", title: "FAQ page heading and introduction", help: "Shared FAQ labels; manage questions in the content module.", keys: ["faqHeading", "faqSubheading", "faqCta"] },
+  { id: "books-page", page: "books", title: "Books page: heading, points, steps & FAQs", help: "Edit the Books page hero, gold points (one per line), the 3 steps and the FAQ questions/answers. Books themselves are managed in Admin > Books & readers.", keys: ["booksEyebrow","booksTitle","booksIntro","booksPoints","booksStep1Title","booksStep1Text","booksStep2Title","booksStep2Text","booksStep3Title","booksStep3Text","booksFaqEyebrow","booksFaqHeading","booksFaqIntro","booksFaq1Q","booksFaq1A","booksFaq2Q","booksFaq2A","booksFaq3Q","booksFaq3A","booksFaq4Q","booksFaq4A"], manage: [{label:"Books, readers & payments",href:"/admin/books"}] },
+  { id: "reader-login", page: "books", title: "Reader login page text", help: "Heading, intro and help text on /books/login.", keys: ["readerLoginEyebrow","readerLoginTitle","readerLoginIntro","readerLoginHelp"] },
+  { id: "resources-page", page: "resources", title: "Resources page: heading & empty state", help: "Edit the Resources page heading/intro and the coming-soon text. Resources themselves are managed in Admin > Free resources.", keys: ["resourcesEyebrow","resourcesTitle","resourcesIntro","resourcesEmptyTitle","resourcesEmptyText"], manage: [{label:"Free resources",href:"/admin/resources"}] },
+  { id: "apply-page", page: "apply", title: "Apply / Admission page: heading, steps & FAQs", help: "Edit the Apply page heading, intro, steps (one per line), help text and FAQs. Applications arrive in Admin > Leads.", keys: ["applyEyebrow","applyTitle","applyIntro","applySteps","applyHelpText","applyFaqEyebrow","applyFaqHeading","applyFaqIntro","applyFaq1Q","applyFaq1A","applyFaq2Q","applyFaq2A","applyFaq3Q","applyFaq3A"], manage: [{label:"Applications (Leads)",href:"/admin/leads"}] },
   ...Object.entries(collections).map(([page, manage]) => ({ id: `records-${page}`, page, title: "Manage content & records", help: "Add, edit, remove and reorder database records in their existing admin module.", keys: [], manage })),
 ];
 // Combine legacy settings and new copy for the same visible section. Preserve IDs used by the existing preview.

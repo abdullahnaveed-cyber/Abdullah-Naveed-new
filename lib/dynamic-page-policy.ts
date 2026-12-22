@@ -5,7 +5,7 @@ export type Block = { kind:'p'|'h2'|'h3'|'ul'|'ol'|'quote'; runs:Run[] } | {kind
 export type PageContent = {title:string; slug:string; template:Template; blocks:Block[]; seoTitle:string; description:string; noindex:boolean; footer:boolean; menu?:boolean; showHeader?:boolean; showFooter?:boolean; updatedAt:number};
 export const PAGE_LIMIT = 180_000;
 // Static routes and public assets must never be shadowed by a database page.
-export const reservedSlugs = new Set(['home','about','activities','admin','api','blog','consulting','contact','cv','faq','media','newsletter','pages','profit-calculator','robots','search','services','site-edit','site-icon','sitemap','terms-of-use','privacy-policy','testimonials','training','work-with-me','public','solar-icons','page-templates','llms','icon','favicon']);
+export const reservedSlugs = new Set(['home','about','activities','admin','api','blog','consulting','contact','cv','faq','media','newsletter','pages','profit-calculator','robots','search','services','site-edit','site-icon','sitemap','terms-of-use','privacy-policy','testimonials','training','books','resources','apply','work-with-me','public','solar-icons','page-templates','llms','icon','favicon']);
 export const legalSlug=(slug:string)=>slug==='privacy'||slug==='terms';
 export function canCreateSlug(slug:unknown):slug is string{return validSlug(slug)&&!reservedSlugs.has(slug);}
 // Preserve old prefixed pages if their handles collide with static routes.
