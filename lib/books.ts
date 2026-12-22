@@ -41,7 +41,7 @@ function mapBook(id: string, d: Record<string, unknown>): Book {
   return {
     id, title: s(d.title), description: s(d.description), coverPath: s(d.coverPath),
     pdfPath: s(d.pdfPath), previewPdfPath: s(d.previewPdfPath), previewText: s(d.previewText),
-    previewPages: Math.max(0, Math.min(50, Math.floor(n(d.previewPages) ?? 0))),
+    previewPages: Math.max(1, Math.min(50, Math.floor(n(d.previewPages) || 5))), // default: first 5 pages free
     isFree: d.isFree === true, pricePkr: n(d.pricePkr),
     published: d.published === true, order: n(d.order) ?? 0,
   };
