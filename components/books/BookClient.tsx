@@ -80,7 +80,7 @@ export function AdminBookUpload({ bookId }: { bookId: string }) {
     if (!file) return; setMsg(`Uploading ${kind}…`);
     const fd = new FormData(); fd.set("bookId", bookId); fd.set("kind", kind); fd.set("file", file);
     const res = await fetch("/api/admin/books/upload", { method: "POST", body: fd }).catch(() => null);
-    setMsg(res?.ok ? `${kind} uploaded. Refresh to see the saved path.` : `Upload failed (${res?.status ?? "network"}). Check FIREBASE_STORAGE_BUCKET is set.`);
+    setMsg(res?.ok ? `${kind} uploaded. Refresh to see the saved path.` : `Upload failed (${res?.status ?? "network"}). Check Supabase book storage setup (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY, private "books" bucket) — see BOOKS-MODULE-GUIDE.md.`);
   }
   return <div className={styles.form}>
     <label>Book PDF (private, full book)<input type="file" accept="application/pdf" onChange={(e) => upload("pdf", e.target.files?.[0])} /></label>

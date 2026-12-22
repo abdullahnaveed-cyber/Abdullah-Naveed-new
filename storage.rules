@@ -1,4 +1,6 @@
 rules_version = '2';
+// OPTIONAL — only needed if you use the Firebase Storage fallback.
+// Default book storage is Supabase (free tier); see BOOKS-MODULE-GUIDE.md.
 // Book PDFs/covers are private. Only the server (Firebase Admin SDK, which
 // bypasses these rules) reads/writes them; assigned readers get the file
 // streamed through /api/books/[id]/file after a session + assignment check.

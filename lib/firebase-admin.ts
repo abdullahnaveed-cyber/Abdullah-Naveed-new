@@ -35,7 +35,9 @@ function app() {
 
 export const adminDb = () => getFirestore(app());
 export const adminAuth = () => getAuth(app());
-// Books PDFs/covers live in Storage under private paths; only the server
-// (Admin SDK) reads them. Bucket name comes from FIREBASE_STORAGE_BUCKET.
+// OPTIONAL fallback only: book files normally live in Supabase Storage
+// (free tier, lib/books-storage.ts) so no Firebase Blaze billing is needed.
+// Firebase Storage is used only if FIREBASE_STORAGE_BUCKET is set and
+// Supabase env vars are not.
 export const adminStorage = () => getStorage(app());
 export const storageConfigured = Boolean(process.env.FIREBASE_STORAGE_BUCKET);

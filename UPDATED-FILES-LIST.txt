@@ -1,10 +1,11 @@
-Updated files: 83
+Updated files: 85
 
 BOOKS-MODULE-GUIDE.md
 app/about/about.module.css
 app/about/page.tsx
 app/activities/page.tsx
 app/admin/(protected)/books/page.tsx
+app/api/admin/books/cover/route.ts
 app/api/admin/books/upload/route.ts
 app/api/books/[id]/cover/route.ts
 app/api/books/[id]/file/route.ts
@@ -73,6 +74,7 @@ components/ui/CountUp.tsx
 data/site.ts
 firestore.rules
 lib/admin-collections.ts
+lib/books-storage.ts
 lib/books.ts
 lib/content.ts
 lib/crawler-policy.ts
@@ -84,4 +86,4 @@ lib/site-copy.ts
 lib/smart-icons.ts
 storage.rules
 
-Extract over project root; files replace at exact paths. Includes audit/CSS/icon fixes, CourseFinder, Books module, button responsiveness.
+Extract over project root.

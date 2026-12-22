@@ -19,17 +19,41 @@
   set in Vercel: `SAFEPAY_PUBLIC_KEY`, `SAFEPAY_SECRET_KEY`, `SAFEPAY_ENV`.
   Until then the site honestly says card is coming soon and takes transfers.
 
-## Required setup (one time)
-1. Vercel env: `FIREBASE_STORAGE_BUCKET` = your Firebase Storage bucket
-   (Firebase console → Storage, e.g. `your-project.firebasestorage.app`).
-   Optional but recommended: `BOOKS_SESSION_SECRET` = a long random string.
-2. Firebase console: enable Storage if not enabled. Deploy `storage.rules`
-   and `firestore.rules` (both deny public access; server Admin SDK does
-   everything). Existing Firestore rules already deny all — books included.
-3. First book: Admin → Books & readers → Add book (title, description,
+## Required setup (one time) — FREE, no Firebase Blaze upgrade
+Book PDFs/covers are stored in **Supabase Storage (free tier)**. You do NOT
+need to upgrade Firebase to the Blaze billing plan. Firestore (books,
+readers, assignments, payment data) stays on the existing free Spark plan.
+
+1. Go to supabase.com → create a free account → **New project** (free plan,
+   no card needed). Pick any name/region and a database password (you will
+   not need that password for this website).
+2. In the Supabase project: **Storage → New bucket** → name it exactly
+   `books` → keep it **Private** (Public bucket OFF) → Create.
+3. **Project Settings → API**: copy **Project URL** and the
+   **service_role** secret key.
+4. In Vercel → your project → Settings → Environment Variables (Production),
+   add:
+   - `SUPABASE_URL` = the Project URL
+   - `SUPABASE_SERVICE_ROLE_KEY` = the service_role key
+     (secret — paste it only into Vercel, never send it in chat/WhatsApp)
+   - Optional: `SUPABASE_BOOKS_BUCKET` if you named the bucket differently
+     (default `books`), and `BOOKS_SESSION_SECRET` = a long random string.
+5. Redeploy the website on Vercel so the new env vars take effect.
+6. Firestore: keep `firestore.rules` deployed (deny public access; the
+   server does everything). `storage.rules` / `FIREBASE_STORAGE_BUCKET`
+   are NOT needed anymore — they are only an optional fallback if you ever
+   move to Firebase Blaze yourself.
+7. First book: Admin → Books & readers → Add book (title, description,
    free/paid, price, preview pages, preview text, Published) → Save →
    upload full PDF, preview PDF (ONLY free pages), and cover.
    Send the book PDF to Dash when ready if you want it prepared/checked.
+
+Free-tier note: Supabase free plan has storage and bandwidth limits that
+change over time — check supabase.com/pricing for current numbers. For a
+handful of book PDFs it is normally plenty; if the library grows large,
+that is when a paid tier would be considered. Files are streamed through
+the website server after login + assignment checks, so the private bucket
+is never publicly readable and the service key never reaches the browser.
 
 ## How a sale works
 Customer previews free pages → pays Sadapay/Nayapay/JazzCash → submits

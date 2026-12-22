@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/admin-auth";
-import { adminDb, adminStorage, storageConfigured } from "@/lib/firebase-admin";
+import { adminDb } from "@/lib/firebase-admin";
+import { BOOKS_STORAGE_SETUP_MESSAGE, booksStorageConfigured, uploadBookFile } from "@/lib/books-storage";
 export const dynamic = "force-dynamic";
-// Admin-only upload to private Storage paths: books/<id>/book.pdf etc.
+// Admin-only upload to private book storage (Supabase free tier by default):
+// books/<id>/pdf.pdf etc. No Firebase Blaze billing required.
 export async function POST(req: Request) {
   const admin = await getAdmin();
   if (!admin) return NextResponse.json({ error: "admin only" }, { status: 401 });
-  if (!storageConfigured) return NextResponse.json({ error: "FIREBASE_STORAGE_BUCKET not set" }, { status: 503 });
+  if (!booksStorageConfigured) return NextResponse.json({ error: BOOKS_STORAGE_SETUP_MESSAGE }, { status: 503 });
   const fd = await req.formData().catch(() => null);
   const bookId = String(fd?.get("bookId") ?? "");
   const kind = String(fd?.get("kind") ?? "");
@@ -18,8 +20,13 @@ export async function POST(req: Request) {
   if (file.size > 60 * 1024 * 1024) return NextResponse.json({ error: "max 60MB" }, { status: 413 });
   const ext = kind === "cover" ? (file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg") : "pdf";
   const path = `books/${bookId}/${kind}.${ext}`;
-  await adminStorage().bucket().file(path).save(Buffer.from(await file.arrayBuffer()), { contentType: file.type, resumable: false });
+  let storedPath: string;
+  try {
+    storedPath = await uploadBookFile(path, Buffer.from(await file.arrayBuffer()), file.type);
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "upload failed" }, { status: 502 });
+  }
   const field = kind === "pdf" ? "pdfPath" : kind === "previewPdf" ? "previewPdfPath" : "coverPath";
-  await adminDb().collection("books").doc(bookId).set({ [field]: path, updatedAt: new Date().toISOString() }, { merge: true });
-  return NextResponse.json({ ok: true, path });
+  await adminDb().collection("books").doc(bookId).set({ [field]: storedPath, updatedAt: new Date().toISOString() }, { merge: true });
+  return NextResponse.json({ ok: true, path: storedPath });
 }

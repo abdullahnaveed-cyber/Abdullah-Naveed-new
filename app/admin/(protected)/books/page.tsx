@@ -2,8 +2,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
-import { hashReaderPassword, listAccess, listBooks, listPaymentRequests, listReaders, priceLabel } from "@/lib/books";
+import Link from "next/link";
+import { deleteBookFile, hashReaderPassword, listAccess, listBooksAdmin, listPaymentRequests, listReaders, priceLabel } from "@/lib/books";
 import { AdminBookUpload } from "@/components/books/BookClient";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-lg border border-[#d8d8d8] px-3 py-2.5 text-sm";
@@ -27,6 +29,23 @@ async function saveBook(fd: FormData) {
     order: Number(str(fd, "order")) || 0,
     updatedAt: new Date().toISOString(),
   }, { merge: true });
+  revalidatePath("/admin/books"); revalidatePath("/books");
+  redirect("/admin/books");
+}
+async function deleteBook(fd: FormData) {
+  "use server"; await requireAdmin();
+  const id = str(fd, "bookId");
+  if (!id) redirect("/admin/books");
+  const ref = adminDb().collection("books").doc(id);
+  const snap = await ref.get(); const data = snap.data() ?? {};
+  // Remove reader assignments for this book, then best-effort storage cleanup
+  // (a leftover private file is harmless; a dangling assignment is not).
+  const access = await adminDb().collection("bookAccess").where("bookId", "==", id).get();
+  await Promise.all(access.docs.map((d) => d.ref.delete()));
+  await Promise.all([data.pdfPath, data.previewPdfPath, data.coverPath]
+    .filter((v): v is string => typeof v === "string" && Boolean(v))
+    .map((path) => deleteBookFile(path).catch(() => false)));
+  await ref.delete();
   revalidatePath("/admin/books"); revalidatePath("/books");
   redirect("/admin/books");
 }
@@ -94,11 +113,16 @@ async function decidePayment(fd: FormData) {
   revalidatePath("/admin/books"); redirect("/admin/books");
 }
 
-export default async function AdminBooksPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function AdminBooksPage({ searchParams }: { searchParams: Promise<{ error?: string; edit?: string }> }) {
   await requireAdmin();
-  const { error } = await searchParams;
-  const [books, readers, access, requests] = await Promise.all([listBooks(false), listReaders(), listAccess(), listPaymentRequests()]);
-  const bookTitle = (id: string) => books.find((b) => b.id === id)?.title ?? id;
+  const { error, edit } = await searchParams;
+  const [{ books, error: booksError }, readers, access, requests] = await Promise.all([
+    listBooksAdmin(),
+    listReaders().catch(() => []), listAccess().catch(() => []), listPaymentRequests().catch(() => []),
+  ]);
+  const editing = edit ? books.find((b) => b.id === edit) : undefined;
+  const displayTitle = (title: string) => title.trim() || "(Untitled book)";
+  const bookTitle = (id: string) => { const b = books.find((x) => x.id === id); return b ? displayTitle(b.title) : id; };
   const readerName = (id: string) => readers.find((r) => r.id === id)?.name ?? id;
   return <div className="grid gap-6">
     <div><h1 className="text-2xl font-bold">Books &amp; readers</h1>
@@ -106,32 +130,51 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
       {error && <p className="mt-2 font-semibold text-[#b3261e]">Check the reader details: login ID must be unique and password at least 6 characters.</p>}
     </div>
 
-    <section className={card}><h2 className="mb-4 text-lg font-bold">Add / edit book</h2>
-      <form action={saveBook} className="grid gap-4 md:grid-cols-2">
-        <label className={label}>Existing book (leave “New” to create)<select name="id" className={input} defaultValue=""><option value="">New book</option>{books.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
-        <label className={label}>Title *<input name="title" required className={input} /></label>
-        <label className={`${label} md:col-span-2`}>Description<textarea name="description" rows={3} className={input} /></label>
-        <label className={label}>Price (PKR, paid books)<input name="pricePkr" type="number" min="0" className={input} placeholder="e.g. 1499" /></label>
-        <label className={label}>Free preview pages/prompts count<input name="previewPages" type="number" min="0" max="50" className={input} placeholder="e.g. 5" /></label>
-        <label className={`${label} md:col-span-2`}>Free preview text (paste the free pages/prompts — shown publicly)<textarea name="previewText" rows={6} className={input} /></label>
-        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="isFree" /> Free book</label>
-        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="published" /> Published (visible on /books)</label>
-        <label className={label}>Sort order<input name="order" type="number" className={input} defaultValue="0" /></label>
-        <div><button className={btn}>Save book</button></div>
-      </form>
-      <p className="mt-3 text-sm text-[#5d6573]">After saving, upload the PDF / preview PDF / cover from the book list below. Preview PDF must contain ONLY the free pages.</p>
-    </section>
 
-    <section className={card}><h2 className="mb-4 text-lg font-bold">Books ({books.length})</h2>
-      {books.length === 0 ? <p className="text-sm text-[#5d6573]">No books yet. Add the first book above.</p> :
-      <div className="grid gap-4">{books.map((b) => <article key={b.id} className="rounded-xl border border-[#e3e3e3] p-4">
-        <div className="flex flex-wrap items-center gap-3"><strong>{b.title}</strong>
-          <span className="rounded-full bg-[#f2e5c6] px-3 py-1 text-xs font-bold">{b.isFree ? "Free" : priceLabel(b)}</span>
-          <span className="text-xs font-semibold">{b.published ? "Published" : "Draft"}</span>
-          <span className="text-xs text-[#5d6573]">PDF: {b.pdfPath || "not uploaded"} · Preview PDF: {b.previewPdfPath || "none"} · Cover: {b.coverPath || "none"}</span></div>
+    <section className={card}><div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-lg font-bold">All books ({books.length})</h2>
+      <a href="#book-form" className={btn2}>+ Add new book</a></div>
+      {booksError ? <p role="alert" className="rounded-xl border border-[#f0c9c6] bg-[#fdf0ef] p-4 text-sm font-semibold text-[#b3261e]">{booksError}</p>
+      : books.length === 0 ? <p className="text-sm text-[#5d6573]">No books yet. <a href="#book-form" className="font-bold underline">Add the first book below</a>, save it, then upload its PDF here.</p>
+      : <div className="grid gap-4">{books.map((b) => <article key={b.id} className="rounded-xl border border-[#e3e3e3] p-4">
+        <div className="flex flex-wrap items-start gap-4">
+          {b.coverPath
+            ? <img src={`/api/admin/books/cover?id=${encodeURIComponent(b.id)}`} alt="" width={64} height={88} className="h-[88px] w-16 rounded-lg border border-[#e3e3e3] object-cover" />
+            : <div aria-hidden className="flex h-[88px] w-16 items-center justify-center rounded-lg border border-dashed border-[#c9c9c9] bg-[#faf7ef] text-[10px] font-bold text-[#5d6573]">No cover</div>}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2"><strong>{displayTitle(b.title)}</strong>
+              <span className="rounded-full bg-[#f2e5c6] px-3 py-1 text-xs font-bold">{b.isFree ? "Free" : priceLabel(b)}</span>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${b.published ? "bg-[#e2f2e4] text-[#1c6b2a]" : "bg-[#eeeeee] text-[#5d6573]"}`}>{b.published ? "Published" : "Draft"}</span></div>
+            <p className="mt-2 text-xs text-[#5d6573]">ID: {b.id} · Sort order: {b.order} · Preview pages: {b.previewPages}</p>
+            <p className="mt-1 text-xs text-[#5d6573]">PDF: {b.pdfPath ? "uploaded" : "not uploaded"} · Preview PDF: {b.previewPdfPath ? "uploaded" : "none"} · Cover: {b.coverPath ? "uploaded" : "none"}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link href={`/admin/books?edit=${encodeURIComponent(b.id)}#book-form`} className={btn2}>Edit</Link>
+              {b.published && <Link href={`/books/${b.id}`} className={btn2}>View on site</Link>}
+              <form action={deleteBook}><input type="hidden" name="bookId" value={b.id} />
+                <ConfirmButton message={`Delete "${displayTitle(b.title)}" permanently? Its reader assignments will also be removed.`} className="rounded-full border border-[#b3261e] px-4 py-2 text-sm font-bold text-[#b3261e] hover:bg-[#b3261e] hover:text-white">Delete</ConfirmButton></form>
+            </div>
+          </div>
+        </div>
         <div className="mt-3 max-w-xl"><AdminBookUpload bookId={b.id} /></div>
       </article>)}</div>}
     </section>
+
+    <section id="book-form" className={card}><h2 className="mb-4 text-lg font-bold">{editing ? `Edit book: ${displayTitle(editing.title)}` : "Add / edit book"}</h2>
+      <form key={editing?.id ?? "new"} action={saveBook} className="grid gap-4 md:grid-cols-2">
+        <label className={label}>Existing book (leave “New” to create)<select name="id" className={input} defaultValue={editing?.id ?? ""}><option value="">New book</option>{books.map((b) => <option key={b.id} value={b.id}>{displayTitle(b.title)}</option>)}</select></label>
+        <label className={label}>Title *<input name="title" required className={input} defaultValue={editing?.title ?? ""} /></label>
+        <label className={`${label} md:col-span-2`}>Description<textarea name="description" rows={3} className={input} defaultValue={editing?.description ?? ""} /></label>
+        <label className={label}>Price (PKR, paid books)<input name="pricePkr" type="number" min="0" className={input} placeholder="e.g. 1499" defaultValue={editing?.pricePkr ?? ""} /></label>
+        <label className={label}>Free preview pages/prompts count<input name="previewPages" type="number" min="0" max="50" className={input} placeholder="e.g. 5" defaultValue={editing?.previewPages ?? ""} /></label>
+        <label className={`${label} md:col-span-2`}>Free preview text (paste the free pages/prompts — shown publicly)<textarea name="previewText" rows={6} className={input} defaultValue={editing?.previewText ?? ""} /></label>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="isFree" defaultChecked={editing?.isFree ?? false} /> Free book</label>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="published" defaultChecked={editing?.published ?? false} /> Published (visible on /books)</label>
+        <label className={label}>Sort order<input name="order" type="number" className={input} defaultValue={editing?.order ?? 0} /></label>
+        <div className="flex flex-wrap gap-2"><button className={btn}>{editing ? "Save changes" : "Save book"}</button>{editing && <Link href="/admin/books#book-form" className={btn2}>Cancel edit / new book</Link>}</div>
+      </form>
+      <p className="mt-3 text-sm text-[#5d6573]">After saving, upload the PDF / preview PDF / cover from the All books list above. Editing keeps already-uploaded files. Preview PDF must contain ONLY the free pages.</p>
+    </section>
+
 
     <section className={card}><h2 className="mb-4 text-lg font-bold">Payment requests ({requests.filter((r) => r.status === "pending").length} pending)</h2>
       {requests.length === 0 ? <p className="text-sm text-[#5d6573]">No payment requests yet.</p> :
@@ -168,7 +211,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <form action={assignBook} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="readerId" value={r.id} />
-            <label className={label}>Assign book<select name="bookId" className={input}>{books.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
+            <label className={label}>Assign book<select name="bookId" className={input}>{books.map((b) => <option key={b.id} value={b.id}>{displayTitle(b.title)}</option>)}</select></label>
             <button className={btn}>Assign</button>
           </form>
           <form action={resetReaderPassword} className="flex flex-wrap items-end gap-3">
