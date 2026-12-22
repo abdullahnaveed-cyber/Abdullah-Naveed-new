@@ -19,7 +19,7 @@
 .secondary:disabled { opacity:.45; cursor:not-allowed; }
 .summary { background:radial-gradient(ellipse at 100% 0%,rgb(var(--brand-rgb) / .3),transparent 70%),var(--navy); color:#fff; border-radius:1.25rem; padding:clamp(1.25rem,3vw,2rem); display:grid; gap:1rem; align-content:center; }
 .heroIcon,.guideIcon { width:3rem; height:3rem; display:inline-grid; place-items:center; border-radius:.9rem; color:var(--brand-dark); background:rgb(var(--brand-rgb) / .15); }
-.heroIcon { background:rgb(var(--brand-rgb) / .22); color:var(--brand); }
+.heroIcon { background:rgb(var(--brand-rgb) / .22); }
 .summaryLabel { color:#fff; font-size:.9rem; }
 .total { font-size:clamp(2.4rem,5vw,3.5rem); font-weight:600; line-height:1.15; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
 .summaryNote { color:#fff; opacity:.83; font-size:.83rem; line-height:1.5; border-top:1px solid #ffffff26; padding-top:.9rem; }

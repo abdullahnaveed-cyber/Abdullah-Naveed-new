@@ -71,7 +71,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               <h2 id="direct-heading"><SiteText name="copy_contact_contact_let_s_connect" /></h2>
               <div className={styles.channelList}>
                 {channels.map(({name, detail, href, Icon, external}) => <a key={name} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className={styles.channel}>
-                  <span className={styles.iconBox}><Icon size={21} aria-hidden="true"/></span><span className={styles.channelText}><span>{name}</span><strong>{detail}</strong></span><ArrowUpRight size={16} aria-hidden="true"/>
+                  <span data-icon-badge="true" className={styles.iconBox}><Icon size={21} aria-hidden="true"/></span><span className={styles.channelText}><span>{name}</span><strong>{detail}</strong></span><ArrowUpRight size={16} aria-hidden="true"/>
                 </a>)}
                 {!channels.length && <p className={styles.softText}><SiteText name="copy_contact_contact_use_the_contact_form_below_to_get_in_touch" /></p>}
               </div>

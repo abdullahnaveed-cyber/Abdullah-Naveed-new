@@ -35,7 +35,7 @@ export function PathCardIcon({ title, hint, cta }: Props) {
     timer = setTimeout(check, 0);
     return () => { stopped = true; if (timer !== undefined) clearTimeout(timer); };
   }, [title, hint, cta, theme]);
-  return <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand/10 transition-colors group-hover:bg-brand-dark group-focus-visible:bg-brand-dark ${styles.badge}`} aria-hidden="true">
+  return <span data-icon-badge="true" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand/10 transition-colors group-hover:bg-brand-dark group-focus-visible:bg-brand-dark ${styles.badge}`} aria-hidden="true">
     {!ready && <span className="col-start-1 row-start-1 grid place-items-center"><InlineFallback cta={cta}/></span>}
     <span ref={artwork} className={`col-start-1 row-start-1 grid place-items-center ${ready ? 'opacity-100' : 'opacity-0'}`}><SmartIcon title={title} secondary={hint} context="path" size={22}/></span>
   </span>;

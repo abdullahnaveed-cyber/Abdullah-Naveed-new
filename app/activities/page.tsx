@@ -29,7 +29,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 function ActivityImage({ activity, eager = false }: { activity: Activity; eager?: boolean }) {
   const image = publicImage(activity.image);
-  return <div className={s.cardImage}>{image ? <img src={image} alt={activity.title} loading={eager ? "eager" : "lazy"} decoding="async" /> : <span className={s.imageIcon}><SmartIcon title={activity.title} secondary={activity.category} context="activity" fields={activity} size={44} /></span>}</div>;
+  return <div className={s.cardImage}>{image ? <img src={image} alt={activity.title} loading={eager ? "eager" : "lazy"} decoding="async" /> : <span data-icon-badge="true" className={s.imageIcon}><SmartIcon title={activity.title} secondary={activity.category} context="activity" fields={activity} size={44} /></span>}</div>;
 }
 export default async function ActivitiesPage({ searchParams }: Props) {
   const [items, query] = await Promise.all([getActivities(), searchParams]);

@@ -28,7 +28,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
       <div className="relative">
         <Link href={detailHref} aria-label={"View " + course.title + " course details"} className="block">
           <div className="site-card-media mb-4 aspect-[4/3] w-full overflow-hidden rounded-card bg-page">
-            {cover ? <img src={cover} alt={`${course.title} course cover`} loading="lazy" decoding="async" onError={() => setFailedImage(cover)} className="h-full w-full object-cover" /> : <div aria-hidden="true" className="grid h-full place-items-center bg-brand/10 text-brand"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={52}/></div>}
+            {cover ? <img src={cover} alt={`${course.title} course cover`} loading="lazy" decoding="async" onError={() => setFailedImage(cover)} className="h-full w-full object-cover" /> : <div aria-hidden="true" data-icon-badge="true" className="grid h-full place-items-center bg-brand/10 text-brand"><SmartIcon title={course.title} secondary={course.summary} context="course" fields={course} size={52}/></div>}
           </div>
         </Link>
         <span className="mb-2 flex min-h-[22px] items-center">

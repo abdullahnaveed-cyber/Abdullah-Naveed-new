@@ -64,7 +64,7 @@ export function Problems({
           {items[active].map((p, i) => {
             return (
               <li key={i} className="group rounded-card bg-page p-5 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0">
-                <span className="relative isolate grid h-10 w-10 place-items-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                <span data-icon-badge="true" className="relative isolate grid h-10 w-10 place-items-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                   <SmartIcon title={p.title} secondary={p.text} context="problem" fields={p} size={20}/>
                 </span>
                 <h3 className="mt-6 font-semibold tracking-tight">{p.title}</h3>
