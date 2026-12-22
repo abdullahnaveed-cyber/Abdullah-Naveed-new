@@ -35,13 +35,13 @@ export function LeadForm({ source, variant, label, cta, success }: Props) {
       <Honeypot />
       {variant === "guide" ? (
         <div className="flex flex-col gap-3 sm:flex-row">
-          <input id={id} name="email" type="email" autoComplete="email" required placeholder={copy.copy_global_lead_placeholder_guide} className="min-w-0 flex-1 rounded-full bg-white/10 px-5 py-3 text-white placeholder:text-white/50" />
+          <input id={id} name="email" type="email" autoComplete="email" required placeholder={copy.copy_global_lead_placeholder_guide} className="min-w-0 flex-1 rounded-full bg-white/10 px-5 py-3 text-white placeholder:text-white/75" />
           <button type="submit" disabled={status === "sending"} data-cta="guide-download" className="rounded-full bg-brand px-6 py-3 text-sm font-medium text-ink hover:bg-brand-dark hover:text-white disabled:opacity-60">{status === "sending" ? "Sending…" : cta}</button>
         </div>
       ) : (
         <div className="footer-signup-field mt-3 flex min-w-0 items-center gap-2 rounded-full p-1.5 pl-5">
-          <input id={id} name="email" type="email" autoComplete="email" required placeholder={copy.copy_global_lead_placeholder_footer} className="min-w-0 flex-1 bg-transparent text-inherit placeholder:opacity-70 focus:outline-none" />
-          <button type="submit" aria-label={cta} disabled={status === "sending"} data-cta="footer-email" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--glow-orange)] text-ink disabled:opacity-60">{status === "sending" ? <span className="text-xs" aria-hidden="true">…</span> : <ArrowRight size={18} aria-hidden="true" />}</button>
+          <input id={id} name="email" type="email" autoComplete="email" required placeholder={copy.copy_global_lead_placeholder_footer} className="min-w-0 flex-1 bg-transparent text-inherit placeholder:opacity-80 focus:outline-none" />
+          <button type="submit" aria-label={cta} disabled={status === "sending"} data-cta="footer-email" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--glow-orange)] px-4 text-sm font-semibold text-ink disabled:opacity-60">{status === "sending" ? "Sending…" : <>{cta || "Subscribe"}<ArrowRight size={16} aria-hidden="true" /></>}</button>
         </div>
       )}
       <p aria-live="polite" className={`mt-2 min-h-5 text-sm ${variant === "footer" ? "text-inherit" : "text-red-300"}`}>{status === "error" ? error : status === "sending" ? "Sending…" : ""}</p>

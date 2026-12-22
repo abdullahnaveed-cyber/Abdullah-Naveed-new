@@ -50,7 +50,7 @@ export async function Hero() {
         <p className="public-hero-greeting relative z-40 font-pixel font-bold leading-none tracking-normal text-ink">
           {greeting}
         </p>
-        <h1 aria-label={`${first} ${last}`} className={`relative z-0 text-[#c9a227]/25 ${size}`}>
+        <h1 aria-label={`${first} ${last} — Brand Strategy and AI Marketing Consultant, Karachi`} className={`relative z-0 text-[#a87e14]/45 ${size}`}>
           <Name first={first} last={last} />
           {/* Preserve the original two-layer tint without duplicating accessible text. */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -60,6 +60,10 @@ export async function Hero() {
         <p className="public-hero-intro public-hero-description relative z-40 text-left text-sm leading-snug text-ink/80">
           {cfg.valueStatement}
         </p>
+        <div className="public-hero-ctas relative z-40 mt-5 flex flex-wrap gap-3 px-1">
+          <a href="/contact#book" data-cta="hero-request-call" className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:bg-brand-dark hover:text-white">Request a call</a>
+          <a href="/training" data-cta="hero-explore-courses" className="inline-flex min-h-11 items-center rounded-full border border-ink/25 bg-white/60 px-5 py-2.5 text-sm font-semibold text-ink backdrop-blur transition hover:bg-white">Explore courses</a>
+        </div>
       </div>
 
       {/* Layer 1: portrait */}

@@ -38,7 +38,7 @@ export async function Method() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
-                <span aria-hidden="true" className="font-pixel text-7xl font-bold text-white/80">
+                <span aria-hidden="true" className="font-pixel text-7xl font-bold text-ink/60">
                   {i + 1}
                 </span>
               )}

@@ -42,7 +42,7 @@ export async function Footer() {
     <footer style={{ backgroundColor: bg, color: text, "--footer-accent": "#CC991D", "--footer-bg": bg } as CSSProperties} className="site-footer relative overflow-hidden" data-footer-release="08.6">
       <FooterMarquee accent={accent} />
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-5 pb-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.4fr)] lg:gap-8 md:px-8">
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-5 pb-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-8 md:px-8">
         {/* Column 1: Logo */}
         <div className="min-w-0">
           <Link href="/" className="inline-block max-w-full" aria-label={`${site.wordmark} — Home`}>
@@ -89,7 +89,7 @@ export async function Footer() {
 
         {/* Column 4: Email signup and social media */}
         <div className="min-w-0 space-y-5">
-          {newsletterEnabled()?<div className="space-y-2"><p className="text-sm font-medium">{cfg.copy_global_footer_ready_to_transform_your_mindset || "Email updates"}</p><Link href="/newsletter" className="footer-nav-link inline-flex min-h-10 items-center rounded-lg border border-current px-4 py-2 text-sm font-semibold">{cfg.copy_global_footer_subscribe || "Subscribe"}</Link><p className="text-xs opacity-70">Confirm your email before receiving updates.</p></div>:<LeadForm
+          {newsletterEnabled()?<div className="space-y-2"><p className="text-sm font-medium">{cfg.copy_global_footer_ready_to_transform_your_mindset || "Email updates"}</p><Link href="/newsletter" className="footer-nav-link inline-flex min-h-11 items-center rounded-lg border border-current px-4 py-2 text-sm font-semibold">{cfg.copy_global_footer_subscribe || "Subscribe"}</Link><p className="text-xs opacity-70">Confirm your email before receiving updates.</p></div>:<LeadForm
             source="footer"
             variant="footer"
             label={cfg.copy_global_footer_ready_to_transform_your_mindset}
@@ -122,7 +122,7 @@ export async function Footer() {
       </div>
 
       <div
-        className="footer-legal flex items-center justify-center px-5 pb-24 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
+        className="footer-legal relative z-10 flex items-center justify-center px-5 pb-10 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
         <p>© {new Date().getFullYear()} {" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<Link href="/privacy" className="ml-2 underline underline-offset-2">Privacy Policy</Link><Link href="/terms" className="ml-2 underline underline-offset-2">Terms of Use</Link>{studioLinks.map(p=><Link key={p.slug} href={pagePath(p.slug)} className="ml-2 underline underline-offset-2">{p.title}</Link>)}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>
@@ -130,7 +130,7 @@ export async function Footer() {
 
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 opacity-40"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-40 opacity-40"
         style={{ background: `radial-gradient(ellipse at bottom, ${glow}, transparent 70%)` }}
       />
     </footer>

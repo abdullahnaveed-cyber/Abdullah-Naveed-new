@@ -17,7 +17,7 @@ function Rating({ rating }: { rating?: number }) {
 function Identity({ item }: {item: Testimonial}) {
   return <div className={styles.identity}>
     {item.image ? <img src={item.image} alt="" loading="lazy" decoding="async" className={styles.avatar} /> : <span className={`${styles.avatar} ${styles.avatarFallback}`}><UserRound size={23} aria-hidden="true" /></span>}
-    <div className="min-w-0"><p className={styles.name}>{item.name}</p>{item.role && <p className={styles.role}>{item.role}</p>}</div>
+    <div className="min-w-0"><p className={styles.name}>{item.name===item.name.toUpperCase()?item.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):item.name}</p>{item.role && <p className={styles.role}>{item.role}</p>}</div>
   </div>;
 }
 function ReviewCard({item, moving, onOpen}: {item: Testimonial; moving: boolean; onOpen: () => void}) {
@@ -56,7 +56,7 @@ export function TestimonialMarqueeClient({items,videoLabel,pauseOnHover=false}: 
   useEffect(()=>{if(active && dialog.current && !dialog.current.open)dialog.current.showModal();},[active]);
   const sorted=useMemo(()=>[...items].sort((a,b)=>(a.order??0)-(b.order??0)),[items]);
   const top=sorted.filter((_,i)=>i%2===0),bottom=sorted.filter((_,i)=>i%2===1);
-  const moving=sorted.length>=2 && !staticView && !reduced;
+  const moving=sorted.length>=8 && !staticView && !reduced; // fewer reviews: static grid, no repeated faces in one viewport
   function open(item:Testimonial){previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setActive(item);}
   function close(){dialog.current?.close();}
   if(!sorted.length)return null;

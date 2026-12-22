@@ -27,7 +27,7 @@ export async function About() {
           <p className="mt-4 text-base leading-relaxed">
             {lead}
             {lead && rest ? " " : null}
-            {rest && <span className="text-[#cc991d]">{rest}</span>}
+            {rest && <span className="text-brand-dark">{rest}</span>}
           </p>
 
           {stats.length > 0 && (

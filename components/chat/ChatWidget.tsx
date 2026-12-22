@@ -73,7 +73,7 @@ export function ChatWidget({name,welcome}:{name?:string;welcome?:string} = {}) {
               <p className="text-sm font-semibold">{name || "Website assistant"}</p>
               <p className="text-xs text-white/70">AI assistant · answers may be imperfect</p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded-full p-1 hover:bg-white/10">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-white/10">
               <X size={18} />
             </button>
           </header>
@@ -96,9 +96,9 @@ export function ChatWidget({name,welcome}:{name?:string;welcome?:string} = {}) {
               maxLength={1000}
               placeholder="Type your question"
               aria-label="Your question"
-              className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2 text-sm"
+              className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2 text-sm"
             />
-            <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid h-10 w-10 place-items-center rounded-full bg-brand text-ink disabled:opacity-50">
+            <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-ink disabled:opacity-50">
               <Send size={16} />
             </button>
           </form>

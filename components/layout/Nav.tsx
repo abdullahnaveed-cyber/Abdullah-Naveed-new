@@ -73,7 +73,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const item = (href: string) =>
     cn(
-      "block whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
+      "flex min-h-11 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
       isActive(href)
         ? "bg-brand text-[#1a1d21] shadow-[0_6px_18px_-10px_rgba(122,92,15,0.65)]"
         : "text-ink/80 hover:bg-brand/15 hover:text-brand-dark",
@@ -90,7 +90,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
       <nav ref={navRef} aria-label="Main" className="mx-auto max-w-7xl px-3 sm:px-5 md:px-8">
         <div data-ui-nav-row data-scrolled={scrolled} className="flex min-h-16 items-center justify-between gap-2 px-3 py-1.5 sm:gap-4 sm:px-4 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link href="/" className="flex min-w-0 flex-1 items-center self-center text-base font-semibold tracking-tight xl:w-full xl:max-w-[240px] xl:justify-self-start">
-            {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-h-12 max-w-full object-contain object-left md:max-h-14 xl:max-h-14" /> : <span className="truncate">{site.wordmark}</span>}
+            {logo ? <img src={logo} alt={site.wordmark} style={{ height: logoHeight, width: "auto" }} className="block max-h-14 min-h-10 max-w-full object-contain object-left" /> : <span className="truncate">{site.wordmark}</span>}
           </Link>
 
           {/* One glass surface surrounds logo, links and booking CTA. */}
@@ -102,7 +102,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
                 </Link>
               </li>
             ))}
-            {extraLinks.length>0&&<li><details ref={moreRef} className="relative"><summary className="cursor-pointer list-none whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink/80 hover:bg-brand/15 hover:text-brand-dark">More ▾</summary><ul className="absolute right-0 top-full z-50 mt-2 max-h-[60vh] w-64 overflow-y-auto rounded-xl border border-black/10 bg-white p-2 text-neutral-900 shadow-lg">{extraLinks.map(l=><li key={l.href}><Link href={l.href} className="block break-words rounded-lg px-3 py-2 text-sm hover:bg-neutral-100" onClick={()=>{if(moreRef.current)moreRef.current.open=false;}} aria-current={isActive(l.href)?'page':undefined}>{l.label}</Link></li>)}</ul></details></li>}
+            {extraLinks.length>0&&<li><details ref={moreRef} className="relative"><summary className="flex min-h-11 cursor-pointer list-none items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink/80 hover:bg-brand/15 hover:text-brand-dark">More ▾</summary><ul className="absolute right-0 top-full z-50 mt-2 max-h-[60vh] w-64 overflow-y-auto rounded-xl border border-black/10 bg-white p-2 text-neutral-900 shadow-lg">{extraLinks.map(l=><li key={l.href}><Link href={l.href} className="block break-words rounded-lg px-3 py-2 text-sm hover:bg-neutral-100" onClick={()=>{if(moreRef.current)moreRef.current.open=false;}} aria-current={isActive(l.href)?'page':undefined}>{l.label}</Link></li>)}</ul></details></li>}
           </ul>
 
           <div data-ui-nav-actions className="flex shrink-0 items-center justify-end gap-2 xl:justify-self-end">

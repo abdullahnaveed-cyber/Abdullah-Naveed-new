@@ -50,7 +50,7 @@ export function Problems({
                 onMouseEnter={() => setActive(t.id)}
                 onFocus={() => setActive(t.id)}
                 onClick={() => setActive(t.id)}
-                className={cn("rounded-full px-4 py-2 text-sm font-medium transition-colors", active === t.id ? "bg-ink text-white" : "text-muted hover:text-ink")}
+                className={cn("min-h-11 rounded-full px-4 py-2 text-sm font-medium transition-colors", active === t.id ? "bg-ink text-white" : "text-muted hover:text-ink")}
               >
                 {t.label}
               </button>

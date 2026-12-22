@@ -17,16 +17,16 @@
 .name { font-size:1rem; line-height:1.35; font-weight:650; overflow-wrap:anywhere; }
 .role { margin-top:.15rem; color:var(--muted); font-size:.82rem; line-height:1.4; overflow-wrap:anywhere; }
 .quote { margin:1.15rem 0; font-size:.91rem; line-height:1.65; white-space:pre-line; overflow-wrap:anywhere; }
-.movingCard .quote { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+ .movingCard .quote { display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden; }
 .cardFoot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; margin-top:auto; padding-top:.4rem; }
 .rating { display:inline-flex; gap:.2rem; align-items:center; color:var(--brand-dark); }
 .emptyStar { opacity:.35; }
-.readLink { font-size:.76rem; font-weight:600; color:var(--brand-dark); text-decoration:underline; text-underline-offset:3px; }
+.readLink { display:inline-flex; align-items:center; min-height:44px; font-size:.8rem; font-weight:600; color:var(--brand-dark); text-decoration:underline; text-underline-offset:3px; }
 button.readLink { min-height:44px; padding:.25rem 0; }
 .staticGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:1rem; max-width:80rem; padding:0 1.25rem; margin:auto; list-style:none; }
 /* Hover affects both rows only when enabled and a card is actually hovered. */
 @media (hover:hover) {
-  .marquee[data-hover-pause="true"]:has(.movingCard:hover) .track { animation-play-state:paused; }
+  .marquee:has(.movingCard:hover) .track, .marquee:focus-within .track { animation-play-state:paused; }
 }
 /* Reading a review or playing a video always pauses motion behind the dialog. */
 .marquee[data-dialog="true"] .track { animation-play-state:paused; }
@@ -38,4 +38,4 @@ button.readLink { min-height:44px; padding:.25rem 0; }
 .fullQuote { margin:1.3rem 0; white-space:pre-line; overflow-wrap:anywhere; line-height:1.75; }
 @keyframes slide { from { transform:translateX(0); } to { transform:translateX(-50%); } }
 @media(max-width:640px) { .movingCard{ width:min(82vw,340px); min-width:240px; padding:1.1rem; } .group{gap:.85rem;padding-right:.85rem;} .animated{gap:.65rem;} }
-@media(prefers-reduced-motion:reduce) { .track { animation:none; } }
+@media(prefers-reduced-motion:reduce) { .track { animation:none; } .row { overflow-x:auto; scrollbar-width:thin; } }

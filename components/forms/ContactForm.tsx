@@ -38,12 +38,12 @@ export function ContactForm({ defaultTopic }: { defaultTopic: string }) {
     <form onSubmit={onSubmit} aria-busy={status === "sending"} className="relative space-y-4 rounded-panel border border-line bg-card p-4 sm:p-6 md:p-8">
       <Honeypot />
       <div>
-        <label htmlFor="c-name" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_name" /></label>
-        <input id="c-name" name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
+        <label htmlFor="c-name" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_name" /> <span aria-hidden="true" className="text-brand-dark">*</span></label>
+        <input id="c-name" name="name" required placeholder="Your full name" minLength={2} maxLength={80} autoComplete="name" className={field} />
       </div>
       <div>
-        <label htmlFor="c-email" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_email" /></label>
-        <input id="c-email" name="email" type="email" required autoComplete="email" className={field} />
+        <label htmlFor="c-email" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_email" /> <span aria-hidden="true" className="text-brand-dark">*</span></label>
+        <input id="c-email" name="email" type="email" required placeholder="you@example.com" autoComplete="email" className={field} />
       </div>
       <div>
         <label htmlFor="c-topic" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_what_is_this_about" /></label>
@@ -52,8 +52,8 @@ export function ContactForm({ defaultTopic }: { defaultTopic: string }) {
         </select>
       </div>
       <div>
-        <label htmlFor="c-message" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_message" /></label>
-        <textarea id="c-message" name="message" required minLength={10} maxLength={2000} rows={5} className={field} />
+        <label htmlFor="c-message" className="mb-1 block text-sm font-medium"><SiteText name="copy_contact_contact_form_message" /> <span aria-hidden="true" className="text-brand-dark">*</span></label>
+        <textarea id="c-message" name="message" required placeholder="How can I help?" minLength={10} maxLength={2000} rows={5} className={field} />
       </div>
       <button type="submit" disabled={status === "sending"} data-cta="contact-submit" className="min-h-11 w-full rounded-full bg-brand px-6 py-3 sm:w-auto text-sm font-medium text-ink hover:bg-brand-dark hover:text-white disabled:opacity-60">
         {status === "sending" ? "Sending…" : <SiteText name="copy_contact_contact_form_send_message" />}

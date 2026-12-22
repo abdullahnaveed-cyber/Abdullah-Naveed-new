@@ -50,11 +50,11 @@ export function CourseEnquiryForm({ course }: Props) {
         <input id={id + "-course"} value={course.title} readOnly className={field + " bg-page text-muted"} />
       </div>
       <div>
-        <label htmlFor={id + "-name"} className="mb-1 block text-sm font-medium"><SiteText name="copy_training_course_enquiry_form_your_name" /></label>
-        <input id={id + "-name"} name="name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
+        <label htmlFor={id + "-name"} className="mb-1 block text-sm font-medium"><SiteText name="copy_training_course_enquiry_form_your_name" /> <span aria-hidden="true" className="text-brand-dark">*</span></label>
+        <input id={id + "-name"} name="name" required placeholder="Your full name" minLength={2} maxLength={80} autoComplete="name" className={field} />
       </div>
       <div>
-        <label htmlFor={id + "-phone"} className="mb-1 block text-sm font-medium"><SiteText name="copy_training_course_enquiry_form_whats_app_number" /></label>
+        <label htmlFor={id + "-phone"} className="mb-1 block text-sm font-medium"><SiteText name="copy_training_course_enquiry_form_whats_app_number" /> <span aria-hidden="true" className="text-brand-dark">*</span></label>
         <input id={id + "-phone"} name="phone" type="tel" required maxLength={32} autoComplete="tel" placeholder="03XX XXXXXXX" className={field} />
       </div>
       <p className="text-xs leading-relaxed text-muted"><SiteText name="copy_training_course_enquiry_form_we_will_use_these_details_to_contact_you_about_this_co" /></p>

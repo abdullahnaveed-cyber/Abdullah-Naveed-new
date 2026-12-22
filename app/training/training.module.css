@@ -37,7 +37,7 @@
 .lightLink { display:inline-flex; gap:.4rem; align-items:center; font-size:.85rem; min-height:44px; margin-top:.7rem; color:white; }
 .spotlight a:focus-visible,.finalCta a:focus-visible { outline-color:white; }
 .chapters { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding-top:1rem; border-top:1px solid rgb(var(--ink-rgb) / .12); }
-.chapters a { display:inline-flex; gap:.4rem; align-items:center; font-size:.8rem; font-weight:500; min-height:40px; padding:.45rem .85rem; border-radius:999px; background:var(--card); transition:background-color .2s; }
+.chapters a { display:inline-flex; gap:.4rem; align-items:center; font-size:.8rem; font-weight:500; min-height:44px; padding:.45rem .85rem; border-radius:999px; background:var(--card); transition:background-color .2s; }
 .chapters a:hover { background:color-mix(in srgb,var(--brand) 20%,var(--card)); }
 .sectionHead { display:flex; align-items:flex-end; flex-wrap:wrap; justify-content:space-between; gap:.8rem 2rem; margin-bottom:1.5rem; }
 .sectionHead > div { flex:1 1 15rem; min-width:0; }
@@ -45,7 +45,7 @@
 .sectionHead > p { max-width:25rem; color:var(--muted); font-size:.94rem; line-height:1.65; }
 .filters { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; }
 .filterGroup { display:flex; flex-wrap:wrap; gap:.35rem; background:var(--card); border-radius:1.4rem; padding:.3rem; }
-.filterGroup button { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:40px; border-radius:999px; padding:.45rem .85rem; font-size:.85rem; font-weight:500; color:var(--muted); transition:background-color .2s,color .2s; }
+.filterGroup button { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:44px; border-radius:999px; padding:.45rem .85rem; font-size:.85rem; font-weight:500; color:var(--muted); transition:background-color .2s,color .2s; }
 .filterGroup button:hover { color:var(--ink); background:rgb(var(--brand-rgb) / .13); }
 .filterGroup button[aria-pressed="true"] { background:var(--ink); color:white; }
 .filterGroup button span { font-size:.73rem; font-variant-numeric:tabular-nums; opacity:.85; }
@@ -54,7 +54,7 @@
 .search:focus-within { border-color:var(--brand-dark); outline:1px solid var(--brand-dark); }
 .search input { background:transparent; border:0; flex:1; min-width:0; width:100%; font-size:.9rem; color:var(--ink); padding:.6rem 0; outline:none; }
 .search input::-webkit-search-cancel-button { display:none; }
-.search button { display:grid; place-items:center; min-width:28px; min-height:32px; border-radius:50%; }
+.search button { display:grid; place-items:center; min-width:40px; min-height:40px; border-radius:50%; }
 .resultCount { font-size:.8rem; color:var(--muted); margin:.7rem 0 1rem; }
 .whiteSection { background:var(--card); }
 .split { display:grid; grid-template-columns:minmax(0,1fr); gap:1.6rem; align-items:start; }

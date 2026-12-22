@@ -8,7 +8,10 @@ type Opts = { title?: string; description?: string; path?: string; seo?: SeoFiel
 export function buildMetadata({ title, description = site.description, path = "/", seo }: Opts = {}): Metadata {
   title = seo?.seoTitle?.trim() || title;
   description = seo?.seoDescription?.trim() || description;
-  const fullTitle = title ? `${title} | ${site.name}` : site.name;
+  // Firestore SEO titles often already end with "| Abdullah Naveed"; strip any
+  // repeated brand suffix so the title never reads "... | Abdullah Naveed | Abdullah Naveed".
+  const cleanTitle = title?.replace(new RegExp(`(\\s*\\|\\s*${site.name})+\\s*$`, "i"), "").trim();
+  const fullTitle = cleanTitle ? `${cleanTitle} | ${site.name}` : site.name;
   const url = `${SITE_URL}${path}`;
   const image = { url: `${SITE_URL}/api/og?title=${encodeURIComponent(title ?? site.name)}`, width: 1200, height: 630, alt: fullTitle };
   return {

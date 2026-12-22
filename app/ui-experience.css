@@ -111,7 +111,8 @@
 .site-footer .site-footer-social:focus-visible { background: var(--footer-accent, #CC991D); color: var(--footer-bg, #1a1a1a); }
 .site-footer .footer-marquee-controls, .site-footer .footer-marquee-control { display: none; }
 @media (prefers-reduced-motion: reduce) { .site-footer .site-footer-social { transition: none; transform: none; } }
-.site-footer .footer-legal { padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px)); }
+.site-footer .footer-legal { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+.site-footer .footer-legal :where(a,button) { display: inline-block; padding-block: .45rem; }
 @media (max-width: 767px) {
   .site-footer .footer-nav-link { min-height: 44px; }
   [data-ui-admin] .admin-page-actions > *, [data-ui-admin] .admin-record-save > * { min-height: 44px; }
@@ -166,7 +167,7 @@
     --hero-mobile-gutter: clamp(1rem, 4vw, 1.75rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
     position: relative;
     isolation: isolate;
     min-height: 0;
@@ -191,8 +192,16 @@
     max-width: min(20rem, calc(100% - 2 * var(--hero-mobile-gutter)));
   }
   .public-hero-reflow .public-hero-description:empty { display: none; }
-  .public-hero-reflow .public-hero-heading > h1 {
+  .public-hero-reflow .public-hero-ctas {
     grid-area: 3 / 1;
+    position: relative;
+    z-index: 40;
+    min-width: 0;
+    margin: .25rem var(--hero-mobile-gutter) 0;
+    padding: 0;
+  }
+  .public-hero-reflow .public-hero-heading > h1 {
+    grid-area: 4 / 1;
     position: relative;
     align-self: start;
     z-index: 0;
@@ -205,7 +214,7 @@
     pointer-events: none;
   }
   .public-hero-reflow .public-hero-portrait {
-    grid-area: 3 / 1;
+    grid-area: 4 / 1;
     position: relative; inset: auto;
     align-self: start;
     z-index: 10;
@@ -215,7 +224,7 @@
     overflow: hidden;
   }
   .public-hero-reflow .public-hero-role-flow {
-    grid-area: 4 / 1;
+    grid-area: 5 / 1;
     position: relative;
     z-index: 40;
     justify-self: end;

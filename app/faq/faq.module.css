@@ -2,7 +2,7 @@
 .container { max-width:80rem; margin-inline:auto; padding-inline:clamp(1rem,3vw,2rem); }
 .page svg { flex:none; }
 .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; color:var(--muted); font-size:.82rem; margin-bottom:1.2rem; }
-.breadcrumb a { display:inline-flex; align-items:center; gap:.5rem; min-height:32px; }
+.breadcrumb a { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; }
 .breadcrumb a:hover { color:var(--brand-dark); text-decoration:underline; }
 .hero { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:1.5rem; background:var(--card); border:1px solid rgb(var(--ink-rgb) / .09); border-radius:1.65rem; padding:clamp(1.25rem,4vw,3rem); }
 .hero > *, .library > *, .fields > * { min-width:0; }
@@ -32,7 +32,7 @@
 .guide p { color:var(--muted); font-size:.9rem; line-height:1.65; }
 .guide hr { border:0; border-top:1px solid rgb(var(--ink-rgb) / .12); margin:1rem 0; }
 .guide .sideNote { font-size:.82rem; }
-.textLink { display:inline-flex; align-items:center; gap:.45rem; color:var(--brand-dark); font-size:.82rem; font-weight:600; min-height:36px; text-align:left; }
+.textLink { display:inline-flex; align-items:center; gap:.45rem; color:var(--brand-dark); font-size:.82rem; font-weight:600; min-height:44px; text-align:left; }
 .textLink:hover { text-decoration:underline; }
 .guide .textLink { margin-top:.7rem; }
 .results { min-width:0; display:grid; gap:.75rem; }

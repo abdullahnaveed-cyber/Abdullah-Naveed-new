@@ -240,7 +240,7 @@ function defaults(): Settings {
     problemsHeading: "Feeling stuck? You\u2019re not the only one.",
     problemsTabBusiness: "For businesses",
     problemsTabStudents: "For students",
-    problemsCtaBusiness: "Book Free Call",
+    problemsCtaBusiness: "Request a call",
     problemsCtaStudents: "See courses",
     biz1Title: "",
     biz1Text: "",

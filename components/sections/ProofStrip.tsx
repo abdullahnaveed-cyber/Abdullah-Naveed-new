@@ -6,10 +6,10 @@ import type { Affiliation } from "@/lib/home-content";
 function OrgCard({ org }: { org: Affiliation }) {
   const isPast = org.status === "past";
   const content = <>
-    {org.logo && <img src={org.logo} alt="" loading="lazy" className={`h-6 w-auto max-w-[44px] shrink-0 object-contain ${isPast ? "opacity-75 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" : ""}`} />}
+    {org.logo && <span className="grid h-7 w-11 shrink-0 place-items-center"><img src={org.logo} alt="" loading="lazy" className={`max-h-7 max-w-11 object-contain ${isPast ? "opacity-75 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" : ""}`} /></span>}
     <span title={org.name} className={`min-w-0 truncate whitespace-nowrap text-left leading-snug ${isPast ? `${org.logo ? "text-xs" : "text-sm"} font-normal text-muted group-hover:text-ink group-focus-visible:text-ink` : org.logo ? "text-xs text-muted" : "text-sm font-medium text-ink"}`}>{org.name}</span>
   </>;
-  const cls = "group inline-flex min-h-10 w-fit max-w-full min-w-0 items-center justify-center gap-2 rounded-full bg-card px-3 py-1.5 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 hover:shadow-[0_18px_40px_-20px_rgba(15,17,21,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  const cls = "group inline-flex min-h-11 w-fit max-w-full min-w-0 items-center justify-center gap-2 rounded-full bg-card px-3 py-1.5 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 hover:shadow-[0_18px_40px_-20px_rgba(15,17,21,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0";
   return <li className="w-fit max-w-full min-w-0">
     {org.href ? <a href={org.href} target="_blank" rel="noopener noreferrer" className={`${cls} focus-visible:bg-brand/25 focus-visible:ring-2 focus-visible:ring-brand`}>{content}</a> : <div className={cls}>{content}</div>}
   </li>;

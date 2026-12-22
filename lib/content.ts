@@ -89,9 +89,9 @@ function mapWork(d: DocumentData, id: string,includeBody=false): WorkItem {
   return { ...readSeoFields(d), id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: safeCardImage(d.image),
     category: str(d.category), challenge: str(d.challenge), strategy: str(d.strategy), execution: str(d.execution), results: str(d.results), hideOnHome: d.hideOnHome === true, ...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
-export async function getWork(): Promise<WorkItem[]> {return ((await read<WorkItem>("work", mapWork)) ?? []).filter(w => w.title.trim());}
+export async function getWork(): Promise<WorkItem[]> {return ((await read<WorkItem>("work", mapWork)) ?? []).filter(w => w.title.trim() && !w.id?.startsWith("resume-"));}
 export async function getWorkItem(id: string): Promise<WorkItem | undefined> {
-  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return undefined;
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || id.startsWith("resume-")) return undefined;
   if (!firebaseConfigured) return undefined;
   try {const doc = await adminDb().collection("work").doc(id).get();const data = doc.data();return data && str(data.title).trim() ? mapWork(data, id,true) : undefined;}
   catch (err) { console.error("work detail read failed", err); return undefined; }
@@ -114,7 +114,11 @@ function mapServiceDetail(d: DocumentData,id:string,includeBody=false): ServiceD
   if(!service.detailPath) return null;
   return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true,expertInsight:str(d.expertInsight),keyTakeaways:str(d.keyTakeaways).split("\n").map(v=>v.trim()).filter(Boolean),references:serviceReferences(d.serviceReferences),answers:parseServiceAnswers(d.serviceAnswers).items,...(includeBody?{richBody:str(d.richBody)||undefined}:{})};
 }
-export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {return ((await read<Service>("services",mapService,serviceFields,page==="consulting"?"showConsulting":"showWorkWithMe")) ?? []).filter(s=>s[page]);}
+export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {
+  const all=((await read<Service>("services",mapService,serviceFields,page==="consulting"?"showConsulting":"showWorkWithMe")) ?? []).filter(s=>s[page]&&s.title.trim());
+  const seen=new Set<string>();
+  return all.filter(s=>{const key=(s.title+"|"+s.text).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(seen.has(key))return false;seen.add(key);return true;});
+}
 export async function getServicePages(): Promise<ServiceDetail[]> {return ((await read<ServiceDetail|null>("services",mapServiceDetail,serviceDetailFields,"publishDetail")) ?? []).filter((s):s is ServiceDetail=>s!==null);}
 export async function getServicePage(handle:string): Promise<ServiceDetail | null> {
   const id=serviceRouteId(handle);if(!id||!firebaseConfigured)return null;

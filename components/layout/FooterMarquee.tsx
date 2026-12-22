@@ -9,7 +9,7 @@ export function FooterMarquee({ accent }: { accent: string }) {
     <div className="footer-marquee-region relative py-6">
       <span className="sr-only">{label}</span>
       <div className="footer-marquee-window overflow-hidden" aria-hidden="true">
-        <div className="footer-marquee flex w-max whitespace-nowrap text-6xl font-semibold tracking-tight md:text-8xl">
+        <div className="footer-marquee flex w-max whitespace-nowrap text-6xl leading-[1.12] font-semibold tracking-tight md:text-8xl">
           {[0, 1, 2, 3].map((k) => (
             <span key={k} className="footer-marquee-item flex shrink-0 items-center gap-12 pr-12">
               {label}<span style={{ color: accent }}>•</span>

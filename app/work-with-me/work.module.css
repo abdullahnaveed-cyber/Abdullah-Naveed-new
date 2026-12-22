@@ -56,7 +56,7 @@
 .service p,.step p,.fit p:not(.eyebrow),.summary,.projectClient,.reviewer p { margin-top:.55rem; color:var(--muted); font-size:.94rem; line-height:1.65; white-space:pre-line; }
 .service,.projectCard { transition:background-color .25s,border-color .25s,transform .25s; }
 .service[data-has-link="true"]:hover,.projectCard:hover { background:color-mix(in srgb,var(--brand) 10%,var(--card)); border-color:rgb(var(--brand-rgb) / .5); transform:translateY(-2px); }
-.service:hover .icon,.step:hover .icon { color:#fff; background:var(--brand-dark); }
+.service[data-has-link="true"]:hover .icon,.step:hover .icon { color:#fff; background:var(--brand-dark); }
 .archive { background:color-mix(in srgb,var(--brand) 4%,var(--card)); }
 .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
 .filters { display:flex; flex-wrap:wrap; gap:.5rem; min-width:0; }
@@ -123,7 +123,7 @@
 @media(prefers-reduced-motion:reduce) { .service:hover,.projectCard:hover { transform:none; } }
 
 /* Card hover contrast takes precedence over Icon Studio inline color only in this state. */
-.service:hover .icon svg,
+.service[data-has-link="true"]:hover .icon svg,
 .step:hover .icon svg {
   color: #fff !important;
 }
