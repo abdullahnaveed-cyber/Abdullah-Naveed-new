@@ -19,7 +19,7 @@ export const site = {
   description:
     "Official website of Abdullah Naveed.",
   valueStatement: "",
-  bookCall: { label: "Request a call", href: "/contact#book" },
+  bookCall: { label: "Book a free call", href: "/contact#book" },
   portrait: { src: "/portrait.png", alt: "Portrait of Abdullah Naveed" },
 } as const;
 
@@ -29,11 +29,13 @@ export const navLinks = [
   { label: "Training", href: "/training" },
   { label: "Work with me", href: "/work-with-me" },
   { label: "Books", href: "/books" },
+  { label: "Free resources", href: "/resources" },
   // Blog and Activities are hidden from navigation until they have published
   // content (audit 2026-12-21: both were empty). Re-add these two lines when
   // the first article/activity is published:
   // { label: "Activities", href: "/activities" },
   // { label: "Blog", href: "/blog" },
+  { label: "Apply", href: "/apply" },
   { label: "Contact", href: "/contact" },
 ] as const;
 

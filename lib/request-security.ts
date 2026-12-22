@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { adminDb, firebaseConfigured } from './firebase-admin';
 
-export type QuotaScope = 'contact' | 'chat' | 'appointment' | 'availability' | 'search' | 'automation-webhook' | 'newsletter' | 'testimonial-preferences';
+export type QuotaScope = 'contact' | 'chat' | 'appointment' | 'availability' | 'search' | 'automation-webhook' | 'newsletter' | 'testimonial-preferences' | 'resource' | 'book-payment';
 const WINDOW = 10 * 60_000;
 const DAY = 86_400_000;
 const policies = {
@@ -15,6 +15,8 @@ const policies = {
   chat: { visitor: 20, daily: 100 },
   appointment: { visitor: 5, daily: 100 },
   availability: { visitor: 60, daily: 3000 },
+  resource: { visitor: 10, daily: 500 },
+  'book-payment': { visitor: 5, daily: 200 },
 } as const;
 export const QUOTA_COLLECTION = 'requestQuotas';
 export function quotaPolicy(scope: QuotaScope) {

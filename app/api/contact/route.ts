@@ -18,10 +18,12 @@ const schema = z
     intent: z.enum(["enrollment", "enquiry"]).optional().default("enquiry"),
     name: z.string().trim().max(80).optional().default(""),
     email: z.union([z.string().trim().email().max(120), z.literal("")]).optional().default(""),
-    topic: z.string().trim().max(40).optional().default(""),
+    topic: z.string().trim().max(120).optional().default(""),
     message: z.string().trim().max(2000).optional().default(""),
     phone: z.string().trim().max(32).optional().default(""),
     courseSlug: z.string().trim().max(120).optional().default(""),
+    city: z.string().trim().max(60).optional().default(""),
+    level: z.string().trim().max(40).optional().default(""),
     website: z.string().max(200).optional().default(""), // honeypot
   })
   .superRefine((v, ctx) => {
@@ -54,7 +56,7 @@ export async function POST(req: Request) {
   const course = d.source === "course" ? await getCourse(d.courseSlug) : undefined;
   if (d.source === "course" && !course) return NextResponse.json({ error: "That course is no longer available." }, { status: 400 });
   if (d.intent === "enrollment" && !enrollmentOpen(course, await getPage("training"))) return NextResponse.json({ error: "Admissions for this course are currently closed. Please contact us for future availability." }, { status: 409 });
-  const topic = d.source === "course" ? "Training" : d.topic;
+  const topic = d.source === "course" ? (d.topic || "Training") : d.topic;
 
   // 1) Save the lead (best effort), 2) email me (best effort). Succeed if either worked.
   let saved = false;
@@ -63,7 +65,7 @@ export async function POST(req: Request) {
     try {
       leadRef = await adminDb().collection("leads").add({
         source: d.source, ...(course ? { intent: d.intent } : {}), name: d.name, email: d.email, topic, message: d.message,
-        phone: d.phone, courseSlug: course?.slug ?? "", courseTitle: course?.title ?? "",
+        phone: d.phone, city: d.city, level: d.level, courseSlug: course?.slug ?? "", courseTitle: course?.title ?? "", ...(course?.nextBatch ? { nextBatch: course.nextBatch } : {}),
         ...(course ? { whatsappAlertStatus: "pending" } : {}),
         status: "new", createdAt: FieldValue.serverTimestamp(),
       });
@@ -92,10 +94,11 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           from, to, ...(d.email ? { reply_to: d.email } : {}),
           subject: clean(`New ${d.intent === "enrollment" ? "enrollment request" : d.source + " message"}${d.name ? ` from ${d.name}` : ""}`),
-          text: `Source: ${d.source}\nRequest type: ${d.intent}\nName: ${d.name || "-"}\nEmail: ${d.email || "-"}\nWhatsApp: ${d.phone || "-"}\nTopic: ${topic || "-"}\nCourse: ${course?.title || "-"}\nCourse link: ${course ? `/training/${course.slug}` : "-"}\n\n${d.message || "(no message)"}`,
+          text: `Source: ${d.source}\nRequest type: ${d.intent}\nName: ${d.name || "-"}\nEmail: ${d.email || "-"}\nWhatsApp: ${d.phone || "-"}\nTopic: ${topic || "-"}\nCourse: ${course?.title || "-"}\nCourse link: ${course ? `/training/${course.slug}` : "-"}\nCity: ${d.city || "-"}\nLevel: ${d.level || "-"}\n\n${d.message || "(no message)"}`,
         }),
       });
       emailed = res.ok;
+      if (d.email) { try { await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, signal: AbortSignal.timeout(8000), body: JSON.stringify({ from, to: d.email, reply_to: to, subject: "Your message is received — Abdullah Naveed", text: `Hello ${d.name || "there"},\n\nThanks for your ${d.source === "course" ? "course enquiry" : "message"}. It has been received and I will reply soon. For anything urgent, WhatsApp: https://wa.me/923455322869\n\nAbdullah Naveed` }) }); } catch { console.error("auto-reply failed"); } }
       if (!res.ok) console.error("email alert failed", res.status);
     } catch (err) {
       console.error("email failed", err);

@@ -71,3 +71,7 @@
 @media(min-width:900px) { .hero { padding-top:9rem; } .heroGrid { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:3rem; } .contactGrid { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:1.6rem; } .mapCard:has(.map) { grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); } .map { min-height:370px; } }
 @media(min-width:1100px) { .interests { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(prefers-reduced-motion:reduce) { .page * { transition:none!important; } .interest:hover { transform:none; } }
+
+/* ContactForm brings its own card; inside .formCard remove the inner border/bg
+   so there is one card, not a card inside a card. */
+.formCard > form{border:0;border-radius:0;background:transparent}

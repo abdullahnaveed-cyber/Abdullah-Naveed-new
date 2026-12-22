@@ -1,0 +1,81 @@
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/admin-auth";
+import { adminDb } from "@/lib/firebase-admin";
+import { listResources } from "@/lib/resources";
+import { ResourceUpload } from "@/components/resources/ResourceUpload";
+export const dynamic = "force-dynamic";
+const input = "w-full rounded-lg border border-[#d8d8d8] px-3 py-2.5 text-sm";
+const label = "grid gap-1 text-sm font-semibold";
+// Admin button hierarchy (2026-12-22): match the rest of admin (components/admin/ui.tsx
+// rounded-lg, min-h-10, text-sm) instead of public-site gold pills, which looked
+// oversized and gave every action equal weight.
+// Primary = gold filled, ~42px; secondary = neutral outline; row = compact; danger = red outline.
+const btn = "inline-flex min-h-[42px] max-w-full items-center justify-center gap-2 rounded-lg bg-[#cc991d] px-[18px] py-2.5 text-sm font-semibold text-[#2b2103] transition hover:bg-[#7a5c0f] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btn2 = "inline-flex min-h-10 max-w-full items-center justify-center gap-2 rounded-lg border border-[#c9cccf] bg-white px-3.5 py-2 text-sm font-medium text-[#1a1d21] transition hover:bg-[#f6f6f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btnSm = "inline-flex min-h-10 max-w-full items-center justify-center gap-1.5 rounded-lg bg-[#cc991d] px-3 py-1.5 text-[13px] font-semibold text-[#2b2103] transition hover:bg-[#7a5c0f] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btn2Sm = "inline-flex min-h-10 max-w-full items-center justify-center gap-1.5 rounded-lg border border-[#c9cccf] bg-white px-3 py-1.5 text-[13px] font-medium text-[#1a1d21] transition hover:bg-[#f6f6f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btnDangerSm = "inline-flex min-h-10 max-w-full items-center justify-center gap-1.5 rounded-lg border border-[#e0b8b3] bg-white px-3 py-1.5 text-[13px] font-medium text-[#b3261e] transition hover:bg-[#fdf0ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b3261e]";
+const card = "rounded-2xl border border-[#e3e3e3] bg-white p-5";
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+async function saveResource(fd: FormData) {
+  "use server"; await requireAdmin();
+  const id = str(fd, "id") || adminDb().collection("resources").doc().id;
+  await adminDb().collection("resources").doc(id).set({
+    title: str(fd, "title"), description: str(fd, "description"), category: str(fd, "category"),
+    coverUrl: str(fd, "coverUrl"), externalUrl: str(fd, "externalUrl"),
+    gated: fd.get("gated") === "on", published: fd.get("published") === "on", isLeadMagnet: fd.get("isLeadMagnet") === "on",
+    order: Number(str(fd, "order")) || 0, updatedAt: new Date().toISOString(),
+  }, { merge: true });
+  revalidatePath("/admin/resources"); revalidatePath("/resources"); revalidatePath("/");
+  redirect("/admin/resources");
+}
+async function deleteResource(fd: FormData) {
+  "use server"; await requireAdmin();
+  await adminDb().collection("resources").doc(str(fd, "id")).delete();
+  revalidatePath("/admin/resources"); revalidatePath("/resources");
+  redirect("/admin/resources");
+}
+export default async function AdminResourcesPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+  await requireAdmin();
+  const { edit } = await searchParams;
+  const resources = await listResources(false);
+  const current = resources.find(r => r.id === edit);
+  return <div className="grid gap-6">
+    <div><h1 className="text-2xl font-bold">Free resources &amp; lead magnets</h1>
+      <p className="mt-1 max-w-3xl text-sm text-[#5d6573]">Add free guides/templates for /resources. Gated resources ask name + email (saved as a lead) before download. Mark one as the homepage lead magnet (e.g. AI Marketing Starter Guide) and upload its PDF — the homepage form will deliver it.</p></div>
+    <section className={card}><h2 className="mb-4 text-lg font-bold">All resources ({resources.length})</h2>
+      {resources.length === 0 ? <p className="text-sm text-[#5d6573]">No resources yet. Add the first one below.</p> :
+      <div className="grid gap-4">{resources.map(r => <article key={r.id} className="rounded-xl border border-[#e3e3e3] p-4">
+        <div className="flex flex-wrap items-center gap-3"><strong>{r.title || "(Untitled resource)"}</strong>
+          <span className="rounded-full bg-[#f2e5c6] px-3 py-1 text-xs font-bold">{r.gated ? "Email-gated" : "Direct download"}</span>
+          <span className="text-xs font-semibold">{r.published ? "Published" : "Draft"}</span>
+          {r.isLeadMagnet && <span className="text-xs font-bold text-[#7a5c0f]">Homepage lead magnet</span>}
+          <span className="text-xs text-[#5d6573]">File: {r.filePath || (r.externalUrl ? "external link" : "not uploaded")}</span></div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <a href={`/admin/resources?edit=${r.id}`} className={btn2Sm}>Edit</a>
+          <form action={deleteResource}><input type="hidden" name="id" value={r.id} /><button className={btnDangerSm}>Delete</button></form>
+        </div>
+        <div className="mt-3 max-w-xl"><ResourceUpload id={r.id} /></div>
+      </article>)}</div>}
+    </section>
+    <section className={card}><h2 className="mb-4 text-lg font-bold">{current ? `Edit: ${current.title}` : "Add resource"}</h2>
+      <form action={saveResource} className="grid gap-4 md:grid-cols-2">
+        <input type="hidden" name="id" value={current?.id ?? ""} />
+        <label className={label}>Title *<input name="title" required defaultValue={current?.title ?? ""} className={input} /></label>
+        <label className={label}>Category<input name="category" defaultValue={current?.category ?? ""} className={input} placeholder="e.g. AI Marketing" /></label>
+        <label className={`${label} md:col-span-2`}>Description<textarea name="description" rows={3} defaultValue={current?.description ?? ""} className={input} /></label>
+        <label className={label}>Cover image URL (optional)<input name="coverUrl" defaultValue={current?.coverUrl ?? ""} className={input} /></label>
+        <label className={label}>External file link (optional, instead of upload)<input name="externalUrl" defaultValue={current?.externalUrl ?? ""} className={input} placeholder="https://…" /></label>
+        <label className={label}>Sort order<input name="order" type="number" defaultValue={current?.order ?? 0} className={input} /></label>
+        <div className="grid gap-2 text-sm font-semibold">
+          <label className="flex items-center gap-2"><input type="checkbox" name="gated" defaultChecked={current ? current.gated : true} /> Ask name + email before download</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="published" defaultChecked={current?.published ?? false} /> Published (visible on /resources)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="isLeadMagnet" defaultChecked={current?.isLeadMagnet ?? false} /> Homepage lead magnet (AI Marketing Starter Guide)</label>
+        </div>
+        <div><button className={btn}>Save resource</button></div>
+      </form>
+      <p className="mt-3 text-sm text-[#5d6573]">After saving, upload the PDF from the list above.</p>
+    </section>
+  </div>;
+}

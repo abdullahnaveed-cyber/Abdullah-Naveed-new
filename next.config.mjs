@@ -2,6 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
+    deviceSizes: [360, 480, 640, 828, 1080, 1440],
+    imageSizes: [64, 96, 128, 256, 384],
+    remotePatterns: [{ protocol: "https", hostname: "**" }, { protocol: "http", hostname: "**" }],
+  },
   ...(process.env.SELF_HOST_STANDALONE === "true" ? { output: "standalone" } : {}),
   serverExternalPackages: ["firebase-admin", "pdfkit"],
   outputFileTracingIncludes: { "/api/cv": ["./node_modules/@fontsource/poppins/files/poppins-latin-*-normal.woff"] },

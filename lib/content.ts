@@ -19,8 +19,10 @@ import { safeCardImage, safeLink, mergeAffiliations, type Affiliation } from "./
 import type { ProblemItems } from "./problems";
 import { testimonialVideo, videoLayout, videoShape } from "./testimonial-video";
 import { testimonialStatus } from "./testimonial-visibility";
+import { fixDisplayText } from "./text-corrections";
+import { inlineImageSource } from "./inline-image";
 
-const str = (v: unknown) => (typeof v === "string" ? v : "");
+const str = (v: unknown) => (typeof v === "string" ? fixDisplayText(v) : "");
 
 // Project only the fields each list reader uses. Keep legacy records without order fields.
 const serviceFields = ['title','text','description','slug','iconMode','iconName','iconUrl','icon','seoTitle','seoDescription','showConsulting','showWorkWithMe','publishDetail'];
@@ -56,13 +58,17 @@ function mapCourse(d:DocumentData,id:string,includeBody=false):Course {
     title: str(d.title), summary: str(d.summary), duration: str(d.duration),
     image: courseImageSource(id,d.image), overview: str(d.overview) || undefined, audience: str(d.audience) || undefined,
     outcomes: str(d.outcomes).split("\n").map((t) => t.trim()).filter(Boolean), delivery: str(d.delivery) || undefined, admissionOpen: d.admissionOpen === true,
+    feePkr: typeof d.feePkr==='number'&&d.feePkr>0?d.feePkr:null, discountedFeePkr: typeof d.discountedFeePkr==='number'&&d.discountedFeePkr>0?d.discountedFeePkr:null,
+    nextBatch: str(d.nextBatch)||undefined, batchDays: str(d.batchDays)||undefined, batchTimings: str(d.batchTimings)||undefined, mode: str(d.mode)||undefined,
+    seatsTotal: typeof d.seatsTotal==='number'&&d.seatsTotal>0?d.seatsTotal:null, seatsFilled: typeof d.seatsFilled==='number'&&d.seatsFilled>=0?d.seatsFilled:null,
+    syllabusUrl: str(d.syllabusUrl)||undefined, syllabusText: str(d.syllabusText)||undefined,
     ...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
 export const getCourses = cache(async (): Promise<Course[]> => {
   if(!firebaseConfigured)return [];
   try {
     // No topics, rich body or unrelated private fields are loaded for catalogue listings.
-    const snap=await adminDb().collection('courses').select('title','slug','summary','duration','image','overview','audience','outcomes','delivery','admissionOpen','iconMode','iconName','iconUrl','seoTitle','seoDescription','order','hidden','published','visible').get();
+    const snap=await adminDb().collection('courses').select('title','slug','summary','duration','image','overview','audience','outcomes','delivery','admissionOpen','feePkr','discountedFeePkr','nextBatch','batchDays','batchTimings','mode','seatsTotal','seatsFilled','syllabusUrl','syllabusText','iconMode','iconName','iconUrl','seoTitle','seoDescription','order','hidden','published','visible').get();
     return snap.docs.filter(doc=>courseVisible(doc.data())).sort((a,b)=>(Number(a.data().order)||0)-(Number(b.data().order)||0)).map(doc=>mapCourse(doc.data(),doc.id));
   } catch(err){console.error('Course catalogue read failed',err);return [];}
 });
@@ -86,7 +92,7 @@ export const getCourse = cache(async (slug: string): Promise<Course | undefined>
 export async function getTestimonials(): Promise<Testimonial[]> {return (await read<Testimonial>("testimonials", (d) => ({ quote: str(d.quote), name: str(d.name), role: str(d.role) }))) ?? [];}
 export async function getBatches(): Promise<Batch[]> {return (await read<Batch>("batches", (d) => ({ course: str(d.course), start: str(d.start), notes: str(d.notes) }))) ?? [];}
 function mapWork(d: DocumentData, id: string,includeBody=false): WorkItem {
-  return { ...readSeoFields(d), id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: safeCardImage(d.image),
+  return { ...readSeoFields(d), id, title: str(d.title), client: str(d.client), summary: str(d.summary), href: safeLink(d.href), image: inlineImageSource("work", id, "image", d.image),
     category: str(d.category), challenge: str(d.challenge), strategy: str(d.strategy), execution: str(d.execution), results: str(d.results), hideOnHome: d.hideOnHome === true, ...(includeBody?{richBody:str(d.richBody)||undefined}:{}) };
 }
 export async function getWork(): Promise<WorkItem[]> {return ((await read<WorkItem>("work", mapWork)) ?? []).filter(w => w.title.trim() && !w.id?.startsWith("resume-"));}
@@ -97,7 +103,7 @@ export async function getWorkItem(id: string): Promise<WorkItem | undefined> {
   catch (err) { console.error("work detail read failed", err); return undefined; }
 }
 export async function getAffiliations(): Promise<Affiliation[]> {
-  const saved = await read<Affiliation>("affiliations", d => ({ name: str(d.name).trim(), status: d.status === "past" ? "past" : "current", logo: safeCardImage(d.logo), href: safeLink(d.href), hidden: d.hidden === true }));
+  const saved = await read<Affiliation>("affiliations", (d, id) => ({ name: str(d.name).trim(), status: d.status === "past" ? "past" : "current", logo: inlineImageSource("affiliations", id, "logo", d.logo), href: safeLink(d.href), hidden: d.hidden === true }));
   return mergeAffiliations([], saved ?? []);
 }
 export async function getFaqs(page: "home" | "consulting" | "training"): Promise<Faq[]> {
@@ -112,12 +118,18 @@ function mapService(d: DocumentData, id: string): Service {
 function mapServiceDetail(d: DocumentData,id:string,includeBody=false): ServiceDetail | null {
   const service=mapService(d,id);
   if(!service.detailPath) return null;
-  return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:safeCardImage(d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true,expertInsight:str(d.expertInsight),keyTakeaways:str(d.keyTakeaways).split("\n").map(v=>v.trim()).filter(Boolean),references:serviceReferences(d.serviceReferences),answers:parseServiceAnswers(d.serviceAnswers).items,...(includeBody?{richBody:str(d.richBody)||undefined}:{})};
+  return {...service,id,detailPath:service.detailPath,overview:str(d.overview),audience:str(d.audience),deliverables:str(d.deliverables).split("\n").map(t=>t.trim()).filter(Boolean),process:str(d.process),image:inlineImageSource("services",id,"image",d.image),imageAlt:str(d.imageAlt),noindex:d.noindex===true,expertInsight:str(d.expertInsight),keyTakeaways:str(d.keyTakeaways).split("\n").map(v=>v.trim()).filter(Boolean),references:serviceReferences(d.serviceReferences),answers:parseServiceAnswers(d.serviceAnswers).items,...(includeBody?{richBody:str(d.richBody)||undefined}:{})};
 }
 export async function getServices(page: "consulting" | "workWithMe"): Promise<Service[]> {
   const all=((await read<Service>("services",mapService,serviceFields,page==="consulting"?"showConsulting":"showWorkWithMe")) ?? []).filter(s=>s[page]&&s.title.trim());
-  const seen=new Set<string>();
-  return all.filter(s=>{const key=(s.title+"|"+s.text).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(seen.has(key))return false;seen.add(key);return true;});
+  // Dedupe by normalized title (same service saved twice must show once).
+  // When duplicates exist, keep the one with a detail page so the card links.
+  const byTitle=new Map<string,Service>();const order:string[]=[];
+  for(const s of all){const key=s.title.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const existing=byTitle.get(key);
+    if(!existing){byTitle.set(key,s);order.push(key);}
+    else if(!existing.detailPath&&s.detailPath)byTitle.set(key,s);}
+  return order.map(k=>byTitle.get(k)!);
 }
 export async function getServicePages(): Promise<ServiceDetail[]> {return ((await read<ServiceDetail|null>("services",mapServiceDetail,serviceDetailFields,"publishDetail")) ?? []).filter((s):s is ServiceDetail=>s!==null);}
 export async function getServicePage(handle:string): Promise<ServiceDetail | null> {
@@ -136,9 +148,9 @@ export async function getAllFaqs(): Promise<Faq[]> {
   return all ?? [];
 }
 export async function getAudienceTestimonials(): Promise<{ client: Testimonial[]; student: Testimonial[] }> {
-  const all = ((await read<Testimonial & { hidden?: boolean }>("testimonials", (d) => ({
+  const all = ((await read<Testimonial & { hidden?: boolean }>("testimonials", (d, id) => ({
     quote: str(d.quote), name: str(d.name), role: str(d.role), audience: d.audience === "student" ? "student" : "client", showConsulting: d.showConsulting === true,
-    image: safeCardImage(d.image), videoUrl: testimonialVideo(d.videoUrl)?.href, videoLayout: videoLayout(d.videoLayout), videoShape: videoShape(d.videoShape), videoPoster: safeCardImage(d.videoPoster), order: typeof d.order === "number" ? d.order : 0, hidden: d.hidden === true,
+    image: inlineImageSource("testimonials", id, "image", d.image), videoUrl: testimonialVideo(d.videoUrl)?.href, videoLayout: videoLayout(d.videoLayout), videoShape: videoShape(d.videoShape), videoPoster: inlineImageSource("testimonials", id, "videoPoster", d.videoPoster), order: typeof d.order === "number" ? d.order : 0, hidden: d.hidden === true,
     rating: (typeof d.rating === "number" || typeof d.rating === "string") && [1, 2, 3, 4, 5].includes(Number(d.rating)) ? Number(d.rating) : undefined,
   }))) ?? []).filter(t => testimonialStatus(t) === "visible");
   return { client: all.filter((x) => x.audience === "client"), student: all.filter((x) => x.audience === "student") };

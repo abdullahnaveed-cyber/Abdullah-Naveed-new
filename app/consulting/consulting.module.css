@@ -101,3 +101,9 @@
 }
 @media(max-width:380px){.advisoryList summary{grid-template-columns:1.5rem minmax(0,1fr) auto;gap:.5rem}.advisoryList p{padding-left:2rem}.actions .button,.actions .secondary{width:100%}}
 @media(prefers-reduced-motion:reduce){.page *, .page *::before,.page *::after{transition:none!important;}}
+
+/* 2026-12-23: gap between outcome shape/icon and text, incl. on hover. */
+.outcomeList li{gap:1.35rem}
+.outcomeList li>div{min-width:0;padding-top:.2rem}
+.outcomeList .icon{margin-right:.15rem}
+@media(min-width:1024px){.outcomeList li{gap:1.1rem}.outcomeList .icon{margin-bottom:.35rem}}

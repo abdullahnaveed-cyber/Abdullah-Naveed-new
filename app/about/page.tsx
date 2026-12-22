@@ -178,7 +178,7 @@ export default async function AboutPage() {
       <div className={styles.cvBand}><span className={styles.recordIcon}><BriefcaseBusiness size={24} aria-hidden="true" /></span><div><h3><SiteText name="copy_about_cv_my_professional_profile" /></h3><p><SiteText name="copy_about_cv_view_my_full_cv_or_download_the_latest_pdf" /></p></div><Button href="/cv" data-cta="about-cv"><SiteText name="copy_about_cv_view_and_download_cv" />{" "}<ArrowDownToLine size={16} aria-hidden="true" /></Button></div>
     </Section>}
 
-    <CtaBand title={cfg.workTitle || "Want to work together?"} text={cfg.workIntro || "Tell me what you're working on and I'll suggest a next step."} cta={{ label: "Request a call", href: "/contact#book", id: "about-band" }} />
+    <CtaBand title={cfg.workTitle || "Want to work together?"} text={cfg.workIntro || "Tell me what you're working on and I'll suggest a next step."} cta={{ label: "Book a free call", href: "/contact#book", id: "about-band" }} />
   
       <PublicGeoSection pageKey="about" />
     </div>;

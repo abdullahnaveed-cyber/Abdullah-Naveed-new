@@ -12,6 +12,16 @@ export type Course = SmartIconFields & SeoFields & {
   outcomes?: string[];
   delivery?: string;
   admissionOpen?: boolean;
+  feePkr?: number | null;
+  discountedFeePkr?: number | null;
+  nextBatch?: string;
+  batchDays?: string;
+  batchTimings?: string;
+  mode?: string;
+  seatsTotal?: number | null;
+  seatsFilled?: number | null;
+  syllabusUrl?: string;
+  syllabusText?: string;
   richBody?: string;
 };
 export const courses: Course[] = [];

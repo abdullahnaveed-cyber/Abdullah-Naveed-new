@@ -43,3 +43,44 @@
 .watermark span{transform:rotate(-24deg);color:rgba(122,92,15,.20);font-weight:800;font-size:1.05rem;white-space:nowrap;padding:2.2rem}
 @media print{.readerWrap{display:none}}
 .loginWrap{max-width:28rem;margin:0 auto;padding:3.5rem 1.25rem 4rem}
+
+/* Designed placeholder cover (no uploaded cover yet) */
+.coverPlaceholder{flex-direction:column;gap:.7rem;background:radial-gradient(ellipse at top right,rgb(204 153 29/.35),transparent 60%),linear-gradient(160deg,#2b2103,#353434 55%,#57450f);border:1px solid rgb(204 153 29/.45);box-shadow:inset 0 0 0 6px rgb(0 0 0/.18)}
+.coverKicker{font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#cc991d}
+.coverTitle{font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:800;line-height:1.15;color:#f5e9c8;text-wrap:balance}
+.coverRule{width:3rem;height:2px;background:#cc991d;border-radius:2px}
+.coverAuthor{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgb(245 233 200/.75)}
+
+/* 2026-12-23: Books page UI like the rest of the site (dark hero, steps, FAQ). */
+.breadcrumb{display:flex;gap:.6rem;font-size:.85rem;color:var(--muted);margin-bottom:1.2rem}
+.hero{padding-top:8.5rem}
+.heroPanel{display:grid;gap:2rem;border-radius:1.75rem;padding:clamp(1.6rem,4vw,3rem);background:radial-gradient(ellipse at 100% 0%,rgb(var(--brand-rgb)/.32),transparent 65%),#191919;color:#fff}
+@media(min-width:900px){.heroPanel{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:center}}
+.eyebrowLight{color:var(--brand);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem}
+.heroPanel h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;margin:.6rem 0}
+.introLight{color:#ffffffc9;max-width:40rem;line-height:1.7}
+.ghostLight{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1.2rem;border-radius:999px;font-weight:700;border:1.5px solid #ffffff55;color:#fff}
+.ghostLight:hover{border-color:var(--brand);color:var(--brand)}
+.heroPoints{list-style:none;padding:0;display:grid;gap:.7rem}
+.heroPoints li{background:#ffffff0d;border:1px solid #ffffff20;border-radius:.9rem;padding:.85rem 1rem;font-weight:600}
+.steps{list-style:none;padding:0;display:grid;gap:1rem;margin:2rem 0 .5rem}
+@media(min-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps li{display:flex;gap:1rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1.25rem}
+.stepNum{display:grid;place-items:center;width:2.4rem;height:2.4rem;flex:none;border-radius:50%;background:var(--brand);color:#171717;font-weight:800}
+.steps h2{font-size:1.05rem;margin-bottom:.35rem}
+.steps p{color:var(--muted);line-height:1.65;font-size:.93rem}
+.grid{align-items:stretch}
+.card{height:100%;box-shadow:0 14px 34px -24px rgb(0 0 0/.35);transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -24px rgb(0 0 0/.42)}
+.card .actions{margin-top:auto}
+.faqSection{padding-bottom:4.5rem}
+.faqHeading{font-size:clamp(1.6rem,3vw,2.2rem);margin:.4rem 0 1.4rem}
+.faqList{display:grid;gap:.65rem;max-width:56rem}
+.faqList details{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.25rem 1.1rem}
+.faqList details[open]{border-color:var(--brand)}
+.faqList summary{list-style:none;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:1rem;cursor:pointer;font-weight:650}
+.faqList summary::-webkit-details-marker{display:none}
+.faqChevron{color:var(--brand-dark);transition:transform .3s}
+.faqList details[open] .faqChevron{transform:rotate(180deg)}
+.faqList p{color:var(--muted);line-height:1.7;padding:0 0 1rem}
+@media(prefers-reduced-motion:reduce){.card,.faqChevron{transition:none}.card:hover{transform:none}}

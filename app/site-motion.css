@@ -22,9 +22,9 @@
 [data-icon-badge] :is(svg[data-studio-icon],span[data-studio-icon]), .site-card-icon :is(svg[data-studio-icon],span[data-studio-icon]) { color:inherit !important; flex:none; }
 
 /* New motion system. Only the public main surface is decorated by the controller. */
-[data-site-motion="on"] { --site-motion-duration:720ms; --site-motion-distance:24px; --site-motion-start-opacity:.55; --site-motion-start-scale:.975; --site-motion-ease:cubic-bezier(.16,1,.3,1); --site-motion-hover-scale:1.012; }
+[data-site-motion="on"] { --site-motion-duration:520ms; --site-motion-distance:16px; --site-motion-start-opacity:.82; --site-motion-start-scale:.975; --site-motion-ease:cubic-bezier(.16,1,.3,1); --site-motion-hover-scale:1.012; }
 [data-site-motion="on"][data-motion-preset="subtle"] { --site-motion-distance:10px; --site-motion-start-opacity:.72; --site-motion-start-scale:.995; --site-motion-hover-scale:1.004; }
-[data-site-motion="on"][data-motion-preset="expressive"] { --site-motion-distance:38px; --site-motion-start-opacity:.12; --site-motion-start-scale:.945; --site-motion-hover-scale:1.02; }
+[data-site-motion="on"][data-motion-preset="expressive"] { --site-motion-distance:24px; --site-motion-start-opacity:.7; --site-motion-start-scale:.945; --site-motion-hover-scale:1.02; }
 [data-site-motion="on"][data-motion-speed="fast"] { --site-motion-duration:450ms; }
 [data-site-motion="on"][data-motion-speed="slow"] { --site-motion-duration:980ms; }
 @keyframes site-content-enter { from { opacity:var(--site-motion-start-opacity); translate:0 var(--site-motion-distance); scale:var(--site-motion-start-scale); } to { opacity:1; translate:0 0; scale:1; } }
@@ -88,3 +88,19 @@
 #main [data-public-card="service"]:is(:hover,:focus-within) :is(.site-card-heading,.site-card-copy,.site-card-icon,[data-studio-icon],[data-solar-icon],.site-card-icon svg){color:white!important}
 @media(hover:hover) and (pointer:fine){[data-site-motion="on"][data-motion-hover="on"] #main[data-site-motion-active="true"] [data-site-card="true"] .site-card-media > img{transition:transform .6s var(--site-motion-ease)}[data-site-motion="on"][data-motion-hover="on"] #main[data-site-motion-active="true"] [data-site-card="true"]:hover .site-card-media > img{transform:scale(1.035)}}
 @media(prefers-reduced-motion:reduce){#main [data-public-card] .site-card-media > img{transform:none!important;transition:none!important}}
+
+/* 2026-12-23 feedback: smooth FAQ accordion everywhere + image loading polish.
+   ::details-content animates native <details> (first FAQ is open by default
+   in markup); browsers without support simply open/close instantly. */
+:root{interpolate-size:allow-keywords}
+#main details::details-content{height:0;overflow:clip;opacity:0;transition:height .38s cubic-bezier(.16,1,.3,1),opacity .3s ease,content-visibility .38s allow-discrete}
+#main details[open]::details-content{height:auto;opacity:1}
+#main details>summary{cursor:pointer}
+#main details>summary svg{transition:transform .3s cubic-bezier(.16,1,.3,1)}
+#main details[open]>summary svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){#main details::details-content{transition:none}}
+/* Pictures: reserve space via aspect boxes already in components; fade in
+   decoded images and keep a soft placeholder tone so slow loads never flash
+   white or shift layout. */
+#main img{background-color:rgb(var(--brand-rgb)/.07)}
+#main img[loading="lazy"]{content-visibility:auto}

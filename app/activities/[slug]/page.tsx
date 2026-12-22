@@ -35,7 +35,7 @@ export default async function ActivityPage({ params }: Props) {
       <Link className={s.back} href="/activities"><ArrowLeft size={16} aria-hidden="true" /> {" "}<SiteText name="copy_activities_activity_title_all_activities" /></Link>
       <div className={s.detailHero}>
         <div className={s.heroCopy}><p className={s.detailCategory}><SmartIcon title={a.title} secondary={a.category} fields={a} context="activity" size={20} />{a.category || "Professional activity"}</p><h1 id="activity-title">{a.title}</h1>{a.summary && <p className={s.intro}>{a.summary}</p>}<div className={s.actions}>{photos.length > 0 && <a className={s.primary} href="#activity-gallery"><Images size={17} aria-hidden="true" /> {" "}<SiteText name="copy_activities_activity_title_view_photo_gallery" /></a>}{video && <a className={s.secondary} href={video} target="_blank" rel="noopener noreferrer"><Play size={17} aria-hidden="true" /> {" "}<SiteText name="copy_activities_activity_title_watch_video" />{" "}<ArrowUpRight size={16} aria-hidden="true" /></a>}</div></div>
-        {image && <figure className={s.detailImage}><img src={image} alt={a.title} decoding="async" /></figure>}
+        {image && <figure className={s.detailImage}><img loading="lazy" src={image} alt={a.title} decoding="async" /></figure>}
       </div>
       {facts.length > 0 && <dl className={s.facts}>{facts.map(({label,value,Icon,copyKey}) => <div key={label}><span className={s.factIcon}><Icon size={21} aria-hidden="true" /></span><div><dt><SiteText name={copyKey}/></dt><dd>{value}</dd></div></div>)}</dl>}
     </section>

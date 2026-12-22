@@ -7,6 +7,7 @@ import { site } from "@/data/site";
 import { PRIVACY_DEFAULT, TERMS_DEFAULT } from "@/lib/legal";
 
 import { COPY_DEFAULTS, COPY_KEYS } from "./site-copy";
+import { fixDisplayText } from "./text-corrections";
 
 export const SETTINGS_FIELDS = [
   ...COPY_KEYS,
@@ -240,7 +241,7 @@ function defaults(): Settings {
     problemsHeading: "Feeling stuck? You\u2019re not the only one.",
     problemsTabBusiness: "For businesses",
     problemsTabStudents: "For students",
-    problemsCtaBusiness: "Request a call",
+    problemsCtaBusiness: "Book a free call",
     problemsCtaStudents: "See courses",
     biz1Title: "",
     biz1Text: "",
@@ -271,7 +272,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
   if (!firebaseConfigured) return base;
   try {
     const d = (await adminDb().collection("settings").doc("site").get()).data() ?? {};
-    for (const k of SETTINGS_FIELDS) if (typeof d[k] === "string") base[k] = d[k];
+    for (const k of SETTINGS_FIELDS) if (typeof d[k] === "string") base[k] = fixDisplayText(d[k]);
   } catch (err) {
     console.error("settings read failed", err);
   }

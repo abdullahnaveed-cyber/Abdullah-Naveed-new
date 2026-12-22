@@ -26,7 +26,7 @@ export default async function MyBooksPage() {
         : <div className={styles.grid}>{books.map((book) => <article className={styles.card} key={book.id}>
             <div className={styles.cover}>{book.coverPath
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={`/api/books/${book.id}/cover`} alt={`${book.title} cover`} />
+              ? <img decoding="async" loading="lazy" src={`/api/books/${book.id}/cover`} alt={`${book.title} cover`} />
               : <span>{book.title}</span>}</div>
             <div className={styles.body}>
               <span className={styles.badge}>{book.isFree ? "Free" : priceLabel(book)} · Licensed to {reader.name}</span>

@@ -10,8 +10,15 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-lg border border-[#d8d8d8] px-3 py-2.5 text-sm";
 const label = "grid gap-1 text-sm font-semibold";
-const btn = "rounded-full bg-[#cc991d] px-5 py-2.5 text-sm font-bold text-[#2b2103] hover:bg-[#7a5c0f] hover:text-white";
-const btn2 = "rounded-full border border-[#353434] px-4 py-2 text-sm font-bold hover:bg-[#353434] hover:text-white";
+// Admin button hierarchy (2026-12-22): match the rest of admin (components/admin/ui.tsx
+// rounded-lg, min-h-10, text-sm) instead of public-site gold pills, which looked
+// oversized and gave every action equal weight.
+// Primary = gold filled, ~42px; secondary = neutral outline; row = compact; danger = red outline.
+const btn = "inline-flex min-h-[42px] max-w-full items-center justify-center gap-2 rounded-lg bg-[#cc991d] px-[18px] py-2.5 text-sm font-semibold text-[#2b2103] transition hover:bg-[#7a5c0f] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btn2 = "inline-flex min-h-10 max-w-full items-center justify-center gap-2 rounded-lg border border-[#c9cccf] bg-white px-3.5 py-2 text-sm font-medium text-[#1a1d21] transition hover:bg-[#f6f6f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btnSm = "inline-flex min-h-10 max-w-full items-center justify-center gap-1.5 rounded-lg bg-[#cc991d] px-3 py-1.5 text-[13px] font-semibold text-[#2b2103] transition hover:bg-[#7a5c0f] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btn2Sm = "inline-flex min-h-10 max-w-full items-center justify-center gap-1.5 rounded-lg border border-[#c9cccf] bg-white px-3 py-1.5 text-[13px] font-medium text-[#1a1d21] transition hover:bg-[#f6f6f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005bd3]";
+const btnDangerSm = "inline-flex min-h-10 max-w-full items-center justify-center gap-1.5 rounded-lg border border-[#e0b8b3] bg-white px-3 py-1.5 text-[13px] font-medium text-[#b3261e] transition hover:bg-[#fdf0ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b3261e]";
 const card = "rounded-2xl border border-[#e3e3e3] bg-white p-5";
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
@@ -146,12 +153,12 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
               <span className="rounded-full bg-[#f2e5c6] px-3 py-1 text-xs font-bold">{b.isFree ? "Free" : priceLabel(b)}</span>
               <span className={`rounded-full px-3 py-1 text-xs font-bold ${b.published ? "bg-[#e2f2e4] text-[#1c6b2a]" : "bg-[#eeeeee] text-[#5d6573]"}`}>{b.published ? "Published" : "Draft"}</span></div>
             <p className="mt-2 text-xs text-[#5d6573]">ID: {b.id} · Sort order: {b.order} · Preview pages: {b.previewPages}</p>
-            <p className="mt-1 text-xs text-[#5d6573]">PDF: {b.pdfPath ? "uploaded" : "not uploaded"} · Preview PDF: {b.previewPdfPath ? "uploaded" : "none"} · Cover: {b.coverPath ? "uploaded" : "none"}</p>
+            <p className="mt-1 text-xs text-[#5d6573]">PDF: {b.pdfPath ? "uploaded" : "not uploaded"} · Preview PDF: {b.previewPdfPath ? "uploaded" : "none"} · Cover: {b.coverPath ? "uploaded" : "none — a designed placeholder cover shows on the site until you upload one below"}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link href={`/admin/books?edit=${encodeURIComponent(b.id)}#book-form`} className={btn2}>Edit</Link>
-              {b.published && <Link href={`/books/${b.id}`} className={btn2}>View on site</Link>}
+              <Link href={`/admin/books?edit=${encodeURIComponent(b.id)}#book-form`} className={btn2Sm}>Edit</Link>
+              {b.published && <Link href={`/books/${b.id}`} className={btn2Sm}>View on site</Link>}
               <form action={deleteBook}><input type="hidden" name="bookId" value={b.id} />
-                <ConfirmButton message={`Delete "${displayTitle(b.title)}" permanently? Its reader assignments will also be removed.`} className="rounded-full border border-[#b3261e] px-4 py-2 text-sm font-bold text-[#b3261e] hover:bg-[#b3261e] hover:text-white">Delete</ConfirmButton></form>
+                <ConfirmButton message={`Delete "${displayTitle(b.title)}" permanently? Its reader assignments will also be removed.`} className={btnDangerSm}>Delete</ConfirmButton></form>
             </div>
           </div>
         </div>
@@ -170,7 +177,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="isFree" defaultChecked={editing?.isFree ?? false} /> Free book</label>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="published" defaultChecked={editing?.published ?? false} /> Published (visible on /books)</label>
         <label className={label}>Sort order<input name="order" type="number" className={input} defaultValue={editing?.order ?? 0} /></label>
-        <div className="flex flex-wrap gap-2"><button className={btn}>{editing ? "Save changes" : "Save book"}</button>{editing && <Link href="/admin/books#book-form" className={btn2}>Cancel edit / new book</Link>}</div>
+        <div className="flex flex-wrap items-center gap-2 md:col-span-2"><button className={btn}>{editing ? "Save changes" : "Save book"}</button>{editing && <Link href="/admin/books#book-form" className={btn2}>Cancel edit / new book</Link>}</div>
       </form>
       <p className="mt-3 text-sm text-[#5d6573]">After saving, upload the PDF / preview PDF / cover from the All books list above. Editing keeps already-uploaded files. Preview PDF must contain ONLY the free pages.</p>
     </section>
@@ -184,8 +191,8 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
           <input type="hidden" name="requestId" value={r.id} />
           <label className={label}>Reader login ID<input name="loginId" className={input} placeholder="e.g. customer mobile" /></label>
           <label className={label}>Set password (new readers)<input name="password" className={input} placeholder="You share this yourself" /></label>
-          <button className={btn} name="decision" value="approve">Approve + assign book</button>
-          <button className={btn2} name="decision" value="reject">Reject</button>
+          <button className={btnSm} name="decision" value="approve">Approve + assign book</button>
+          <button className={btn2Sm} name="decision" value="reject">Reject</button>
         </form>}
       </article>)}</div>}
     </section>
@@ -206,21 +213,21 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <p className="text-sm"><strong>{r.name}</strong> · Login: {r.loginId} · {r.contact} · {r.active ? "Active" : "Disabled"}</p>
         <ul className="mt-2 grid gap-1 text-sm">{access.filter((a) => a.readerId === r.id).map((a) => <li key={a.id} className="flex flex-wrap items-center gap-3">
           <span>{bookTitle(a.bookId)} <span className="text-[#5d6573]">({a.source})</span></span>
-          <form action={revokeBook}><input type="hidden" name="accessId" value={a.id} /><button className={btn2}>Revoke</button></form></li>)}
+          <form action={revokeBook}><input type="hidden" name="accessId" value={a.id} /><button className={btnDangerSm}>Revoke</button></form></li>)}
           {access.filter((a) => a.readerId === r.id).length === 0 && <li className="text-[#5d6573]">No books assigned.</li>}</ul>
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <form action={assignBook} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="readerId" value={r.id} />
             <label className={label}>Assign book<select name="bookId" className={input}>{books.map((b) => <option key={b.id} value={b.id}>{displayTitle(b.title)}</option>)}</select></label>
-            <button className={btn}>Assign</button>
+            <button className={btnSm}>Assign</button>
           </form>
           <form action={resetReaderPassword} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="readerId" value={r.id} />
             <label className={label}>New password<input name="password" className={input} /></label>
-            <button className={btn2}>Reset password</button>
+            <button className={btn2Sm}>Reset password</button>
           </form>
           <form action={toggleReader}><input type="hidden" name="readerId" value={r.id} /><input type="hidden" name="active" value={String(!r.active)} />
-            <button className={btn2}>{r.active ? "Disable login" : "Enable login"}</button></form>
+            <button className={btn2Sm}>{r.active ? "Disable login" : "Enable login"}</button></form>
         </div>
       </article>)}</div>}
       <p className="mt-3 text-sm text-[#5d6573]">Assignments total: {access.length}. Reader names appear as watermark on their licensed copies.</p>

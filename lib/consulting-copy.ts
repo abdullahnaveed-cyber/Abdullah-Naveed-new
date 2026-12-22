@@ -3,7 +3,7 @@ export const CONSULTING_ADVISORY_DEFAULTS = {
   copy_consulting_advisory_eyebrow: "Business advisory · Strategy · Decision-making",
   copy_consulting_advisory_title: "Make better business decisions. Grow with direction.",
   copy_consulting_advisory_intro: "I help business owners and leadership teams understand what is holding their business back, identify the right opportunities and turn uncertainty into a focused strategy. The emphasis is on making informed decisions before committing time, people or budget to execution.",
-  copy_consulting_advisory_cta: "Book a free introductory call",
+  copy_consulting_advisory_cta: "Book a free call",
   copy_consulting_advisory_explore: "Explore advisory areas",
   copy_consulting_advisory_note: "For founders, business owners and teams seeking independent strategic guidance.",
   copy_consulting_advisory_panel_label: "THE ADVISORY FRAMEWORK",

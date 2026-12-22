@@ -13,6 +13,8 @@ export default function NotFound() {
           <div className="ui-recovery-actions">
             <Link href="/" data-cta="404-home" className="ui-recovery-primary">Back to homepage</Link>
             <Link href="/contact" className="ui-recovery-secondary">Contact</Link>
+            <Link href="/training" className="ui-recovery-secondary">Courses</Link>
+            <Link href="/books" className="ui-recovery-secondary">Books</Link>
           </div>
         </div>
         <aside className="ui-recovery-aside" aria-label="Page status">

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cardPaymentsConfigured, currentReader, getBook, hasBookAccess, listAccess, PAYMENT_ACCOUNTS, priceLabel } from "@/lib/books";
 import { CopyNumber, PaymentRequestForm } from "@/components/books/BookClient";
 import styles from "../books.module.css";
+import { BookCover } from "@/components/books/BookCover";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -18,10 +19,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
   const assigned = reader ? hasBookAccess(await listAccess(), reader.id, book.id) : false;
   return <div className={styles.page}><section className={`${styles.container} ${styles.detail}`}>
     <div>
-      <div className={styles.cover} style={{ borderRadius: "1.4rem" }}>{book.coverPath
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={`/api/books/${book.id}/cover`} alt={`${book.title} cover`} />
-        : <span>{book.title}</span>}</div>
+      <BookCover title={book.title} coverPath={book.coverPath} bookId={book.id} detail />
       <p className={styles.copyright}>© Abdullah Naveed. All rights reserved. Licensed copies are watermarked with the reader&apos;s name and may not be shared, copied or redistributed.</p>
     </div>
     <div style={{ display: "grid", gap: "1.25rem", alignContent: "start" }}>

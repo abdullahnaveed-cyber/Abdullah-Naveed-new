@@ -127,3 +127,8 @@
 .step:hover .icon svg {
   color: #fff !important;
 }
+
+/* One project must not leave a giant empty half: cap the card width. */
+@media(min-width:640px){.gridSingle{grid-template-columns:minmax(0,34rem);justify-content:start}}
+/* Non-linked service cards are information, not buttons: no hover lift. */
+.service[data-has-link="false"]{cursor:default}
