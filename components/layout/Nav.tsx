@@ -24,8 +24,8 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
       const delta = y - lastY.current;
       setScrolled(y > 24);
       if (y <= 80) setHidden(false);
-      else if (delta > 6) setHidden(true);
-      else if (delta < -6) setHidden(false);
+      else if (delta > 24) setHidden(true);
+      else if (delta < -8) setHidden(false);
       if (Math.abs(delta) > 6 || y <= 80) lastY.current = y;
       ticking = false;
     };
@@ -83,7 +83,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
     <header
       data-ui-public-header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-transform duration-[420ms] ease-[cubic-bezier(.22,1,.36,1)] focus-within:translate-y-0",
+        "fixed inset-x-0 top-0 z-50 transition-transform duration-200 ease-[cubic-bezier(.22,1,.36,1)] focus-within:translate-y-0",
         hidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >

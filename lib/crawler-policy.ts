@@ -18,7 +18,7 @@ export function parseCrawlerForm(fd: FormData): CrawlerPolicy {
 export function crawlerRules(policy: CrawlerPolicy, noindex: boolean, siteUrl: string) {
   if (noindex) return { rules: [{ userAgent: '*', disallow: '/' }] };
   return { rules: [
-    { userAgent: '*', allow: ['/', '/api/og'], disallow: ['/admin', '/api/', '/site-edit'] },
+    { userAgent: '*', allow: ['/', '/api/og'], disallow: ['/admin', '/api/', '/site-edit', '/books/login', '/books/my', '/books/read/'] },
     ...crawlerOptions.filter(({key}) => !policy[key]).map(({agent}) => ({userAgent:agent, disallow:'/'})),
   ], sitemap: `${siteUrl}/sitemap.xml` };
 }

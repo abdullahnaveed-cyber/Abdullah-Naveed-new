@@ -1,8 +1,12 @@
 // Shared, deterministic icon catalogue. No API requests or AI tokens required.
+import { LIBRARY_NAMES } from "./icon-studio-policy";
 export const iconNames = {
   target: "Brand strategy", bot: "Artificial intelligence", workflow: "Automation", shopping: "E-commerce", palette: "Graphic design", film: "Video & animation", code: "Web development", megaphone: "Marketing", search: "SEO & search", chart: "Analytics & performance", briefcase: "Consulting & business", education: "Education", book: "Curriculum & learning", users: "Teams & community", award: "Certification", trophy: "Achievement", calendar: "Events", presentation: "Workshops & speaking", globe: "Web & international", clock: "Time & productivity", rocket: "Growth & launch", layers: "Design & systems", package: "Product & sourcing", calculator: "Finance & costing", receipt: "Tax & duties", handshake: "Partnerships", checklist: "Assessment & audit", mouse: "Advertising & clicks", eye: "Optimization & visibility", sparkles: "Generative AI", mail: "Email & messaging", phone: "Phone & calls", location: "Location", question: "Guidance & questions",
 } as const;
 export type IconName = keyof typeof iconNames;
+const localSolarNames=new Set(LIBRARY_NAMES);
+export const manualIconOptions:string[]=[...Object.keys(iconNames),...LIBRARY_NAMES.map(n=>'solar:'+n)];
+export function isManualIconName(v:unknown):v is string {return isIconName(v)||(typeof v==='string'&&v.startsWith('solar:')&&localSolarNames.has(v.slice(6)));}
 export type IconMode = "auto" | "manual" | "custom";
 export type SmartIconFields = { iconMode?: string; iconName?: string; iconUrl?: string };
 export type IconContext = "service" | "course" | "problem" | "education" | "certification" | "achievement" | "expertise" | "skills" | "activity" | "method" | "path" | "contact";
@@ -53,7 +57,7 @@ export function safeIconUrl(v: unknown): string | undefined {
   return undefined;
 }
 export function readIconFields(d: Record<string,unknown>): SmartIconFields {
-  return {iconMode: typeof d.iconMode === "string" ? d.iconMode : undefined, iconName: isIconName(d.iconName) ? d.iconName : undefined, iconUrl: safeIconUrl(d.iconUrl)};
+  return {iconMode: typeof d.iconMode === "string" ? d.iconMode : undefined, iconName: isManualIconName(d.iconName) ? d.iconName : undefined, iconUrl: safeIconUrl(d.iconUrl)};
 }
 export function resolveIcon(fields: SmartIconFields, title: string, context: IconContext, secondary = "", legacyUrl?: string | null): {name: IconName; url?: string} {
   const name = fields.iconMode === "manual" && isIconName(fields.iconName) ? fields.iconName : autoIcon(title,context,secondary);

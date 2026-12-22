@@ -8,6 +8,7 @@ import type { Service } from "@/data/services";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/button";
 import { WorkCards } from "./WorkCards";
+import { CourseFinder } from "@/components/training/CourseFinder";
 import { homeWork } from "@/lib/home-content";
 
 const cardHover =
@@ -58,6 +59,8 @@ export function WorkCourses({
           )}
         </div>
       </section>
+
+      <div className="pt-14 md:pt-18"><CourseFinder courses={courses} /></div>
 
       {/* Section 2: For students (courses) */}
       <section id="courses" aria-labelledby="courses-heading" className="mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-8 md:pb-22 md:pt-12">

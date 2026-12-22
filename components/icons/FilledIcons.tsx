@@ -5,13 +5,14 @@ import {FaArrowDown,FaArrowLeft,FaArrowRight,FaArrowUp,FaAward,FaBars,FaBold,FaB
 import {useIconTheme} from './IconStudioProvider';
 import {resolveStudioIcon,type IconKey} from '@/lib/icon-studio-policy';
 import {iconAppearance} from './icon-appearance';
+import {ReliableSolarIcon} from './ReliableSolarIcon';
 export type FilledIcon=IconType;
 function studioGlyph(key:IconKey,Fallback:IconType):IconType{
  return function StudioGlyph({size,color,style,className,title,...props}:IconBaseProps){
   const choice=resolveStudioIcon(useIconTheme(),key);const dimension=choice.size??size??'1em';
   const appearance=iconAppearance(choice,style,color,className);
   if(!choice.asset)return <Fallback {...props} size={dimension} color={choice.color??color} {...appearance} title={title} data-studio-icon={key}/>;
-  return <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={dimension} height={dimension} fill="currentColor" {...appearance} focusable={props.focusable??'false'} aria-hidden={props['aria-hidden']??(title||props['aria-label']?undefined:true)} data-solar-icon={choice.asset} data-studio-icon={key}>{title&&<title>{title}</title>}<use href={`/solar-icons/${choice.asset}.svg#icon`} width="24" height="24"/></svg>;
+  return <ReliableSolarIcon {...props} asset={choice.asset} width={dimension} height={dimension} {...appearance} focusable={props.focusable??'false'} aria-hidden={props['aria-hidden']??(title||props['aria-label']?undefined:true)} data-studio-icon={key} label={title} fallback={<Fallback size={24} aria-hidden="true" focusable="false"/>}/>;
  };
 }
 function LegacyArrowUpRight({style,...props}:IconBaseProps){return <FaArrowUp {...props} style={{...style,transform:`${style?.transform?style.transform+" ":""}rotate(45deg)`}}/>;}

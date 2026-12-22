@@ -19,7 +19,7 @@ export type IconOverride={name?:string;style?:IconStyle;color?:string;size?:numb
 export type IconTheme={style:IconStyle;color?:string;size?:number;motion:IconMotion;hoverColor?:string;overrides:Partial<Record<IconKey,IconOverride>>;pages?:Partial<Record<IconPage,Partial<Record<IconKey,IconOverride>>>>};
 export type IconStudioSettings=Record<IconScope,IconTheme>;
 const available=new Set(manifest);
-const knownNames=new Set([...Object.values(iconMap),...extra]);
+const knownNames=new Set([...Object.values(iconMap),...extra,...manifest.map(n=>n.replace(/-(bold-duotone|line-duotone|bold|linear|outline|broken)$/,''))]);
 export const ASSET_NAMES=manifest.slice().sort();
 export const LIBRARY_NAMES=[...new Set(manifest.map(n=>n.replace(/-(bold-duotone|line-duotone|bold|linear|outline|broken)$/,'')))].sort();
 export const defaultTheme=(scope:IconScope):IconTheme=>({style:scope==='public'?'bold-duotone':'line-duotone',motion:'none',overrides:{}});

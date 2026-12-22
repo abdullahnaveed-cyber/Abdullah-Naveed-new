@@ -1,7 +1,7 @@
 import { SERVICE_SLUG } from "./service-path";
 import { videoLayouts, videoShapes } from "./testimonial-video";
 import type { DatePrecision } from "./admin-dates";
-import { iconCollections, iconNames } from "./smart-icons";
+import { iconCollections, manualIconOptions } from "./smart-icons";
 export type Field = {
   name: string;
   label: string;
@@ -318,5 +318,5 @@ collections.activities.fields.push({ name: "includeInCv", label: "Include this p
 for (const key of Object.keys(iconCollections)) {
   const fields = collections[key].fields;
   if (!fields.some(f => f.name === "iconUrl")) fields.push({name:"iconUrl",label:"Custom icon",type:"image",maxImageChars:120000});
-  fields.push({name:"iconMode",label:"Icon mode",type:"select",options:["auto","manual","custom"]}, {name:"iconName",label:"Library icon",type:"select",options:Object.keys(iconNames)});
+  fields.push({name:"iconMode",label:"Icon mode",type:"select",options:["auto","manual","custom"]}, {name:"iconName",label:"Library icon",type:"select",options:manualIconOptions});
 }

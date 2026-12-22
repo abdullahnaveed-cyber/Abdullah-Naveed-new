@@ -1,0 +1,11 @@
+rules_version = '2';
+// Book PDFs/covers are private. Only the server (Firebase Admin SDK, which
+// bypasses these rules) reads/writes them; assigned readers get the file
+// streamed through /api/books/[id]/file after a session + assignment check.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

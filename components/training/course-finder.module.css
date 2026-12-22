@@ -1,0 +1,99 @@
+.wrap { margin: 0 auto; max-width: 80rem; padding: 0 1.25rem; }
+@media (min-width: 768px) { .wrap { padding: 0 2rem; } }
+
+.card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 2rem;
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(560px 320px at 92% -10%, rgb(var(--brand-rgb) / 0.32), transparent 62%),
+    linear-gradient(135deg, #242220 0%, #353434 58%, #2b2825 100%);
+  color: #fff;
+  padding: 2rem 1.5rem;
+  box-shadow: 0 24px 60px rgb(53 52 52 / 0.18);
+}
+@media (min-width: 900px) {
+  .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem; padding: 3rem; align-items: center; }
+}
+
+.intro { min-width: 0; }
+.badge {
+  display: inline-flex; align-items: center; min-height: 2rem;
+  border-radius: 999px; background: #f6ead2; color: var(--brand-dark);
+  padding: 0.3rem 0.85rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.01em;
+}
+.heading {
+  margin: 1.1rem 0 0; font-size: clamp(2rem, 4.6vw, 3.1rem);
+  line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance;
+}
+.sub { margin: 1rem 0 0; max-width: 34rem; color: rgb(255 255 255 / 0.78); font-size: 1.02rem; line-height: 1.6; }
+.progress {
+  margin-top: 1.75rem; height: 0.4rem; max-width: 22rem;
+  border-radius: 999px; background: rgb(255 255 255 / 0.16); overflow: hidden;
+}
+.progress span {
+  display: block; height: 100%; border-radius: inherit; background: var(--brand);
+  transition: width 0.45s ease;
+}
+.stepLabel { margin: 0.6rem 0 0; font-size: 0.82rem; font-weight: 600; color: rgb(255 255 255 / 0.62); }
+
+.panel { min-width: 0; }
+.question { margin: 0 0 1.1rem; font-size: clamp(1.35rem, 2.6vw, 1.8rem); font-weight: 750; letter-spacing: -0.01em; }
+.options { display: grid; gap: 0.8rem; }
+.option {
+  display: flex; align-items: center; gap: 0.9rem; width: 100%;
+  min-height: 3.5rem; text-align: left; cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 0.18); border-radius: 1rem;
+  background: rgb(255 255 255 / 0.06); color: #fff;
+  padding: 0.8rem 1.1rem; font-size: 1rem; font-weight: 650; line-height: 1.35;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.option:hover, .option:focus-visible {
+  background: rgb(var(--brand-rgb) / 0.18); border-color: rgb(var(--brand-rgb) / 0.65);
+}
+.option:active { transform: scale(0.99); }
+.chip {
+  flex: none; display: grid; place-items: center;
+  width: 2rem; height: 2rem; border-radius: 0.6rem;
+  background: var(--brand); color: #242220; font-size: 0.9rem; font-weight: 800;
+}
+.back, .ghost {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem;
+  margin-top: 1rem; border: 0; background: transparent; cursor: pointer;
+  color: rgb(255 255 255 / 0.85); font-size: 0.95rem; font-weight: 650; padding: 0.5rem 0.25rem;
+}
+.back:hover, .ghost:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.back svg, .ghost svg, .primary svg, .secondary svg, .resultEyebrow svg { flex: none; color: inherit; }
+
+.resultEyebrow {
+  display: inline-flex; align-items: center; gap: 0.45rem; margin: 0;
+  color: #ecd9a8; font-size: 0.85rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.resultTitle { margin: 0.7rem 0 0; font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.015em; }
+.duration { margin: 0.55rem 0 0; color: #ecd9a8; font-weight: 700; }
+.why { margin: 0.85rem 0 0; color: rgb(255 255 255 / 0.82); line-height: 1.65; max-width: 36rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.primary, .secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 3rem; border-radius: 999px; padding: 0.75rem 1.35rem;
+  font-weight: 750; font-size: 0.98rem; text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.primary { background: var(--brand); color: #242220; border: 1px solid var(--brand); }
+.primary:hover, .primary:focus-visible { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.secondary { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.4); }
+.secondary:hover, .secondary:focus-visible { border-color: #fff; background: rgb(255 255 255 / 0.08); }
+.resultFoot { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.5rem; }
+.shareNote { margin: 0.5rem 0 0; color: #ecd9a8; font-size: 0.92rem; }
+
+@media (max-width: 640px) {
+  .card { padding: 1.6rem 1.15rem; border-radius: 1.35rem; gap: 1.6rem; }
+  .option { min-height: 3.25rem; padding: 0.75rem 0.95rem; }
+  .primary, .secondary { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress span, .option, .primary, .secondary { transition: none; }
+  .option:active { transform: none; }
+}

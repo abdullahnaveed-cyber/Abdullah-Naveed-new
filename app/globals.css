@@ -74,3 +74,15 @@ body { background: var(--page); color: var(--ink); -webkit-font-smoothing: antia
 :is(a,button):is(:hover,:focus-visible) .studio-icon-lift,.studio-icon-lift:hover { translate: 0 -2px; }
 :is(a,button):is(:hover,:focus-visible) .studio-icon-scale,.studio-icon-scale:hover { scale: 1.08; }
 @media (prefers-reduced-motion: reduce) { .studio-icon-lift,.studio-icon-scale { translate: none !important; scale: none !important; transition: none !important; } }
+
+/* Button responsiveness (2026-12-22): one click must visibly register.
+   - touch-action manipulation removes the mobile double-tap zoom delay.
+   - :active gives instant pressed feedback on every link/button.
+   - .page-load-bar is the top progress bar shown by app/loading.tsx. */
+a, button, summary, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+a:active, button:active, summary:active { opacity: .72; }
+button:not(:disabled), summary { cursor: pointer; }
+.page-load-bar { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 80; background: rgba(204,153,29,.25); overflow: hidden; }
+.page-load-bar span { display: block; height: 100%; width: 40%; background: var(--brand); animation: page-load-slide 1s ease-in-out infinite; }
+@keyframes page-load-slide { from { transform: translateX(-100%); } to { transform: translateX(280%); } }
+@media (prefers-reduced-motion: reduce) { .page-load-bar span { animation: none; width: 100%; } }

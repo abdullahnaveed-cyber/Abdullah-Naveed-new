@@ -17,6 +17,7 @@ import { buildProblemItems } from "@/lib/problems";
 import { getSettings } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
 import { TrainingCatalogue } from "@/components/training/TrainingCatalogue";
+import { CourseFinder } from "@/components/training/CourseFinder";
 import styles from "./training.module.css";
 import { getPublicStudentProjects } from "@/lib/student-portfolio";
 import { TrainingStudentShowcase } from "@/components/student-portfolio/ProjectShowcase";
@@ -81,6 +82,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
       </section>
     </EditableSection>
     <nav className={`${container} ${styles.chapters}`} aria-label="Training sections">{chapters.map(c => <a href={`#${c.id}`} key={c.id}>{c.label}<ArrowDown size={13} aria-hidden="true" /></a>)}</nav>
+    <div className="pt-10 md:pt-12"><CourseFinder courses={courses.map(({slug,title,summary,duration,admissionOpen})=>({slug,title,summary,duration,admissionOpen}))} /></div>
     <section id="courses" className={`${container} ${section}`} aria-labelledby="training-courses">
       <header className={styles.sectionHead}><div><p className={styles.eyebrow}><SiteText name="copy_training_courses_find_your_next_skill" /></p><h2 id="training-courses"><SiteText name="copy_training_courses_courses" /></h2></div><p><SiteText name="copy_training_courses_explore_course_details_duration_and_admission_availabi" /></p></header>
       <TrainingCatalogue courses={courses.map(({slug,title,summary,duration,image,admissionOpen,iconMode,iconName,iconUrl})=>({slug,title,summary,duration,image,admissionOpen,iconMode,iconName,iconUrl}))} />

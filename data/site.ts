@@ -28,6 +28,7 @@ export const navLinks = [
   { label: "Consulting", href: "/consulting" },
   { label: "Training", href: "/training" },
   { label: "Work with me", href: "/work-with-me" },
+  { label: "Books", href: "/books" },
   // Blog and Activities are hidden from navigation until they have published
   // content (audit 2026-12-21: both were empty). Re-add these two lines when
   // the first article/activity is published:

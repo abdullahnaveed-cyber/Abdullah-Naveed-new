@@ -1,13 +1,31 @@
-Updated files: 51
+Updated files: 83
 
+BOOKS-MODULE-GUIDE.md
 app/about/about.module.css
 app/about/page.tsx
 app/activities/page.tsx
+app/admin/(protected)/books/page.tsx
+app/api/admin/books/upload/route.ts
+app/api/books/[id]/cover/route.ts
+app/api/books/[id]/file/route.ts
+app/api/books/[id]/preview-file/route.ts
+app/api/books/card-checkout/route.ts
+app/api/books/login/route.ts
+app/api/books/logout/route.ts
+app/api/books/payment-request/route.ts
 app/blog/page.tsx
+app/books/[id]/page.tsx
+app/books/books.module.css
+app/books/login/page.tsx
+app/books/my/page.tsx
+app/books/page.tsx
+app/books/read/[id]/page.tsx
 app/consulting/page.tsx
 app/contact/page.tsx
 app/cv/page.tsx
 app/faq/faq.module.css
+app/globals.css
+app/loading.tsx
 app/newsletter/page.tsx
 app/not-found.tsx
 app/site-motion.css
@@ -20,12 +38,17 @@ app/work-with-me/ProjectCard.tsx
 app/work-with-me/[id]/page.tsx
 app/work-with-me/page.tsx
 app/work-with-me/work.module.css
+components/admin/AdminShell.tsx
+components/admin/SmartIconPicker.tsx
+components/books/BookClient.tsx
 components/chat/ChatWidget.tsx
 components/credentials/CertificateViewer.tsx
 components/credentials/CertificationCard.tsx
 components/cv/PrintButton.tsx
 components/forms/ContactForm.tsx
 components/forms/LeadForm.tsx
+components/icons/FilledIcons.tsx
+components/icons/SmartIcon.tsx
 components/layout/Footer.tsx
 components/layout/FooterMarquee.tsx
 components/layout/Nav.tsx
@@ -44,12 +67,21 @@ components/sections/WorkCourses.tsx
 components/sections/testimonial-marquee.module.css
 components/training/CourseCard.tsx
 components/training/CourseEnquiryForm.tsx
+components/training/CourseFinder.tsx
+components/training/course-finder.module.css
 components/ui/CountUp.tsx
 data/site.ts
+firestore.rules
+lib/admin-collections.ts
+lib/books.ts
 lib/content.ts
 lib/crawler-policy.ts
+lib/firebase-admin.ts
+lib/icon-studio-policy.ts
 lib/seo.ts
 lib/settings.ts
 lib/site-copy.ts
+lib/smart-icons.ts
+storage.rules
 
-Extract this zip over your project root — files will replace at their exact paths.
+Extract over project root; files replace at exact paths. Includes audit/CSS/icon fixes, CourseFinder, Books module, button responsiveness.

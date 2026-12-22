@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts,courses,activities,work,servicePages,visibility,profitPage] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),getServicePages(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const)),getPage("profit-calculator")]);
   const visible = new Map<string,boolean>(visibility);
   const allow=(key:string)=>visible.get(key)!==false;
-  const paths = new Set<string>(['','/privacy','/terms']);
+  const paths = new Set<string>(['','/privacy','/terms','/books']);
   if(readProfitVisibility(profitPage).publicBusinesses.length > 0)paths.add('/profit-calculator');
   for(const key of guardedPages)if(allow(key))paths.add('/'+key);
   // Empty sections stay out of the sitemap until they have published content.

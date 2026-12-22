@@ -2,6 +2,7 @@
 import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
 
 export const firebaseConfigured = Boolean(
   process.env.FIREBASE_PROJECT_ID &&
@@ -28,8 +29,13 @@ function app() {
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL!,
       privateKey: readPrivateKey(),
     }),
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || undefined,
   });
 }
 
 export const adminDb = () => getFirestore(app());
 export const adminAuth = () => getAuth(app());
+// Books PDFs/covers live in Storage under private paths; only the server
+// (Admin SDK) reads them. Bucket name comes from FIREBASE_STORAGE_BUCKET.
+export const adminStorage = () => getStorage(app());
+export const storageConfigured = Boolean(process.env.FIREBASE_STORAGE_BUCKET);
