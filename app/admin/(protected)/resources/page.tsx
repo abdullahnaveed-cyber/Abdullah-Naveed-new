@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
-import { listResources } from "@/lib/resources";
+import { listResourcesAdmin } from "@/lib/resources";
+import { booksStorageConfigured, BOOKS_STORAGE_SETUP_MESSAGE } from "@/lib/books-storage";
 import { ResourceUpload } from "@/components/resources/ResourceUpload";
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-lg border border-[#d8d8d8] px-3 py-2.5 text-sm";
@@ -28,7 +29,7 @@ async function saveResource(fd: FormData) {
     order: Number(str(fd, "order")) || 0, updatedAt: new Date().toISOString(),
   }, { merge: true });
   revalidatePath("/admin/resources"); revalidatePath("/resources"); revalidatePath("/");
-  redirect("/admin/resources");
+  redirect("/admin/resources?saved=1");
 }
 async function deleteResource(fd: FormData) {
   "use server"; await requireAdmin();
@@ -36,14 +37,17 @@ async function deleteResource(fd: FormData) {
   revalidatePath("/admin/resources"); revalidatePath("/resources");
   redirect("/admin/resources");
 }
-export default async function AdminResourcesPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+export default async function AdminResourcesPage({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string }> }) {
   await requireAdmin();
-  const { edit } = await searchParams;
-  const resources = await listResources(false);
+  const { edit, saved } = await searchParams;
+  const { resources, error: loadError } = await listResourcesAdmin();
   const current = resources.find(r => r.id === edit);
   return <div className="grid gap-6">
     <div><h1 className="text-2xl font-bold">Free resources &amp; lead magnets</h1>
       <p className="mt-1 max-w-3xl text-sm text-[#5d6573]">Add free guides/templates for /resources. Gated resources ask name + email (saved as a lead) before download. Mark one as the homepage lead magnet (e.g. AI Marketing Starter Guide) and upload its PDF — the homepage form will deliver it.</p></div>
+    {saved && <p role="status" className="rounded-xl border border-[#bfe3c6] bg-[#eef8f0] p-4 text-sm font-semibold text-[#1c6b2a]">Saved. The public Resources page is updated.</p>}
+    {loadError && <p role="alert" className="rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-4 text-sm font-semibold text-[#8c1d18]">{loadError}</p>}
+    {!booksStorageConfigured && <p role="alert" className="rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-4 text-sm font-semibold text-[#6b5205]">File uploads are not set up yet. {BOOKS_STORAGE_SETUP_MESSAGE}</p>}
     <section className={card}><h2 className="mb-4 text-lg font-bold">All resources ({resources.length})</h2>
       {resources.length === 0 ? <p className="text-sm text-[#5d6573]">No resources yet. Add the first one below.</p> :
       <div className="grid gap-4">{resources.map(r => <article key={r.id} className="rounded-xl border border-[#e3e3e3] p-4">

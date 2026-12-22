@@ -5,6 +5,7 @@ import { cardPaymentsConfigured, currentReader, getBook, hasBookAccess, listAcce
 import { CopyNumber, PaymentRequestForm } from "@/components/books/BookClient";
 import styles from "../books.module.css";
 import { BookCover } from "@/components/books/BookCover";
+import { isPageOff } from "@/lib/page-visibility";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -13,13 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  if (await isPageOff("books")) notFound();
   const book = await getBook((await params).id);
   if (!book?.published) notFound();
   const reader = await currentReader();
   const assigned = reader ? hasBookAccess(await listAccess(), reader.id, book.id) : false;
   return <div className={styles.page}><section className={`${styles.container} ${styles.detail}`}>
     <div>
-      <BookCover title={book.title} coverPath={book.coverPath} bookId={book.id} detail />
+      <BookCover title={book.title} coverPath={book.coverPath} bookId={book.id} detail hasPdf={Boolean(book.pdfPath || book.previewPdfPath)} />
       <p className={styles.copyright}>© Abdullah Naveed. All rights reserved. Licensed copies are watermarked with the reader&apos;s name and may not be shared, copied or redistributed.</p>
     </div>
     <div style={{ display: "grid", gap: "1.25rem", alignContent: "start" }}>
@@ -31,10 +33,11 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
       </div>
       <section className={styles.panel} aria-labelledby="preview-heading">
         <h2 id="preview-heading">Free preview{book.previewPages ? ` — first ${book.previewPages} pages/prompts` : ""}</h2>
-        {book.previewText
-          ? <div className={styles.previewText}>{book.previewText}</div>
-          : book.previewPdfPath
-            ? <iframe title={`${book.title} free preview`} src={`/api/books/${book.id}/preview-file#toolbar=0&navpanes=0`} style={{ width: "100%", height: "60svh", border: 0, borderRadius: ".8rem" }} />
+        {(book.previewPdfPath || book.pdfPath)
+          ? <><iframe title={`${book.title} free preview`} src={`/api/books/${book.id}/preview-file#toolbar=0&navpanes=0`} style={{ width: "100%", height: "60svh", border: 0, borderRadius: ".8rem" }} />
+            <p className={styles.note} style={{ marginTop: ".6rem" }}>Preview not loading? <a href={`/api/books/${book.id}/preview-file`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", fontWeight: 700 }}>Open the free preview</a> (first {book.previewPages} pages).</p></>
+          : book.previewText
+            ? <div className={styles.previewText}>{book.previewText}</div>
             : <p className={styles.note}>Preview will be added shortly.</p>}
         <p className={styles.copyright}>Preview © Abdullah Naveed.</p>
       </section>

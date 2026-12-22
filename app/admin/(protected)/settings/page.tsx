@@ -34,6 +34,10 @@ const groups: { tab: TabId; title: string; help: string; keys: SettingsKey[] }[]
   { tab: "pages", title: "Consulting page", help: "Legacy heading and intro overrides. Clear to use the strategic advisory copy in the Site Editor.", keys: ["consultingTitle", "consultingIntro"] },
   { tab: "pages", title: "Training page", help: "Heading and intro at the top of the page.", keys: ["trainingTitle", "trainingIntro"] },
   { tab: "pages", title: "Work With Me page", help: "Heading and intro at the top of the page.", keys: ["workTitle", "workIntro"] },
+  { tab: "pages", title: "Books page", help: "Heading, intro, gold points (one per line), 3 steps and FAQs. Books themselves: Admin > Books & readers.", keys: ["booksEyebrow","booksTitle","booksIntro","booksPoints","booksStep1Title","booksStep1Text","booksStep2Title","booksStep2Text","booksStep3Title","booksStep3Text","booksFaqEyebrow","booksFaqHeading","booksFaqIntro","booksFaq1Q","booksFaq1A","booksFaq2Q","booksFaq2A","booksFaq3Q","booksFaq3A","booksFaq4Q","booksFaq4A"] },
+  { tab: "pages", title: "Reader login page", help: "Text on /books/login.", keys: ["readerLoginEyebrow","readerLoginTitle","readerLoginIntro","readerLoginHelp"] },
+  { tab: "pages", title: "Free Resources page", help: "Heading/intro and coming-soon text. Resources themselves: Admin > Free resources.", keys: ["resourcesEyebrow","resourcesTitle","resourcesIntro","resourcesEmptyTitle","resourcesEmptyText"] },
+  { tab: "pages", title: "Apply / Admission page", help: "Heading, intro, steps (one per line), help text and FAQs. Applications: Admin > Leads.", keys: ["applyEyebrow","applyTitle","applyIntro","applySteps","applyHelpText","applyFaqEyebrow","applyFaqHeading","applyFaqIntro","applyFaq1Q","applyFaq1A","applyFaq2Q","applyFaq2A","applyFaq3Q","applyFaq3A"] },
   { tab: "seo", title: "Home page in search results", help: "The title and description people see on Google and when the home page is shared. Leave empty to use the built-in text.", keys: ["seoTitle", "seoDescription"] },
 ];
 
@@ -69,7 +73,7 @@ for (let i = 1; i <= 3; i++) {
   plain[`step${i}Text` as SettingsKey] = `Step ${i}: description`;
 }
 
-const longKeys: SettingsKey[] = ["aboutLead", "aboutRest", "heroRoles", "consultingIntro", "trainingIntro", "workIntro", "step1Text", "step2Text", "step3Text"];
+const longKeys: SettingsKey[] = ["aboutLead", "aboutRest", "heroRoles", "consultingIntro", "trainingIntro", "workIntro", "step1Text", "step2Text", "step3Text", "booksIntro", "booksPoints", "booksStep1Text", "booksStep2Text", "booksStep3Text", "booksFaq1A", "booksFaq2A", "booksFaq3A", "booksFaq4A", "readerLoginIntro", "readerLoginHelp", "resourcesIntro", "resourcesEmptyText", "applyIntro", "applySteps", "applyHelpText", "applyFaq1A", "applyFaq2A", "applyFaq3A"];
 const colorKeys: SettingsKey[] = ["colorBrand", "colorBrandDark", "colorNavy", "colorInk", "colorPage"];
 
 async function customKeys(): Promise<Set<string>> {

@@ -16,7 +16,7 @@ const fmt = (d: Date | null) => d ? d.toLocaleString("en-GB", { dateStyle: "medi
 function lead(doc: DocumentSnapshot) {
   const d = doc.data() ?? {};
   const text = (key: string) => typeof d[key] === 'string' ? d[key] as string : '';
-  return { id:doc.id, ...crmFields(d), activity:readLeadActivity(d.communicationHistory), attention:leadAttention(d), intent: d.intent === 'enrollment' ? 'enrollment' : 'enquiry', name:text('name'), email:text('email'), phone:text('phone'), courseTitle:text('courseTitle'), courseSlug:text('courseSlug'), whatsappAlertStatus:text('whatsappAlertStatus'), emailAlertStatus:text('emailAlertStatus'), topic:text('topic'), source:text('source'), message:text('message'), createdAt:d.createdAt?.toDate?.() ?? null };
+  return { id:doc.id, ...crmFields(d), activity:readLeadActivity(d.communicationHistory), attention:leadAttention(d), intent: d.intent === 'enrollment' ? 'enrollment' : 'enquiry', name:text('name'), email:text('email'), phone:text('phone'), courseTitle:text('courseTitle'), courseSlug:text('courseSlug'), whatsappAlertStatus:text('whatsappAlertStatus'), emailAlertStatus:text('emailAlertStatus'), topic:text('topic'), source:text('source'), message:text('message'), applicationRef:text('applicationRef'), photoPath:text('photoPath'), application:(d.application && typeof d.application==='object' ? d.application as Record<string,string> : null), createdAt:d.createdAt?.toDate?.() ?? null };
 }
 const messages: Record<string,string> = {'activity-saved':'Communication logged.', 'activity-cleared':'Communication log cleared.', 'activity-full':'Log is full. Review and clear it before adding more entries.',saved:'Lead saved.', deleted:'Lead deleted.', conflict:'Another edit was saved first. Review the latest record before editing again.', invalid:'Check the lead fields and try again.', missing:'This lead no longer exists.', error:'Could not complete the request. Please try again.'};
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ id?: string; status?: string; kind?: string; priority?: string; source?: string; after?: string; before?: string; result?: string }> }) {
@@ -81,6 +81,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                   {sel.phone && <p><span className="font-medium">WhatsApp: </span>{sel.phone}</p>}
                   {sel.intent==="enrollment"&&<Badge tone="info">Enrollment request</Badge>}
                   {sel.courseTitle && <p><span className="font-medium">Course: </span>{sel.courseTitle}</p>}
+                  {sel.applicationRef && <p><span className="font-medium">Application reference: </span>{sel.applicationRef}</p>}
+                  {sel.application && <div className="rounded-lg bg-[#f6f6f7] p-3">
+                    <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-[#616161]">Admission form</p>
+                    {[["Father/guardian","fatherName"],["CNIC","cnic"],["City","city"],["Address","address"],["Qualification","qualification"],["Institute","institute"],["Level","level"],["Preferred mode","mode"],["Preferred timing","timing"]].map(([label,key]) => sel.application?.[key] ? <p key={key}><span className="font-medium">{label}: </span>{sel.application[key]}</p> : null)}
+                    {sel.photoPath && <p className="mt-1 text-[#616161]">Photo uploaded (private storage: {sel.photoPath})</p>}
+                  </div>}
                   <p><span className="font-medium">Email alert: </span>{sel.emailAlertStatus === "accepted" ? "Accepted by Resend" : sel.emailAlertStatus === "failed" ? "Failed" : sel.emailAlertStatus === "not_configured" ? "Not configured" : sel.emailAlertStatus === "disabled" ? "Disabled" : "Unknown"}</p>
                   {sel.source === "course" && <p><span className="font-medium">WhatsApp alert: </span>{sel.whatsappAlertStatus === "accepted" ? "Accepted by Meta" : sel.whatsappAlertStatus === "failed" ? "Failed — check server logs" : sel.whatsappAlertStatus === "not_configured" ? "Not configured" : sel.whatsappAlertStatus === "disabled" ? "Disabled" : "Pending or unknown"}</p>}
                   <p className="text-[#616161]">{[sel.source, sel.topic].filter(Boolean).join(" · ")}</p>

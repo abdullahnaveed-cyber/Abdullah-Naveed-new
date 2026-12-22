@@ -11,6 +11,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { SmartIcon } from "@/components/icons/SmartIcon";
 import { getActivities, activityDate, publicImage, type Activity } from "@/lib/activities";
 import s from "./activities.module.css";
+import { notFound } from "next/navigation";
+import { isPageOff } from "@/lib/page-visibility";
 
 export const dynamic = "force-dynamic";
 const description = "Explore workshops, guest sessions, alumni meetups, academic activities and professional engagements.";
@@ -33,6 +35,7 @@ function ActivityImage({ activity, eager = false }: { activity: Activity; eager?
   return <div className={s.cardImage}>{image ? <img src={image} alt={activity.title} loading={eager ? "eager" : "lazy"} decoding="async" /> : <span data-icon-badge="true" className={s.imageIcon}><SmartIcon title={activity.title} secondary={activity.category} context="activity" fields={activity} size={44} /></span>}</div>;
 }
 export default async function ActivitiesPage({ searchParams }: Props) {
+  if (await isPageOff("activities")) notFound();
   const [items, query] = await Promise.all([getActivities(), searchParams]);
   const categories = [...new Set(items.map(a => a.category).filter(Boolean))].sort();
   const category = typeof query.category === "string" && categories.includes(query.category) ? query.category : "";

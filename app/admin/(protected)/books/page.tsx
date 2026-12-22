@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import Link from "next/link";
-import { deleteBookFile, hashReaderPassword, listAccess, listBooksAdmin, listPaymentRequests, listReaders, priceLabel } from "@/lib/books";
+import { cardPaymentsConfigured, deleteBookFile, hashReaderPassword, listAccess, listBooksAdmin, listPaymentRequests, listReaders, priceLabel } from "@/lib/books";
+import { booksStorageConfigured, BOOKS_STORAGE_SETUP_MESSAGE } from "@/lib/books-storage";
 import { AdminBookUpload } from "@/components/books/BookClient";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
@@ -30,7 +31,7 @@ async function saveBook(fd: FormData) {
     title: str(fd, "title"), description: str(fd, "description"),
     isFree: fd.get("isFree") === "on",
     pricePkr: Number.isFinite(price) && price > 0 ? price : null,
-    previewPages: Math.max(0, Math.min(50, Number(str(fd, "previewPages")) || 0)),
+    previewPages: Math.max(1, Math.min(50, Number(str(fd, "previewPages")) || 5)),
     previewText: str(fd, "previewText"),
     published: fd.get("published") === "on",
     order: Number(str(fd, "order")) || 0,
@@ -123,9 +124,11 @@ async function decidePayment(fd: FormData) {
 export default async function AdminBooksPage({ searchParams }: { searchParams: Promise<{ error?: string; edit?: string }> }) {
   await requireAdmin();
   const { error, edit } = await searchParams;
+  let readersError = "";
+  const guard = async <T,>(fn: () => Promise<T>, fallback: T): Promise<T> => { try { return await fn(); } catch { readersError = "Readers / access / payment requests could not be loaded from Firestore. Check Firebase env vars and permissions, then refresh — the lists below may be incomplete."; return fallback; } };
   const [{ books, error: booksError }, readers, access, requests] = await Promise.all([
     listBooksAdmin(),
-    listReaders().catch(() => []), listAccess().catch(() => []), listPaymentRequests().catch(() => []),
+    guard(listReaders, []), guard(listAccess, []), guard(listPaymentRequests, []),
   ]);
   const editing = edit ? books.find((b) => b.id === edit) : undefined;
   const displayTitle = (title: string) => title.trim() || "(Untitled book)";
@@ -134,6 +137,9 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
   return <div className="grid gap-6">
     <div><h1 className="text-2xl font-bold">Books &amp; readers</h1>
       <p className="mt-1 max-w-3xl text-sm text-[#5d6573]">Upload book PDFs (private), set free/paid + preview, create reader logins yourself (no self-registration), assign multiple books per customer, and approve payment requests. Customers pay Sadapay / Nayapay / JazzCash 0335-3826046, or by card once merchant keys are added.</p>
+      {readersError && <p role="alert" className="mt-2 rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-3 text-sm font-semibold text-[#8c1d18]">{readersError}</p>}
+      {!booksStorageConfigured && <p role="alert" className="mt-2 rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-3 text-sm font-semibold text-[#6b5205]">Book file uploads are not set up yet. {BOOKS_STORAGE_SETUP_MESSAGE}</p>}
+      {!cardPaymentsConfigured && <p className="mt-2 rounded-xl border border-[#e3e3e3] bg-[#f6f6f7] p-3 text-sm text-[#5d6573]">Card payment is off (manual Sadapay/Nayapay/JazzCash is live). To enable cards, add Safepay merchant keys in Vercel env: SAFEPAY_PUBLIC_KEY, SAFEPAY_SECRET_KEY, SAFEPAY_ENV.</p>}
       {error && <p className="mt-2 font-semibold text-[#b3261e]">Check the reader details: login ID must be unique and password at least 6 characters.</p>}
     </div>
 
@@ -147,7 +153,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <div className="flex flex-wrap items-start gap-4">
           {b.coverPath
             ? <img src={`/api/admin/books/cover?id=${encodeURIComponent(b.id)}`} alt="" width={64} height={88} className="h-[88px] w-16 rounded-lg border border-[#e3e3e3] object-cover" />
-            : <div aria-hidden className="flex h-[88px] w-16 items-center justify-center rounded-lg border border-dashed border-[#c9c9c9] bg-[#faf7ef] text-[10px] font-bold text-[#5d6573]">No cover</div>}
+            : <div aria-hidden className="flex h-[88px] w-16 items-center justify-center rounded-lg border border-dashed border-[#c9c9c9] bg-[#faf7ef] text-[10px] font-bold text-[#5d6573]">Auto cover from PDF</div>}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2"><strong>{displayTitle(b.title)}</strong>
               <span className="rounded-full bg-[#f2e5c6] px-3 py-1 text-xs font-bold">{b.isFree ? "Free" : priceLabel(b)}</span>
@@ -172,7 +178,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <label className={label}>Title *<input name="title" required className={input} defaultValue={editing?.title ?? ""} /></label>
         <label className={`${label} md:col-span-2`}>Description<textarea name="description" rows={3} className={input} defaultValue={editing?.description ?? ""} /></label>
         <label className={label}>Price (PKR, paid books)<input name="pricePkr" type="number" min="0" className={input} placeholder="e.g. 1499" defaultValue={editing?.pricePkr ?? ""} /></label>
-        <label className={label}>Free preview pages/prompts count<input name="previewPages" type="number" min="0" max="50" className={input} placeholder="e.g. 5" defaultValue={editing?.previewPages ?? ""} /></label>
+        <label className={label}>Free preview pages (auto from full PDF)<input name="previewPages" type="number" min="1" max="50" className={input} placeholder="5" defaultValue={editing?.previewPages ?? 5} /><span className="text-xs font-normal text-[#5d6573]">First pages shown free automatically from the book PDF (default 5). Upload a separate preview PDF only if you want different pages. Cover: first page is used automatically unless you upload a cover image.</span></label>
         <label className={`${label} md:col-span-2`}>Free preview text (paste the free pages/prompts — shown publicly)<textarea name="previewText" rows={6} className={input} defaultValue={editing?.previewText ?? ""} /></label>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="isFree" defaultChecked={editing?.isFree ?? false} /> Free book</label>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="published" defaultChecked={editing?.published ?? false} /> Published (visible on /books)</label>

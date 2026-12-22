@@ -132,3 +132,10 @@
 @media(min-width:640px){.gridSingle{grid-template-columns:minmax(0,34rem);justify-content:start}}
 /* Non-linked service cards are information, not buttons: no hover lift. */
 .service[data-has-link="false"]{cursor:default}
+
+/* 2026-12-23: section anchor pills same as Training page (bigger, golden filled) sitewide. */
+.chapters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:.35rem;scrollbar-width:none}
+.chapters a{display:inline-flex;gap:.5rem;align-items:center;flex:none;white-space:nowrap;font-size:.95rem;font-weight:650;min-height:52px;padding:.7rem 1.25rem;border-radius:999px;background:var(--brand);color:#171717;border:1px solid rgb(var(--brand-rgb)/.55);box-shadow:0 8px 20px -12px rgb(var(--brand-rgb)/.8);text-decoration:none;transition:background-color .2s,color .2s,transform .2s}
+.chapters a:hover,.chapters a:focus-visible{background:var(--brand-dark);color:#fff;transform:translateY(-1px);text-decoration:none}
+@media(min-width:900px){.chapters{flex-wrap:wrap;overflow:visible}}
+@media(prefers-reduced-motion:reduce){.chapters a{transition:none}.chapters a:hover{transform:none}}

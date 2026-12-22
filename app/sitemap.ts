@@ -13,22 +13,22 @@ import { pagePath } from "@/lib/dynamic-page-policy";
 import { getPublicStudentProjects } from "@/lib/student-portfolio";
 
 export const revalidate = 3600;
-const guardedPages = ['about','consulting','training','work-with-me','blog','contact'] as const;
+const guardedPages = ['about','consulting','training','work-with-me','blog','contact','books','resources','apply','activities','testimonials','newsletter'] as const;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (NOINDEX) return [];
   const [posts,courses,activities,work,servicePages,visibility,profitPage] = await Promise.all([getPosts(),getCourses(),getActivities(),getWork(),getServicePages(),Promise.all(guardedPages.map(async key=>[key,(await getPage(key))?.visible !== false] as const)),getPage("profit-calculator")]);
   const visible = new Map<string,boolean>(visibility);
   const allow=(key:string)=>visible.get(key)!==false;
-  const paths = new Set<string>(['','/privacy','/terms','/books','/resources','/apply']);
+  const paths = new Set<string>(['','/privacy','/terms']);
   if(readProfitVisibility(profitPage).publicBusinesses.length > 0)paths.add('/profit-calculator');
   for(const key of guardedPages)if(allow(key))paths.add('/'+key);
   // Empty sections stay out of the sitemap until they have published content.
-  if(activities.length>0)paths.add('/activities');
+  if(activities.length>0&&allow('activities'))paths.add('/activities');
   if(posts.length===0)paths.delete('/blog');
   // Work detail pages use opaque Firestore IDs and the collection also holds
   // private resume-* records; never advertise them in the sitemap. The
   // /work-with-me listing page itself is included above.
-  for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
+  if(allow('activities'))for(const a of activities)if(/^[a-z0-9-]{1,80}$/.test(a.slug))paths.add('/activities/'+a.slug);
   if(allow('blog'))for(const p of posts)if(/^[a-z0-9-]+$/.test(p.slug))paths.add('/blog/'+p.slug);
   if(allow('training'))for(const c of courses)if(c.slug&&c.title.trim())paths.add('/training/'+encodeURIComponent(c.slug));
   if(allow('training')&&!(await pageNoindex('training'))){
