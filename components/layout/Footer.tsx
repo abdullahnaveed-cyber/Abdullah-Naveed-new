@@ -12,6 +12,7 @@ import { getPage } from "@/lib/pages";
 import { newsletterEnabled } from "@/lib/newsletter-store";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { navLinks, site } from "@/data/site";
+import { getHiddenPageSlugs } from "@/lib/page-visibility";
 import { publicDynamicPages } from "@/lib/dynamic-page-store";
 import { pagePath,legalSlug } from "@/lib/dynamic-page-policy";
 
@@ -23,7 +24,8 @@ const DEFAULTS = {
 };
 
 export async function Footer() {
-  const [cfg, icons, profitPage, studioPages] = await Promise.all([getSettings(), readSocialIcons(), getPage("profit-calculator"),publicDynamicPages().catch(()=>[])]);
+  const [cfg, icons, profitPage, studioPages, hiddenPages] = await Promise.all([getSettings(), readSocialIcons(), getPage("profit-calculator"),publicDynamicPages().catch(()=>[]),getHiddenPageSlugs()]);
+  const quickLinks = navLinks.filter(l => !hiddenPages.has(l.href.slice(1)));
   const studioLinks=studioPages.filter(p=>p.footer&&!legalSlug(p.slug)).sort((a,b)=>a.title.localeCompare(b.title));
   const legacy = cfg as Record<string, string | undefined>;
 
@@ -59,7 +61,7 @@ export async function Footer() {
         <nav aria-label="Footer navigation" className="min-w-0">
           <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_quick_links" /></p>
           <ul className="flex flex-col gap-2 text-sm">
-            {navLinks.map((p) => (
+            {quickLinks.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className="footer-nav-link opacity-90 transition hover:opacity-100">
                   <NavigationLabel href={p.href} fallback={p.label} />

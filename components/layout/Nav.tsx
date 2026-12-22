@@ -7,7 +7,8 @@ import { navLinks, site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "@/components/icons/FilledIcons";
 
-export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string; logoHeight?: number; extraLinks?: {label:string;href:string}[] }) {
+export function Nav({ logo, logoHeight = 36, extraLinks = [], links }: { logo?: string; logoHeight?: number; extraLinks?: {label:string;href:string}[]; links?: readonly {label:string;href:string}[] }) {
+  const mainLinks = links ?? navLinks;
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
@@ -95,7 +96,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
 
           {/* One glass surface surrounds logo, links and booking CTA. */}
           <ul className="hidden items-center justify-center gap-2 xl:flex xl:justify-self-center">
-            {navLinks.map((l) => (
+            {mainLinks.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={item(l.href)}>
                   <NavigationLabel href={l.href} fallback={l.label} />
@@ -133,7 +134,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [] }: { logo?: string;
             aria-hidden={!open}
             className="public-mobile-menu flex flex-col gap-1 overflow-y-auto rounded-3xl xl:hidden"
           >
-            {navLinks.map((l) => (
+            {mainLinks.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}

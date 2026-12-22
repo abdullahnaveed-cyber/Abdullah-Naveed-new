@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Inbox, FileText, GraduationCap, Briefcase, Quote, HelpCircle, Wrench, CalendarDays, LayoutTemplate, Settings, LogOut, Menu, X, Plug, Paintbrush, UserRound, Award, Trophy, Target, Code2, Download, BookOpen, Lightbulb, Search, ExternalLink, ChevronDown } from "@/components/icons/FilledIcons";
+import { LayoutDashboard, Inbox, FileText, GraduationCap, Briefcase, Quote, HelpCircle, Wrench, CalendarDays, LayoutTemplate, Settings, LogOut, Menu, X, Plug, Paintbrush, UserRound, Award, Trophy, Target, Code2, Download, BookOpen, Lightbulb, Search, ExternalLink, ChevronDown, Sparkles } from "@/components/icons/FilledIcons";
 import styles from "./admin-shell.module.css";
 
 const groups = [
@@ -16,6 +16,7 @@ const groups = [
     { label: "Newsletter", href: "/admin/marketing", icon: Inbox },
     { label: "Books & readers", href: "/admin/books", icon: BookOpen },
     { label: "Free resources", href: "/admin/resources", icon: Download },
+    { label: "AI Assistant", href: "/admin/ai-assistant", icon: Sparkles },
   ] },
   { title: "Professional profile", items: [
     { label: "Work experience", href: "/admin/content/roles", icon: UserRound },

@@ -34,6 +34,7 @@ export function ReaderLoginForm() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setError("");
     const fd = new FormData(e.currentTarget);
@@ -44,8 +45,8 @@ export function ReaderLoginForm() {
   }
   return <form className={styles.form} onSubmit={submit}>
     <label>Login ID *<input name="loginId" required autoComplete="username" placeholder="Login ID given to you" /></label>
-    <label>Password *<input name="password" type="password" required autoComplete="current-password" placeholder="Password given to you" /></label>
-    {error && <p className={styles.error} role="alert">{error}</p>}
+    <label>Password *<span className={styles.passwordWrap}><input name="password" type={showPassword ? "text" : "password"} required autoComplete="current-password" placeholder="Password given to you" /><button type="button" className={styles.showBtn} onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></span></label>
+    {error && <p className={styles.loginError} role="alert">{error}</p>}
     <button className={styles.primary} disabled={busy}>{busy ? "Signing in…" : "Sign in to my books"}</button>
   </form>;
 }
