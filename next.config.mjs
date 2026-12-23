@@ -54,6 +54,8 @@ const nextConfig = {
       ] },
     ];
   },
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  // 4mb stays under Vercel's ~4.5MB request-body platform limit; large admin
+  // files (book/resource PDFs) upload in chunks via /api/admin/chunked-upload.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
 };
 export default nextConfig;

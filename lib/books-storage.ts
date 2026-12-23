@@ -44,7 +44,7 @@ export const booksStorageProvider = supabaseStorageConfigured
 // Firestore doc limit is 1 MiB. 650 KB raw -> ~867 KB base64, safely under
 // the limit with field overhead. Test-mode file cap keeps free quota safe.
 export const FIRESTORE_CHUNK_BYTES = 650 * 1024;
-export const BOOKS_TEST_MODE_MAX_BYTES = 8 * 1024 * 1024;
+export const BOOKS_TEST_MODE_MAX_BYTES = 10 * 1024 * 1024;
 
 export const BOOKS_STORAGE_SETUP_MESSAGE =
   "Book file storage is not set up yet. Create a free Supabase project, " +
@@ -54,7 +54,7 @@ export const BOOKS_STORAGE_SETUP_MESSAGE =
 
 export const BOOKS_STORAGE_TEST_MODE_MESSAGE =
   "Test mode: files Firestore mein save ho rahi hain (choti test PDF, " +
-  "max 8 MB per file, ke liye theek hai). Bari / asal books ke liye " +
+  "max 10 MB per file, ke liye theek hai). Bari / asal books ke liye " +
   "Supabase setup karna hoga: free Supabase project, PRIVATE bucket " +
   "\"books\", phir SUPABASE_URL aur SUPABASE_SERVICE_ROLE_KEY Vercel env " +
   "mein daal kar redeploy. See BOOKS-MODULE-GUIDE.md.";
@@ -79,7 +79,7 @@ export function firestoreFileId(path: string): string {
 async function uploadFirestore(path: string, data: Buffer, contentType: string): Promise<string> {
   if (data.length > BOOKS_TEST_MODE_MAX_BYTES) {
     throw new Error(
-      `Test mode mein max 8 MB per file hai (ye file ${(data.length / 1024 / 1024).toFixed(1)} MB hai). ` +
+      `Test mode mein max 10 MB per file hai (ye file ${(data.length / 1024 / 1024).toFixed(1)} MB hai). ` +
         "Choti test PDF use karein, ya bari books ke liye Supabase setup karein " +
         "(SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY Vercel env mein).",
     );

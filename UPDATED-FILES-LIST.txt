@@ -1,3 +1,5 @@
+Updated/new files vs original GitHub HEAD — extract over project root, keep folder structure.
+
 BOOKS-MODULE-GUIDE.md
 app/[slug]/page.tsx
 app/about/about.module.css
@@ -14,7 +16,10 @@ app/admin/(protected)/resources/page.tsx
 app/admin/(protected)/settings/page.tsx
 app/api/admin/ai-assistant/route.ts
 app/api/admin/books/cover/route.ts
+app/api/admin/books/save/route.ts
 app/api/admin/books/upload/route.ts
+app/api/admin/chunked-upload/finalize/route.ts
+app/api/admin/chunked-upload/route.ts
 app/api/admin/resources/upload/route.ts
 app/api/apply/route.ts
 app/api/appointments/route.ts
@@ -70,6 +75,7 @@ components/activities/ActivityGallery.tsx
 components/admin/AdminShell.tsx
 components/admin/AiAssistantClient.tsx
 components/admin/SmartIconPicker.tsx
+components/admin/chunkedUpload.ts
 components/appointments/AppointmentForm.tsx
 components/blog/BlogList.tsx
 components/books/BookClient.tsx
@@ -151,6 +157,3 @@ public/solar-icons/arrow-left-bold-duotone.svg
 public/solar-icons/close-bold-duotone.svg
 scripts/generate-solar-icons.mjs
 storage.rules
-
-Total updated/new files: 153
-Extract over project root, preserving folders. Includes package.json/package-lock.json and firestore.rules.

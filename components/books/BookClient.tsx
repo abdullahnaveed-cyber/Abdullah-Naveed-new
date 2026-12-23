@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import styles from "@/app/books/books.module.css";
+import { uploadFileChunked } from "@/components/admin/chunkedUpload";
 
 export function CopyNumber({ number }: { number: string }) {
   const [copied, setCopied] = useState(false);
@@ -77,18 +78,104 @@ export function ReaderShell({ bookId, title, readerName }: { bookId: string; tit
 
 export function AdminBookUpload({ bookId }: { bookId: string }) {
   const [msg, setMsg] = useState("");
-  async function upload(kind: string, file: File | undefined) {
-    if (!file) return; setMsg(`Uploading ${kind}…`);
-    const fd = new FormData(); fd.set("bookId", bookId); fd.set("kind", kind); fd.set("file", file);
-    const res = await fetch("/api/admin/books/upload", { method: "POST", body: fd }).catch(() => null);
-    setMsg(res?.ok ? `${kind} uploaded. Refresh to see the saved path.` : `Upload failed (${res?.status ?? "network"}). Test mode mein file max 8 MB honi chahiye; bari file ke liye Supabase setup karo — see BOOKS-MODULE-GUIDE.md.`);
+  const [percent, setPercent] = useState<number | null>(null);
+  async function upload(kind: "pdf" | "previewPdf" | "cover", file: File | undefined) {
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024 && kind !== "cover") { /* server enforces provider cap with a clear message */ }
+    setPercent(0); setMsg(`Uploading ${kind} (${(file.size / 1024 / 1024).toFixed(1)} MB)…`);
+    try {
+      await uploadFileChunked(file, { target: "book", bookId, kind }, setPercent);
+      setMsg(`${kind} uploaded. Refresh to see the saved path.`);
+    } catch (e) {
+      setMsg(`Upload failed: ${e instanceof Error ? e.message : "network error"}`);
+    } finally { setPercent(null); }
   }
   return <div className={styles.form}>
     <label>Book PDF (private, full book)<input type="file" accept="application/pdf" onChange={(e) => upload("pdf", e.target.files?.[0])} /></label>
     <label>Preview PDF (only the free pages/prompts)<input type="file" accept="application/pdf" onChange={(e) => upload("previewPdf", e.target.files?.[0])} /></label>
     <label>Cover image<input type="file" accept="image/*" onChange={(e) => upload("cover", e.target.files?.[0])} /></label>
+    {percent !== null && <progress value={percent} max={100} aria-label="Upload progress" className="w-full" />}
     {msg && <p className={styles.note} role="status">{msg}</p>}
   </div>;
+}
+
+// Save-book form wrapper (2026-12-24 fix): metadata saves via JSON API and
+// files upload in 1.5 MB chunks, so an 8 MB PDF never rides inside a Server
+// Action body (3 MB limit) or a single Vercel request (~4.5 MB limit) —
+// that combination crashed Save book into "Something went wrong".
+// Every failure shows a specific inline banner; inputs are preserved.
+export function BookSaveForm({ children, className, testMode }: { children: ReactNode; className?: string; testMode: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const [percent, setPercent] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const locked = useRef(false);
+  const maxBytes = (testMode ? 10 : 60) * 1024 * 1024;
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (locked.current) return;
+    const fd = new FormData(e.currentTarget);
+    const files: Array<{ field: string; kind: "pdf" | "previewPdf" | "cover"; label: string; file: File }> = [];
+    for (const [field, kind, label] of [["pdfFile", "pdf", "Full book PDF"], ["previewPdfFile", "previewPdf", "Preview PDF"], ["coverFile", "cover", "Cover image"]] as const) {
+      const file = fd.get(field);
+      if (!(file instanceof File) || file.size === 0) continue;
+      if (file.size > maxBytes) {
+        setError(`${label} ${(file.size / 1024 / 1024).toFixed(1)} MB hai — ${testMode ? "test mode mein max 10 MB per file hai. Choti PDF use karo, ya bari books ke liye Supabase setup karo." : "max 60 MB ho sakti hai."}`);
+        return;
+      }
+      if (kind !== "cover" && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        setError(`${label}: sirf PDF file choose karo.`); return;
+      }
+      if (kind === "cover" && !file.type.startsWith("image/")) {
+        setError("Cover image: sirf image file choose karo (JPG/PNG/WebP)."); return;
+      }
+      files.push({ field, kind, label, file });
+    }
+    locked.current = true; setBusy(true); setError(""); setStatus("Book save ho rahi hai…");
+    try {
+      const res = await fetch("/api/admin/books/save", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: fd.get("id"), title: fd.get("title"), description: fd.get("description"),
+          pricePkr: fd.get("pricePkr"), previewPages: fd.get("previewPages"),
+          previewText: fd.get("previewText"), order: fd.get("order"),
+          isFree: fd.get("isFree") === "on", published: fd.get("published") === "on",
+        }),
+      }).catch(() => null);
+      const data = await res?.json().catch(() => ({}));
+      if (!res?.ok || !data?.id) throw new Error(data?.error || `Book save fail ho gayi (${res?.status ?? "network"}). Dobara try karo.`);
+      const bookId = String(data.id);
+      for (const { kind, label, file } of files) {
+        setStatus(`${label} upload ho rahi hai (${(file.size / 1024 / 1024).toFixed(1)} MB)… page band mat karo.`);
+        setPercent(0);
+        try {
+          await uploadFileChunked(file, { target: "book", bookId, kind }, setPercent);
+        } catch (err) {
+          setPercent(null);
+          setError(`Book save ho gayi hai, lekin ${label} upload fail hua: ${err instanceof Error ? err.message : "network error"} — file dobara choose kar ke Save dabao, book delete nahi hui.`);
+          router.refresh();
+          return;
+        }
+      }
+      setPercent(null); setStatus("Ho gaya — book aur files save ho gaye hain.");
+      router.push(`/admin/books?saved=${encodeURIComponent(bookId)}`);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save fail ho gaya. Dobara try karo.");
+    } finally { locked.current = false; setBusy(false); }
+  }
+
+  return <form onSubmit={submit} className={`${className ?? ""} ${busy ? "opacity-90 [&_button]:pointer-events-none" : ""}`} aria-busy={busy}>
+    {children}
+    {(status || error) && <div className="md:col-span-2">
+      {error && <p role="alert" className="rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-3 text-sm font-semibold text-[#8c1d18]">{error}</p>}
+      {!error && status && <p role="status" className="rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-3 text-sm font-semibold text-[#6b5205]">{status}{percent !== null ? ` ${percent}%` : ""}</p>}
+      {percent !== null && <progress value={percent} max={100} aria-label="Upload progress" className="mt-2 w-full" />}
+    </div>}
+    {busy && <p className="text-xs text-[#5d6573] md:col-span-2">Upload chal raha hai — Save dobara mat dabao, page band mat karo.</p>}
+  </form>;
 }
 
 // Upload fields inside the Add/edit book form (2026-12-23): visible BEFORE
@@ -107,7 +194,7 @@ export function BookFileFields({ hasPdf, hasPreviewPdf, hasCover, testMode }: { 
   );
   return <fieldset className="grid gap-3 md:col-span-2">
     <legend className="mb-1 text-base font-bold">Book files — yahin se upload karo</legend>
-    <p className="text-xs text-[#5d6573]">Title/price bharo, PDF choose karo, phir <strong>Save book</strong> dabao — book aur files ek hi action mein save ho jayenge.{testMode ? " Test mode: har file max 8 MB." : ""}</p>
+    <p className="text-xs text-[#5d6573]">Title/price bharo, PDF choose karo, phir <strong>Save book</strong> dabao — book aur files ek hi action mein save ho jayenge.{testMode ? " Test mode: har file max 10 MB." : ""}</p>
     <div className="grid gap-3 md:grid-cols-3">
       {field("pdfFile", "📕 Full book PDF", "Poori book ki PDF (private, download nahi hogi).", "application/pdf", hasPdf)}
       {field("previewPdfFile", "👀 Preview PDF (optional)", "Sirf free pages. Na do to full PDF ke pehle 5 pages auto preview honge.", "application/pdf", hasPreviewPdf)}
