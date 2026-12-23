@@ -19,6 +19,14 @@
   set in Vercel: `SAFEPAY_PUBLIC_KEY`, `SAFEPAY_SECRET_KEY`, `SAFEPAY_ENV`.
   Until then the site honestly says card is coming soon and takes transfers.
 
+## Testing without Supabase (test mode)
+If Supabase env vars are not set, book/resource files automatically save in
+Firestore as chunks (test mode, max 8 MB per file) so upload, free preview
+and the reader can be tested on the deployed site with no extra setup.
+Admin shows a "Test mode" banner. For real/large books, do the Supabase
+setup below; new uploads then go to Supabase and old test-mode files keep
+working.
+
 ## Required setup (one time) — FREE, no Firebase Blaze upgrade
 Book PDFs/covers are stored in **Supabase Storage (free tier)**. You do NOT
 need to upgrade Firebase to the Blaze billing plan. Firestore (books,

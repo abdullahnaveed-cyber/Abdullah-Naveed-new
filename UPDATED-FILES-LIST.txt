@@ -1,6 +1,3 @@
-Updated files only — upload/replace these on GitHub, then deploy once.
-Latest change 23 Dec 2026: Books page visual hierarchy (app/books/page.tsx, app/books/books.module.css).
-
 BOOKS-MODULE-GUIDE.md
 app/[slug]/page.tsx
 app/about/about.module.css
@@ -154,3 +151,6 @@ public/solar-icons/arrow-left-bold-duotone.svg
 public/solar-icons/close-bold-duotone.svg
 scripts/generate-solar-icons.mjs
 storage.rules
+
+Total updated/new files: 153
+Extract over project root, preserving folders. Includes package.json/package-lock.json and firestore.rules.
