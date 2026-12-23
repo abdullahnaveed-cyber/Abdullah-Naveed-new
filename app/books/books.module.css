@@ -113,3 +113,40 @@
 .loginHelp{color:var(--muted);line-height:1.65;font-size:.92rem}
 .loginLinks{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;font-size:.92rem}
 .loginLinks a{font-weight:700;color:var(--brand-dark);text-decoration:underline;text-underline-offset:4px}
+
+/* 2026-12-23: Books page visual hierarchy fix.
+   One clear scale: H1 > section H2 > book title > price > body > meta.
+   One primary CTA per card; preview is a quiet secondary link. */
+.heroPanel h1{max-width:12ch}
+.introLight{font-size:1.02rem}
+.heroPoints li{font-weight:500;font-size:.92rem;color:#ffffffd9;padding:.7rem .95rem}
+.steps{margin:1.6rem 0 0}
+.steps li{padding:1.1rem 1.2rem}
+.stepNum{width:2rem;height:2rem;font-size:.9rem}
+.steps h2{font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.steps p{font-size:.9rem}
+.sectionHead{max-width:42rem;margin:3.2rem 0 .4rem}
+.sectionHead h2{font-size:clamp(1.9rem,3.4vw,2.7rem);font-weight:650;letter-spacing:-.04em;line-height:1.08;margin:.45rem 0 .6rem}
+.sectionHead p:last-child{color:var(--muted);line-height:1.7;font-size:1rem}
+.grid{gap:1.5rem;padding:1.4rem 0 4.5rem}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(auto-fill,minmax(19rem,24rem));justify-content:start}}
+.card{border-radius:1.25rem}
+.body{padding:1.4rem 1.4rem 1.5rem;gap:0}
+.badge{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .65rem;margin-bottom:.85rem}
+.body h3{font-size:1.45rem;font-weight:700;letter-spacing:-.025em;line-height:1.18;margin-bottom:.55rem}
+.desc{font-size:.95rem;line-height:1.65;margin-bottom:1.15rem}
+.priceRow{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding-top:1rem;margin-top:auto;margin-bottom:1rem}
+.priceLabel{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.price{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.cardActions{display:grid;gap:.35rem}
+.cardActions .primary{width:100%;min-height:50px;font-size:1rem}
+.previewLink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:650;font-size:.94rem;color:var(--brand-dark);text-decoration:underline;text-underline-offset:4px;border-radius:999px}
+.previewLink:hover{color:var(--ink)}
+.empty h2{font-size:1.7rem;font-weight:700;letter-spacing:-.03em;color:var(--ink);margin-bottom:.6rem}
+@media(max-width:639px){
+  .hero{padding-top:7rem}
+  .sectionHead{margin-top:2.4rem}
+  .grid{gap:1.25rem}
+  .body{padding:1.2rem}
+  .price{font-size:1.4rem}
+}

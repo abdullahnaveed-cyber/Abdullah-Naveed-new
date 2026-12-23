@@ -1,5 +1,5 @@
-Updated/new files vs original GitHub HEAD — extract over project root.
-Generated 2026-12-23 (feedback list: animations, FAQ, Apply page, Books UI, image/perf).
+Updated files only — upload/replace these on GitHub, then deploy once.
+Latest change 23 Dec 2026: Books page visual hierarchy (app/books/page.tsx, app/books/books.module.css).
 
 BOOKS-MODULE-GUIDE.md
 app/[slug]/page.tsx
@@ -7,13 +7,19 @@ app/about/about.module.css
 app/about/page.tsx
 app/activities/[slug]/page.tsx
 app/activities/page.tsx
+app/admin/(protected)/ai-assistant/page.tsx
 app/admin/(protected)/appointments/actions.ts
 app/admin/(protected)/appointments/page.tsx
 app/admin/(protected)/books/page.tsx
+app/admin/(protected)/leads/page.tsx
+app/admin/(protected)/pages/page.tsx
 app/admin/(protected)/resources/page.tsx
+app/admin/(protected)/settings/page.tsx
+app/api/admin/ai-assistant/route.ts
 app/api/admin/books/cover/route.ts
 app/api/admin/books/upload/route.ts
 app/api/admin/resources/upload/route.ts
+app/api/apply/route.ts
 app/api/appointments/route.ts
 app/api/books/[id]/cover/route.ts
 app/api/books/[id]/file/route.ts
@@ -28,6 +34,7 @@ app/api/resources/download/route.ts
 app/api/resources/file/route.ts
 app/apply/page.tsx
 app/blog/[slug]/page.tsx
+app/blog/blog.module.css
 app/blog/page.tsx
 app/books/[id]/page.tsx
 app/books/books.module.css
@@ -42,6 +49,7 @@ app/contact/page.tsx
 app/cv/page.tsx
 app/faq/faq.module.css
 app/globals.css
+app/layout.tsx
 app/loading.tsx
 app/newsletter/page.tsx
 app/not-found.tsx
@@ -63,6 +71,7 @@ components/NotifyCapture.tsx
 components/activities/ActivityCards.tsx
 components/activities/ActivityGallery.tsx
 components/admin/AdminShell.tsx
+components/admin/AiAssistantClient.tsx
 components/admin/SmartIconPicker.tsx
 components/appointments/AppointmentForm.tsx
 components/blog/BlogList.tsx
@@ -116,15 +125,20 @@ data/courses.ts
 data/site.ts
 firestore.rules
 lib/admin-collections.ts
+lib/ai-assistant.ts
 lib/appointment-config.ts
 lib/books-storage.ts
 lib/books.ts
 lib/consulting-copy.ts
 lib/content.ts
 lib/crawler-policy.ts
+lib/dynamic-page-policy.ts
+lib/edit-sections.ts
 lib/firebase-admin.ts
 lib/icon-studio-policy.ts
 lib/inline-image.ts
+lib/page-visibility.ts
+lib/pdf-preview.ts
 lib/request-security.ts
 lib/resources.ts
 lib/seo.ts
@@ -134,6 +148,8 @@ lib/smart-icons.ts
 lib/solar-manifest.json
 lib/text-corrections.ts
 next.config.mjs
+package-lock.json
+package.json
 public/solar-icons/arrow-left-bold-duotone.svg
 public/solar-icons/close-bold-duotone.svg
 scripts/generate-solar-icons.mjs

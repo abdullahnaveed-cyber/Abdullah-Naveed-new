@@ -48,17 +48,26 @@ export default async function BooksPage() {
       <ol className={styles.steps}>{steps.map((s, i) => <li key={s.title}><span className={styles.stepNum}>{i + 1}</span><div><h2>{s.title}</h2><p>{s.text}</p></div></li>)}</ol>
     </section>}
     <section className={styles.container} id="book-list" aria-label="Book list">
+      <div className={styles.sectionHead}>
+        <p className={styles.eyebrow}>The library</p>
+        <h2>Available books</h2>
+        <p>Start with the free preview. Get full access in your private reader library when you are ready.</p>
+      </div>
       {books.length === 0
         ? <div className={styles.empty}><h2>Books coming soon</h2><p>The first book is being prepared. Please check back shortly.</p></div>
         : <div className={styles.grid}>{books.map((book) => <article className={styles.card} key={book.id}>
             <BookCover title={book.title} coverPath={book.coverPath} bookId={book.id} hasPdf={Boolean(book.pdfPath || book.previewPdfPath)} />
             <div className={styles.body}>
-              <span className={styles.badge}>{book.isFree ? "Free" : priceLabel(book)}</span>
-              <h2>{book.title}</h2>
+              <span className={styles.badge}>{book.isFree ? "Free book" : "Free preview inside"}</span>
+              <h3>{book.title}</h3>
               <p className={styles.desc}>{book.description}</p>
-              <div className={styles.actions}>
-                <Link className={styles.secondary} href={`/books/${book.id}`}>Free preview</Link>
+              <div className={styles.priceRow}>
+                <span className={styles.priceLabel}>{book.isFree ? "Price" : "Full access"}</span>
+                <strong className={styles.price}>{book.isFree ? "Free" : priceLabel(book)}</strong>
+              </div>
+              <div className={styles.cardActions}>
                 <Link className={styles.primary} href={`/books/${book.id}#get-access`}>{book.isFree ? "Request access" : "Buy / get access"}</Link>
+                <Link className={styles.previewLink} href={`/books/${book.id}`}>Read free preview</Link>
               </div>
             </div>
           </article>)}</div>}
