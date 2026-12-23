@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { listResourcesAdmin } from "@/lib/resources";
-import { booksStorageConfigured, BOOKS_STORAGE_SETUP_MESSAGE } from "@/lib/books-storage";
+import { booksStorageConfigured, booksStorageTestMode, BOOKS_STORAGE_SETUP_MESSAGE, BOOKS_STORAGE_TEST_MODE_MESSAGE } from "@/lib/books-storage";
 import { ResourceUpload } from "@/components/resources/ResourceUpload";
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-lg border border-[#d8d8d8] px-3 py-2.5 text-sm";
@@ -47,6 +47,7 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
       <p className="mt-1 max-w-3xl text-sm text-[#5d6573]">Add free guides/templates for /resources. Gated resources ask name + email (saved as a lead) before download. Mark one as the homepage lead magnet (e.g. AI Marketing Starter Guide) and upload its PDF — the homepage form will deliver it.</p></div>
     {saved && <p role="status" className="rounded-xl border border-[#bfe3c6] bg-[#eef8f0] p-4 text-sm font-semibold text-[#1c6b2a]">Saved. The public Resources page is updated.</p>}
     {loadError && <p role="alert" className="rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-4 text-sm font-semibold text-[#8c1d18]">{loadError}</p>}
+    {booksStorageTestMode && <p role="status" className="rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-4 text-sm font-semibold text-[#6b5205]">{BOOKS_STORAGE_TEST_MODE_MESSAGE}</p>}
     {!booksStorageConfigured && <p role="alert" className="rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-4 text-sm font-semibold text-[#6b5205]">File uploads are not set up yet. {BOOKS_STORAGE_SETUP_MESSAGE}</p>}
     <section className={card}><h2 className="mb-4 text-lg font-bold">All resources ({resources.length})</h2>
       {resources.length === 0 ? <p className="text-sm text-[#5d6573]">No resources yet. Add the first one below.</p> :

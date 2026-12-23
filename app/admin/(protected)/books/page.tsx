@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import Link from "next/link";
 import { cardPaymentsConfigured, deleteBookFile, hashReaderPassword, listAccess, listBooksAdmin, listPaymentRequests, listReaders, priceLabel } from "@/lib/books";
-import { booksStorageConfigured, BOOKS_STORAGE_SETUP_MESSAGE } from "@/lib/books-storage";
+import { booksStorageConfigured, booksStorageTestMode, BOOKS_STORAGE_SETUP_MESSAGE, BOOKS_STORAGE_TEST_MODE_MESSAGE } from "@/lib/books-storage";
 import { AdminBookUpload } from "@/components/books/BookClient";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
@@ -138,6 +138,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
     <div><h1 className="text-2xl font-bold">Books &amp; readers</h1>
       <p className="mt-1 max-w-3xl text-sm text-[#5d6573]">Upload book PDFs (private), set free/paid + preview, create reader logins yourself (no self-registration), assign multiple books per customer, and approve payment requests. Customers pay Sadapay / Nayapay / JazzCash 0335-3826046, or by card once merchant keys are added.</p>
       {readersError && <p role="alert" className="mt-2 rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-3 text-sm font-semibold text-[#8c1d18]">{readersError}</p>}
+      {booksStorageTestMode && <p role="status" className="mt-2 rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-3 text-sm font-semibold text-[#6b5205]">{BOOKS_STORAGE_TEST_MODE_MESSAGE}</p>}
       {!booksStorageConfigured && <p role="alert" className="mt-2 rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-3 text-sm font-semibold text-[#6b5205]">Book file uploads are not set up yet. {BOOKS_STORAGE_SETUP_MESSAGE}</p>}
       {!cardPaymentsConfigured && <p className="mt-2 rounded-xl border border-[#e3e3e3] bg-[#f6f6f7] p-3 text-sm text-[#5d6573]">Card payment is off (manual Sadapay/Nayapay/JazzCash is live). To enable cards, add Safepay merchant keys in Vercel env: SAFEPAY_PUBLIC_KEY, SAFEPAY_SECRET_KEY, SAFEPAY_ENV.</p>}
       {error && <p className="mt-2 font-semibold text-[#b3261e]">Check the reader details: login ID must be unique and password at least 6 characters.</p>}
