@@ -4,8 +4,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import Link from "next/link";
 import { cardPaymentsConfigured, deleteBookFile, hashReaderPassword, listAccess, listBooksAdmin, listPaymentRequests, listReaders, priceLabel } from "@/lib/books";
-import { booksStorageConfigured, booksStorageTestMode, uploadBookFile, BOOKS_STORAGE_SETUP_MESSAGE, BOOKS_STORAGE_TEST_MODE_MESSAGE } from "@/lib/books-storage";
-import { AdminBookUpload, BookFileFields } from "@/components/books/BookClient";
+import { booksStorageConfigured, booksStorageTestMode, BOOKS_STORAGE_SETUP_MESSAGE, BOOKS_STORAGE_TEST_MODE_MESSAGE } from "@/lib/books-storage";
+import { AdminBookUpload, BookFileFields, BookSaveForm } from "@/components/books/BookClient";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 export const dynamic = "force-dynamic";
@@ -23,46 +23,6 @@ const btnDangerSm = "inline-flex min-h-10 max-w-full items-center justify-center
 const card = "rounded-2xl border border-[#e3e3e3] bg-white p-5";
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
-async function saveBook(fd: FormData) {
-  "use server"; await requireAdmin();
-  const id = str(fd, "id") || adminDb().collection("books").doc().id;
-  const price = Number(str(fd, "pricePkr"));
-  await adminDb().collection("books").doc(id).set({
-    title: str(fd, "title"), description: str(fd, "description"),
-    isFree: fd.get("isFree") === "on",
-    pricePkr: Number.isFinite(price) && price > 0 ? price : null,
-    previewPages: Math.max(1, Math.min(50, Number(str(fd, "previewPages")) || 5)),
-    previewText: str(fd, "previewText"),
-    published: fd.get("published") === "on",
-    order: Number(str(fd, "order")) || 0,
-    updatedAt: new Date().toISOString(),
-  }, { merge: true });
-  // Files chosen in the same form upload in the same action (2026-12-23:
-  // upload fields now live in the form, not only in the All-books list).
-  const uploads: Array<[string, string, string]> = [
-    ["pdfFile", "pdf", "pdfPath"],
-    ["previewPdfFile", "previewPdf", "previewPdfPath"],
-    ["coverFile", "cover", "coverPath"],
-  ];
-  const failed: string[] = [];
-  for (const [fieldName, kind, docField] of uploads) {
-    const file = fd.get(fieldName);
-    if (!(file instanceof File) || file.size === 0) continue;
-    try {
-      if (kind !== "cover" && file.type !== "application/pdf") throw new Error("PDF only");
-      if (kind === "cover" && !file.type.startsWith("image/")) throw new Error("image only");
-      if (file.size > 60 * 1024 * 1024) throw new Error("max 60MB");
-      const ext = kind === "cover" ? (file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg") : "pdf";
-      const storedPath = await uploadBookFile(`books/${id}/${kind}.${ext}`, Buffer.from(await file.arrayBuffer()), file.type);
-      await adminDb().collection("books").doc(id).set({ [docField]: storedPath, updatedAt: new Date().toISOString() }, { merge: true });
-    } catch (e) {
-      failed.push(`${kind}: ${e instanceof Error ? e.message : "upload failed"}`);
-    }
-  }
-  revalidatePath("/admin/books"); revalidatePath("/books");
-  if (failed.length) redirect(`/admin/books?edit=${encodeURIComponent(id)}&uploadError=${encodeURIComponent(failed.join(" | ").slice(0, 300))}#book-form`);
-  redirect(`/admin/books?saved=${encodeURIComponent(id)}`);
-}
 async function deleteBook(fd: FormData) {
   "use server"; await requireAdmin();
   const id = str(fd, "bookId");
@@ -199,7 +159,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
     </section>
 
     <section id="book-form" className={card}><h2 className="mb-4 text-lg font-bold">{editing ? `Edit book: ${displayTitle(editing.title)}` : "Add / edit book"}</h2>
-      <form key={editing?.id ?? "new"} action={saveBook} className="grid gap-4 md:grid-cols-2">
+      <BookSaveForm key={editing?.id ?? "new"} className="grid gap-4 md:grid-cols-2" testMode={booksStorageTestMode}>
         <label className={label}>Existing book (leave “New” to create)<select name="id" className={input} defaultValue={editing?.id ?? ""}><option value="">New book</option>{books.map((b) => <option key={b.id} value={b.id}>{displayTitle(b.title)}</option>)}</select></label>
         <label className={label}>Title *<input name="title" required className={input} defaultValue={editing?.title ?? ""} /></label>
         <label className={`${label} md:col-span-2`}>Description<textarea name="description" rows={3} className={input} defaultValue={editing?.description ?? ""} /></label>
@@ -211,7 +171,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="published" defaultChecked={editing?.published ?? false} /> Published (visible on /books)</label>
         <label className={label}>Sort order<input name="order" type="number" className={input} defaultValue={editing?.order ?? 0} /></label>
         <div className="flex flex-wrap items-center gap-2 md:col-span-2"><button className={btn}>{editing ? "Save changes" : "Save book"}</button>{editing && <Link href="/admin/books#book-form" className={btn2}>Cancel edit / new book</Link>}</div>
-      </form>
+      </BookSaveForm>
       <p className="mt-3 text-sm text-[#5d6573]">PDF / preview PDF / cover upar form mein hi choose karo — Save book ek hi action mein book + files save karega. All books list se bhi baad mein upload/replace kar sakte ho. Preview PDF mein SIRF free pages hon.</p>
     </section>
 

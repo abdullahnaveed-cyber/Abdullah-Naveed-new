@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
   if (kind !== "cover" && file.type !== "application/pdf") return NextResponse.json({ error: "PDF only" }, { status: 400 });
   if (kind === "cover" && !file.type.startsWith("image/")) return NextResponse.json({ error: "image only" }, { status: 400 });
-  if (file.size > 60 * 1024 * 1024) return NextResponse.json({ error: "max 60MB" }, { status: 413 });
+  if (file.size > 3.5 * 1024 * 1024) return NextResponse.json({ error: "Ye purana single-request upload hai — bari file ke liye admin form se upload karo, wo chunked upload use karta hai (10 MB test mode tak)." }, { status: 413 });
   const ext = kind === "cover" ? (file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg") : "pdf";
   const path = `books/${bookId}/${kind}.${ext}`;
   let storedPath: string;
