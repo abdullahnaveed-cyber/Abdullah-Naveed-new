@@ -81,7 +81,7 @@ export function AdminBookUpload({ bookId }: { bookId: string }) {
     if (!file) return; setMsg(`Uploading ${kind}…`);
     const fd = new FormData(); fd.set("bookId", bookId); fd.set("kind", kind); fd.set("file", file);
     const res = await fetch("/api/admin/books/upload", { method: "POST", body: fd }).catch(() => null);
-    setMsg(res?.ok ? `${kind} uploaded. Refresh to see the saved path.` : `Upload failed (${res?.status ?? "network"}). Check Supabase book storage setup (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY, private "books" bucket) — see BOOKS-MODULE-GUIDE.md.`);
+    setMsg(res?.ok ? `${kind} uploaded. Refresh to see the saved path.` : `Upload failed (${res?.status ?? "network"}). Test mode mein file max 8 MB honi chahiye; bari file ke liye Supabase setup karo — see BOOKS-MODULE-GUIDE.md.`);
   }
   return <div className={styles.form}>
     <label>Book PDF (private, full book)<input type="file" accept="application/pdf" onChange={(e) => upload("pdf", e.target.files?.[0])} /></label>
@@ -89,4 +89,29 @@ export function AdminBookUpload({ bookId }: { bookId: string }) {
     <label>Cover image<input type="file" accept="image/*" onChange={(e) => upload("cover", e.target.files?.[0])} /></label>
     {msg && <p className={styles.note} role="status">{msg}</p>}
   </div>;
+}
+
+// Upload fields inside the Add/edit book form (2026-12-23): visible BEFORE
+// saving, so title + PDF + Save is one action. Shows chosen file name/size
+// and current uploaded status when editing.
+export function BookFileFields({ hasPdf, hasPreviewPdf, hasCover, testMode }: { hasPdf: boolean; hasPreviewPdf: boolean; hasCover: boolean; testMode: boolean }) {
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const field = (name: string, title: string, hint: string, accept: string, current: boolean) => (
+    <label key={name} className="grid gap-1 rounded-xl border border-dashed border-[#c9b98a] bg-[#fffdf5] p-3 text-sm font-semibold">
+      <span>{title} {current && <span className="ml-1 rounded-full bg-[#e2f2e4] px-2 py-0.5 text-[11px] font-bold text-[#1c6b2a]">Already uploaded — choose a file to replace</span>}</span>
+      <input type="file" name={name} accept={accept} className="text-sm font-normal"
+        onChange={(e) => { const f = e.target.files?.[0]; setPicked((p) => ({ ...p, [name]: f ? `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)` : "" })); }} />
+      {picked[name] ? <span className="text-xs font-semibold text-[#1c6b2a]">Selected: {picked[name]} — Save book dabane par upload ho jayegi.</span>
+        : <span className="text-xs font-normal text-[#5d6573]">{hint}</span>}
+    </label>
+  );
+  return <fieldset className="grid gap-3 md:col-span-2">
+    <legend className="mb-1 text-base font-bold">Book files — yahin se upload karo</legend>
+    <p className="text-xs text-[#5d6573]">Title/price bharo, PDF choose karo, phir <strong>Save book</strong> dabao — book aur files ek hi action mein save ho jayenge.{testMode ? " Test mode: har file max 8 MB." : ""}</p>
+    <div className="grid gap-3 md:grid-cols-3">
+      {field("pdfFile", "📕 Full book PDF", "Poori book ki PDF (private, download nahi hogi).", "application/pdf", hasPdf)}
+      {field("previewPdfFile", "👀 Preview PDF (optional)", "Sirf free pages. Na do to full PDF ke pehle 5 pages auto preview honge.", "application/pdf", hasPreviewPdf)}
+      {field("coverFile", "🖼️ Cover image (optional)", "Na do to PDF ke pehle page se auto cover banega.", "image/*", hasCover)}
+    </div>
+  </fieldset>;
 }
