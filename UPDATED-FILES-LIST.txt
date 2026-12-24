@@ -115,6 +115,7 @@ components/search/SearchShortcut.tsx
 components/sections/About.tsx
 components/sections/CourseCards.tsx
 components/sections/Faq.tsx
+components/sections/FaqAccordion.tsx
 components/sections/FaqList.tsx
 components/sections/GuideCta.tsx
 components/sections/Hero.tsx
@@ -143,6 +144,7 @@ components/ui/CountUp.tsx
 components/ui/Reveal.tsx
 components/ui/SiteMotion.tsx
 data/courses.ts
+data/services.ts
 data/site.ts
 firestore.rules
 lib/admin-collections.ts
