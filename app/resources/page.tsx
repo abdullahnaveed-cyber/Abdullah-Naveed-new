@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { notFound } from "next/navigation";
 import { listResources } from "@/lib/resources";
 import { getSettings } from "@/lib/settings";
@@ -19,9 +20,16 @@ const FAQS = [
   { q: "Can I share these resources with my team?", a: "Sharing the page link is best, so everyone gets the latest version. Downloaded copies are watermarked with the recipient name and email. © Abdullah Naveed." },
 ];
 
-export default async function ResourcesPage() {
+export default async function ResourcesPage({ searchParams }: { searchParams?: Promise<{ category?: string }> }) {
   if (await isPageOff("resources")) notFound();
-  const [resources, cfg] = await Promise.all([listResources(true), getSettings()]);
+  const [allResources, cfg, params] = await Promise.all([listResources(true), getSettings(), searchParams]);
+  const categories = [...new Set(allResources.map((r) => r.category.trim()).filter(Boolean))];
+  const activeCategory = params?.category && categories.includes(params.category) ? params.category : "";
+  const resources = activeCategory ? allResources.filter((r) => r.category.trim() === activeCategory) : allResources;
+  const groups = activeCategory
+    ? [{ category: activeCategory, items: resources }]
+    : [...categories.map((c) => ({ category: c, items: resources.filter((r) => r.category.trim() === c) })),
+       ...(resources.some((r) => !r.category.trim()) ? [{ category: "General resources", items: resources.filter((r) => !r.category.trim()) }] : [])];
   return <div className={styles.page}>
     <section className={`${styles.container} ${styles.hero}`}>
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Resources</span></nav>
@@ -63,9 +71,13 @@ export default async function ResourcesPage() {
         <h2>Available resources</h2>
         <p>View the free preview first, then download the full file.</p>
       </div>
+      {categories.length > 0 && <nav className={styles.pills} aria-label="Resource categories" style={{ marginBottom: "1.6rem" }}>
+        <a className={styles.pill} href="/resources#resource-list" aria-current={!activeCategory ? "page" : undefined} style={!activeCategory ? { background: "#cc991d", color: "#1f1c14" } : undefined}>All categories</a>
+        {categories.map((c) => <a key={c} className={styles.pill} href={`/resources?category=${encodeURIComponent(c)}#resource-list`} aria-current={activeCategory === c ? "page" : undefined} style={activeCategory === c ? { background: "#cc991d", color: "#1f1c14" } : undefined}>{c}</a>)}
+      </nav>}
       {resources.length === 0
         ? <div className={styles.empty}><h2>{cfg.resourcesEmptyTitle}</h2><p>{cfg.resourcesEmptyText} Explore the <Link href="/training" style={{ textDecoration: "underline", fontWeight: 700 }}>courses</Link> or <Link href="/books" style={{ textDecoration: "underline", fontWeight: 700 }}>books</Link>.</p></div>
-        : <div className={styles.grid}>{resources.map((r) => <article key={r.id} className={styles.card}>
+        : <>{groups.map((g) => <div key={g.category} style={{ marginBottom: "2.4rem" }}><h3 className={styles.categoryHeading}>{g.category}</h3><div className={styles.grid}>{g.items.map((r) => <article key={r.id} className={styles.card}>
             {r.coverUrl
               ? <img decoding="async" src={r.coverUrl} alt={`${r.title} cover`} className={styles.cover} loading="lazy" />
               : <div className={styles.coverPlaceholder} aria-hidden="true"><span className={styles.coverKicker}>{r.category || "Free resource"}</span><span className={styles.coverTitle}>{r.title || "Free resource"}</span></div>}
@@ -81,18 +93,13 @@ export default async function ResourcesPage() {
                   : <p className={styles.note}>Download coming soon.</p>}
               </div>
             </div>
-          </article>)}</div>}
+          </article>)}</div></div>)}</>}
     </section>
 
     <section className={`${styles.container} ${styles.faqSection}`} aria-labelledby="resources-faq">
       <p className={styles.eyebrow}>Good to know</p>
       <h2 id="resources-faq" className={styles.faqHeading}>Questions about free resources</h2>
-      <div className={styles.faqList}>{FAQS.map((f, i) => (
-        <details key={f.q} open={i === 0}>
-          <summary>{f.q}<ChevronDown size={18} aria-hidden="true" className={styles.faqChevron} /></summary>
-          <p>{f.a}</p>
-        </details>))}
-      </div>
+<FaqAccordion items={FAQS} />
       <div className={styles.actions} style={{ marginTop: "1.4rem" }}>
         <Link className={styles.primary} href="/contact?topic=resources#message">Ask a question <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>

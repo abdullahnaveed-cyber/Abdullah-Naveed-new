@@ -25,7 +25,7 @@ import { inlineImageSource } from "./inline-image";
 const str = (v: unknown) => (typeof v === "string" ? fixDisplayText(v) : "");
 
 // Project only the fields each list reader uses. Keep legacy records without order fields.
-const serviceFields = ['title','text','description','slug','iconMode','iconName','iconUrl','icon','seoTitle','seoDescription','showConsulting','showWorkWithMe','publishDetail'];
+const serviceFields = ['title','text','description','slug','iconMode','iconName','iconUrl','icon','seoTitle','seoDescription','showConsulting','showWorkWithMe','publishDetail','featuredOnHome'];
 const faqFields = ['q','a','showHome','showConsulting','showTraining'];
 const projectedFields:Record<string,string[]> = {
  testimonials:['quote','name','role','audience','showConsulting','image','videoUrl','videoLayout','videoShape','videoPoster','hidden','rating'],
@@ -112,7 +112,7 @@ export async function getFaqs(page: "home" | "consulting" | "training"): Promise
 }
 function mapService(d: DocumentData, id: string): Service {
   return {id, title: str(d.title), text: str(d.text) || str(d.description), ...readIconFields(d), ...readSeoFields(d), icon: str(d.icon) || null,
-    consulting: d.showConsulting === true, workWithMe: d.showWorkWithMe === true,
+    consulting: d.showConsulting === true, workWithMe: d.showWorkWithMe === true, featuredOnHome: d.featuredOnHome === true,
     detailPath: d.publishDetail === true && str(d.title).trim() ? servicePath(id,d.slug) || undefined : undefined};
 }
 function mapServiceDetail(d: DocumentData,id:string,includeBody=false): ServiceDetail | null {

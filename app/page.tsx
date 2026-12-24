@@ -12,6 +12,7 @@ import { Problems } from "@/components/sections/Problems";
 import { Method } from "@/components/sections/Method";
 import { WorkCourses } from "@/components/sections/WorkCourses";
 import { ServiceFinder } from "@/components/sections/ServiceFinder";
+import Link from "next/link";
 import Testimonials from "@/components/sections/Testimonials";
 import { GuideCta } from "@/components/sections/GuideCta";
 import { Faq } from "@/components/sections/Faq";
@@ -88,6 +89,24 @@ export default async function Home() {
                   whatsapp={cfg.whatsapp}
                 />
               </div>
+            </Reveal>
+          )}
+          {s.key === "path" && services.length > 0 && (
+            <Reveal>
+              <section aria-labelledby="home-services" className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
+                <p className="text-xs font-bold uppercase tracking-[.14em] text-brand-dark">Services</p>
+                <h2 id="home-services" className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">How I can help your business</h2>
+                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {(services.some((x) => x.featuredOnHome) ? services.filter((x) => x.featuredOnHome) : services).slice(0, 4).map((x) => (
+                    <article key={x.title} data-public-card className="flex h-full flex-col rounded-3xl border border-line bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                      <h3 className="text-lg font-bold tracking-tight">{x.title}</h3>
+                      {x.text && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{x.text}</p>}
+                      <Link href={x.detailPath || "/work-with-me"} className="mt-auto inline-flex min-h-11 items-center pt-4 text-sm font-bold text-brand-dark underline underline-offset-4">View service</Link>
+                    </article>
+                  ))}
+                </div>
+                <Link href="/work-with-me" className="mt-7 inline-flex min-h-12 items-center rounded-full bg-brand px-6 py-3 text-sm font-bold text-[#171717] transition hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white">View all services</Link>
+              </section>
             </Reveal>
           )}
         </Fragment>

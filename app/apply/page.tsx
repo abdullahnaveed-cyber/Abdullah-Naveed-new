@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { getCourses } from "@/lib/content";
 import { getSettings } from "@/lib/settings";
 import { ChevronDown, ArrowUpRight } from "@/components/icons/FilledIcons";
@@ -46,12 +47,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
         {cfg.applyFaqIntro && <p className="mb-5 mt-3 leading-relaxed text-muted">{cfg.applyFaqIntro}</p>}
         <Link href="/contact?topic=training#message" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-[#171717] hover:bg-brand-dark hover:text-white">Ask me directly <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
-      <div className="grid content-start gap-2.5">
-        {faqs.map((f, i) => <details key={f.q} open={i === 0} className="group rounded-2xl border border-line bg-card px-4 py-1 open:border-brand">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[.95rem] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown size={18} aria-hidden="true" className="flex-none text-brand-dark transition-transform group-open:rotate-180" /></summary>
-          <p className="pb-4 text-sm leading-relaxed text-muted">{f.a}</p>
-        </details>)}
-      </div>
+<FaqAccordion items={faqs} />
     </section>}
   </div>;
 }

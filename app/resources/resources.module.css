@@ -68,3 +68,7 @@
 .faqList details[open] .faqChevron{transform:rotate(180deg)}
 .faqList p{color:var(--muted);line-height:1.7;padding:0 0 1rem}
 @media(prefers-reduced-motion:reduce){.card,.faqChevron,.pill{transition:none}.card:hover{transform:none}}
+
+.card h3{font-weight:700;letter-spacing:-.02em;font-size:1.28rem;line-height:1.2}
+.coverTitle{font-weight:700}
+.categoryHeading{font-weight:700;letter-spacing:-.03em;font-size:clamp(1.5rem,3vw,2rem);margin:0 0 1.1rem}

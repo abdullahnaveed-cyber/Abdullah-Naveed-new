@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { currentReader, listBooks, priceLabel } from "@/lib/books";
 import { getSettings } from "@/lib/settings";
 import { notFound } from "next/navigation";
@@ -77,7 +78,7 @@ export default async function BooksPage() {
         {cfg.booksFaqIntro && <p>{cfg.booksFaqIntro}</p>}
         <Link className={styles.primary} href="/contact?topic=books#message">Ask a question <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
-      <div className={styles.faqList}>{faqs.map((f, i) => <details key={f.q} open={i === 0}><summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div>
+      <FaqAccordion items={faqs} />
     </section>}
   </div>;
 }

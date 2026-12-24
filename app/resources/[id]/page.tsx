@@ -39,7 +39,7 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
     <div style={{ display: "grid", gap: "1.25rem", alignContent: "start" }}>
       <div>
         <span className={styles.badge}>{r.gated ? "Free · download by email" : "Free download"}</span>
-        <h1 style={{ fontSize: "clamp(1.9rem,4vw,2.8rem)", lineHeight: 1.1, margin: ".6rem 0" }}>{r.title}</h1>
+        <h1 style={{ fontSize: "clamp(1.9rem,4vw,2.8rem)", lineHeight: 1.1, margin: ".6rem 0", fontWeight: 700, letterSpacing: "-.03em" }}>{r.title}</h1>
         {r.category && <p className={styles.eyebrow}>{r.category}</p>}
         {r.description && <p className={styles.note} style={{ marginTop: ".6rem", whiteSpace: "pre-line" }}>{r.description}</p>}
       </div>

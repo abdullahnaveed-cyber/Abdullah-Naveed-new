@@ -166,6 +166,7 @@ export const collections: Record<string, CollectionConfig> = {
       { name: "noindex", label: "Keep standalone page out of search results (noindex)", type: "checkbox" },
       { name: "showConsulting", label: "Show on the Consulting page", type: "checkbox" },
       { name: "showWorkWithMe", label: "Show on the Work With Me page", type: "checkbox" },
+      { name: "featuredOnHome", label: "Feature on the homepage (up to 4 shown)", type: "checkbox" },
       order,
     ],
   },
