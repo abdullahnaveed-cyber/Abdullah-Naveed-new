@@ -10,6 +10,7 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 import { deleteBookFile, downloadBookFile } from "./books-storage";
+import { readSeoFields, type SeoFields } from "./seo-fields";
 export { deleteBookFile, downloadBookFile };
 
 export const BOOKS_SESSION_COOKIE = "books_reader_session";
@@ -22,8 +23,8 @@ export const cardPaymentsConfigured = Boolean(
   process.env.SAFEPAY_SECRET_KEY && process.env.SAFEPAY_PUBLIC_KEY,
 );
 
-export type Book = {
-  id: string; title: string; description: string; coverPath: string;
+export type Book = SeoFields & {
+  id: string; slug: string; title: string; description: string; coverPath: string;
   pdfPath: string; previewPdfPath: string; previewText: string;
   previewPages: number; isFree: boolean; pricePkr: number | null;
   published: boolean; order: number;
@@ -39,7 +40,7 @@ const s = (v: unknown) => (typeof v === "string" ? v : "");
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 function mapBook(id: string, d: Record<string, unknown>): Book {
   return {
-    id, title: s(d.title), description: s(d.description), coverPath: s(d.coverPath),
+    ...readSeoFields(d), id, slug: s(d.slug), title: s(d.title), description: s(d.description), coverPath: s(d.coverPath),
     pdfPath: s(d.pdfPath), previewPdfPath: s(d.previewPdfPath), previewText: s(d.previewText),
     previewPages: Math.max(1, Math.min(50, Math.floor(n(d.previewPages) || 5))), // default: first 5 pages free
     isFree: d.isFree === true, pricePkr: n(d.pricePkr),
@@ -74,7 +75,13 @@ export async function getBook(id: string): Promise<Book | null> {
   if (!firebaseConfigured || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) return null;
   try {
     const doc = await adminDb().collection("books").doc(id).get();
-    return doc.exists ? mapBook(doc.id, doc.data() ?? {}) : null;
+    if (doc.exists) return mapBook(doc.id, doc.data() ?? {});
+    if (/^[a-z0-9-]{1,120}$/.test(id)) {
+      const snap = await adminDb().collection("books").where("slug", "==", id).limit(1).get();
+      const hit = snap.docs[0];
+      if (hit) return mapBook(hit.id, hit.data());
+    }
+    return null;
   } catch { return null; }
 }
 export async function listReaders(): Promise<BookReader[]> {

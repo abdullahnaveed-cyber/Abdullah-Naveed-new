@@ -5,12 +5,13 @@ import { Card, CardHeader, input } from './ui';
 const label='mb-1.5 block text-sm font-medium text-[#1a1d21]';
 const normalize=(value:string)=>value.trim().replace(/\s+/g,' ');
 
-export function SearchListing({initialTitle='',initialDescription='',fallbackTitle='',fallbackDescription='',siteName,siteUrl,path='',recordKey,id,planning=false}:{initialTitle?:string;initialDescription?:string;fallbackTitle?:string;fallbackDescription?:string;siteName:string;siteUrl:string;path?:string;recordKey?:string;id?:string;planning?:boolean}) {
+export function SearchListing({initialTitle='',initialDescription='',initialOgImage='',fallbackTitle='',fallbackDescription='',siteName,siteUrl,path='',recordKey,id,planning=false}:{initialTitle?:string;initialDescription?:string;initialOgImage?:string;fallbackTitle?:string;fallbackDescription?:string;siteName:string;siteUrl:string;path?:string;recordKey?:string;id?:string;planning?:boolean}) {
   const uid=useId();
   // One visible, named input per field. The browser submits exactly what is typed.
   // Defaults are filled for convenience, but never overwrite manual typing.
   const [title,setTitle]=useState(initialTitle || fallbackTitle.slice(0,SEO_TITLE_MAX));
   const [description,setDescription]=useState(initialDescription || fallbackDescription.slice(0,SEO_DESCRIPTION_MAX));
+  const [ogImage,setOgImage]=useState(initialOgImage);
   const titleEdited=useRef(!!initialTitle.trim());
   const descriptionEdited=useRef(!!initialDescription.trim());
   const [fallback,setFallback]=useState({title:fallbackTitle,description:fallbackDescription,path,published:false,noindex:false});
@@ -25,7 +26,7 @@ export function SearchListing({initialTitle='',initialDescription='',fallbackTit
       if(event?.target===titleRef.current||event?.target===descriptionRef.current)return;
       const text=(name:string)=>{const el=form.elements.namedItem(name);return el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement?el.value:'';};
       const checked=(name:string)=>{const el=form.elements.namedItem(name);return el instanceof HTMLInputElement&&el.checked;};
-      const t=text('title'), d=text(recordKey==='posts'?'description':recordKey==='services'?'text':'summary');
+      const t=text('title')||text('name'), d=text(recordKey==='posts'||recordKey==='books'||recordKey==='resources'?'description':recordKey==='services'?'text':recordKey==='testimonials'?'quote':'summary');
       setFallback({title:t,description:d,path:recordSeoPath(recordKey,id,text('slug'),t),published:checked('publishDetail'),noindex:checked('noindex')});
       if(!titleEdited.current)setTitle(t.slice(0,SEO_TITLE_MAX));
       if(!descriptionEdited.current)setDescription(d.slice(0,SEO_DESCRIPTION_MAX));
@@ -62,6 +63,12 @@ export function SearchListing({initialTitle='',initialDescription='',fallbackTit
       <p id={`${uid}-description-help`} className="mt-1.5 text-xs text-[#616161]">{effectiveDescription.length} characters · Aim for about 150–160. Clear to use the automatic description.</p>
     </div>
     {recordKey==='services'&&<div className="rounded-lg border border-[#e3e3e3] p-3 text-xs text-[#616161]" role="status">{cardOnly?'Standalone service page is not published. SEO edits can be saved but will not have an individual public search result until you enable and save the standalone page.':fallback.noindex?'Standalone page is set to noindex. Disable noindex and save if you want search engines to consider indexing it.':'Standalone page is enabled. Save to apply SEO changes. Global indexing settings still apply.'} Existing service URLs are preserved.</div>}
+    <div>
+      <label htmlFor={`${uid}-og`} className="mb-2 block text-sm font-medium text-[#1a1d21]">Social sharing image URL (optional)</label>
+      <input id={`${uid}-og`} type="url" name="ogImage" maxLength={1000} value={ogImage} onChange={e=>setOgImage(e.currentTarget.value)} placeholder="https://…/image.jpg — khaali chhoro to automatic image banegi" className={input} />
+      {ogImage.trim()&&<img src={ogImage.trim()} alt="Sharing image preview" className="mt-2 aspect-[1200/630] w-full max-w-sm rounded-lg border border-[#e3e3e3] object-cover" loading="lazy" />}
+      <p className="mt-1.5 text-xs text-[#616161]">WhatsApp/Facebook/LinkedIn par share karne par ye image dikhegi. Khaali ho to title se automatic image banti hai.</p>
+    </div>
     <p className="text-xs text-[#616161]">Save to persist changes. Search engines may rewrite titles and snippets.</p>
   </div></Card>;
 }

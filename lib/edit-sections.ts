@@ -37,6 +37,12 @@ export const EDIT_PAGES = [
   { id: "books", label: "Books", path: "/books" },
   { id: "resources", label: "Free Resources", path: "/resources" },
   { id: "apply", label: "Apply / Admission", path: "/apply" },
+  { id: "testimonials", label: "Testimonials", path: "/testimonials" },
+  { id: "newsletter", label: "Newsletter", path: "/newsletter" },
+  { id: "profit", label: "Profit Calculator", path: "/profit-calculator" },
+  { id: "portfolio", label: "Student Portfolio", path: "/student-portfolio" },
+  { id: "privacy", label: "Privacy Policy", path: "/privacy" },
+  { id: "terms", label: "Terms of Use", path: "/terms" },
   { id: "global", label: "Whole site", path: "/" },
 ] as const;
 const originalPages: Record<string, string> = { hero: "home", paths: "home", about: "home", numbers: "home", method: "home", guide: "home", problems: "home", workCourses: "home", faq: "home", story: "about", consulting: "consulting", training: "training", work: "work", contact: "contact", brand: "global", spacing: "global", seo: "global" };
@@ -54,6 +60,12 @@ const collections: Record<string, { label: string; href: string }[]> = {
   books: [{label:"Books, readers & payments",href:"/admin/books"}],
   resources: [{label:"Free resources",href:"/admin/resources"}],
   apply: [{label:"Applications (Leads)",href:"/admin/leads"}, ...records("courses")],
+  testimonials: records("testimonials"),
+  newsletter: [{label:"Newsletter & subscribers",href:"/admin/marketing"}],
+  profit: [{label:"Profit Calculator setup",href:"/admin/profit-calculator"}],
+  portfolio: [{label:"Student projects",href:"/admin/student-portfolio"}],
+  privacy: [{label:"Privacy page editor",href:"/admin/pages?edit=privacy"}],
+  terms: [{label:"Terms page editor",href:"/admin/pages?edit=terms"}],
   global: [{label:"Page visibility",href:"/admin/content/pages"},{label:"Full site settings",href:"/admin/settings"}],
 };
 function records(...ids: string[]) { const names: Record<string,string> = { roles:"Experience",activityPhotos:"Activity galleries",seoFaqs:"SEO FAQs / bulk upload",posts:"Blog posts",work:"Selected work / case studies",faqs:"FAQs",problems:"Problem cards",affiliations:"Professional affiliations" };return ids.map(id=>({label:names[id] || id.charAt(0).toUpperCase()+id.slice(1),href:`/admin/content/${id}`})); }
@@ -67,6 +79,12 @@ const allSections: EditSection[] = [
   { id: "reader-login", page: "books", title: "Reader login page text", help: "Heading, intro and help text on /books/login.", keys: ["readerLoginEyebrow","readerLoginTitle","readerLoginIntro","readerLoginHelp"] },
   { id: "resources-page", page: "resources", title: "Resources page: heading & empty state", help: "Edit the Resources page heading/intro and the coming-soon text. Resources themselves are managed in Admin > Free resources.", keys: ["resourcesEyebrow","resourcesTitle","resourcesIntro","resourcesEmptyTitle","resourcesEmptyText"], manage: [{label:"Free resources",href:"/admin/resources"}] },
   { id: "apply-page", page: "apply", title: "Apply / Admission page: heading, steps & FAQs", help: "Edit the Apply page heading, intro, steps (one per line), help text and FAQs. Applications arrive in Admin > Leads.", keys: ["applyEyebrow","applyTitle","applyIntro","applySteps","applyHelpText","applyFaqEyebrow","applyFaqHeading","applyFaqIntro","applyFaq1Q","applyFaq1A","applyFaq2Q","applyFaq2A","applyFaq3Q","applyFaq3A"], manage: [{label:"Applications (Leads)",href:"/admin/leads"}] },
+  { id: "testimonials-page", page: "testimonials", title: "Testimonials page: heading & intro", help: "Edit the feedback page heading. Testimonials themselves: Admin > Content > Testimonials.", keys: ["testimonialsEyebrow","testimonialsTitle","testimonialsIntro"], manage: records("testimonials") },
+  { id: "newsletter-page", page: "newsletter", title: "Newsletter page: heading & intro", help: "Edit the newsletter page heading/intro. Subscribers: Admin > Marketing.", keys: ["newsletterTitle","newsletterIntro"], manage: [{label:"Newsletter & subscribers",href:"/admin/marketing"}] },
+  { id: "profit-page", page: "profit", title: "Profit Calculator: heading & intro", help: "Edit the tool page heading/intro. Calculator setup: Admin > Profit Calculator.", keys: ["profitEyebrow","profitTitle","profitIntro"], manage: [{label:"Profit Calculator setup",href:"/admin/profit-calculator"}] },
+  { id: "portfolio-page", page: "portfolio", title: "Student Portfolio: heading & intro", help: "Edit the portfolio heading/intro. Projects are managed in their content module.", keys: ["portfolioEyebrow","portfolioTitle","portfolioIntro"] },
+  { id: "privacy-page", page: "privacy", title: "Privacy Policy text", help: "Full privacy text. Managed version: Admin > Pages > Privacy Policy.", keys: ["privacyText"], manage: [{label:"Privacy page editor",href:"/admin/pages?edit=privacy"}] },
+  { id: "terms-page", page: "terms", title: "Terms of Use text", help: "Full terms text. Managed version: Admin > Pages > Terms of Use.", keys: ["termsText"], manage: [{label:"Terms page editor",href:"/admin/pages?edit=terms"}] },
   ...Object.entries(collections).map(([page, manage]) => ({ id: `records-${page}`, page, title: "Manage content & records", help: "Add, edit, remove and reorder database records in their existing admin module.", keys: [], manage })),
 ];
 // Combine legacy settings and new copy for the same visible section. Preserve IDs used by the existing preview.

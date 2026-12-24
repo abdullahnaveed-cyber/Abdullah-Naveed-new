@@ -1,5 +1,3 @@
-Updated/new files vs original GitHub HEAD — extract over project root, keep folder structure.
-
 BOOKS-MODULE-GUIDE.md
 app/[slug]/page.tsx
 app/about/about.module.css
@@ -13,6 +11,7 @@ app/admin/(protected)/books/page.tsx
 app/admin/(protected)/leads/page.tsx
 app/admin/(protected)/pages/page.tsx
 app/admin/(protected)/resources/page.tsx
+app/admin/(protected)/seo/page.tsx
 app/admin/(protected)/settings/page.tsx
 app/api/admin/ai-assistant/route.ts
 app/api/admin/books/cover/route.ts
@@ -34,6 +33,8 @@ app/api/contact/route.ts
 app/api/inline-image/[collection]/[id]/route.ts
 app/api/resources/download/route.ts
 app/api/resources/file/route.ts
+app/api/resources/preview/route.ts
+app/api/service-finder/route.ts
 app/apply/page.tsx
 app/blog/[slug]/page.tsx
 app/blog/blog.module.css
@@ -55,10 +56,14 @@ app/layout.tsx
 app/loading.tsx
 app/newsletter/page.tsx
 app/not-found.tsx
+app/page.tsx
+app/profit-calculator/page.tsx
 app/resources/page.tsx
+app/resources/resources.module.css
 app/services/[slug]/page.tsx
 app/site-motion.css
 app/sitemap.ts
+app/student-portfolio/page.tsx
 app/testimonials/page.tsx
 app/testimonials/preferences/page.tsx
 app/training/[slug]/page.tsx
@@ -74,6 +79,9 @@ components/activities/ActivityCards.tsx
 components/activities/ActivityGallery.tsx
 components/admin/AdminShell.tsx
 components/admin/AiAssistantClient.tsx
+components/admin/DescriptionField.tsx
+components/admin/ItemForm.tsx
+components/admin/SearchListing.tsx
 components/admin/SmartIconPicker.tsx
 components/admin/chunkedUpload.ts
 components/appointments/AppointmentForm.tsx
@@ -96,6 +104,7 @@ components/layout/WhatsAppFloat.tsx
 components/legal/LegalText.tsx
 components/page-studio/PageBody.tsx
 components/resources/ResourceGate.tsx
+components/resources/ResourcePreview.tsx
 components/resources/ResourceUpload.tsx
 components/search/SearchShortcut.tsx
 components/sections/About.tsx
@@ -109,9 +118,11 @@ components/sections/PathCardIcon.tsx
 components/sections/PathSelector.tsx
 components/sections/Problems.tsx
 components/sections/ProofStrip.tsx
+components/sections/ServiceFinder.tsx
 components/sections/TestimonialsClient.tsx
 components/sections/WorkCards.tsx
 components/sections/WorkCourses.tsx
+components/sections/service-finder.module.css
 components/sections/testimonial-marquee.module.css
 components/seo/PublicGeoSection.tsx
 components/student-portfolio/ProjectShowcase.tsx
@@ -140,10 +151,14 @@ lib/edit-sections.ts
 lib/firebase-admin.ts
 lib/icon-studio-policy.ts
 lib/inline-image.ts
+lib/lead-crm.ts
+lib/menu-order.ts
+lib/page-seo.ts
 lib/page-visibility.ts
 lib/pdf-preview.ts
 lib/request-security.ts
 lib/resources.ts
+lib/seo-fields.ts
 lib/seo.ts
 lib/settings.ts
 lib/site-copy.ts
@@ -153,7 +168,5 @@ lib/text-corrections.ts
 next.config.mjs
 package-lock.json
 package.json
-public/solar-icons/arrow-left-bold-duotone.svg
-public/solar-icons/close-bold-duotone.svg
 scripts/generate-solar-icons.mjs
 storage.rules

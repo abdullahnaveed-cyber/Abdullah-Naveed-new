@@ -62,14 +62,14 @@ export async function Hero() {
         </p>
         <div className="public-hero-ctas relative z-40 mt-5 flex flex-wrap gap-3 px-1">
           <a href="/contact#book" data-cta="hero-request-call" className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:bg-brand-dark hover:text-white">Book a free call</a>
-          <a href="/training" data-cta="hero-explore-courses" className="inline-flex min-h-11 items-center rounded-full border border-ink/25 bg-white/60 px-5 py-2.5 text-sm font-semibold text-ink backdrop-blur transition hover:bg-white">Explore courses</a>
+          <a href="/training" data-cta="hero-explore-courses" className="inline-flex min-h-11 items-center rounded-full border border-ink/25 bg-[#f5f4f2]/70 px-5 py-2.5 text-sm font-semibold text-ink backdrop-blur transition hover:bg-[#efe9da]">Explore courses</a>
         </div>
       </div>
 
       {/* Layer 1: portrait */}
       <div className="public-hero-portrait absolute inset-x-0 bottom-0 top-14 z-10 mx-auto w-[min(100%,760px)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]">
         {cfg.heroImage ? (
-          <img loading="eager" src={cfg.heroImage} fetchPriority="high" alt={cfg.heroImageAlt || `Portrait of ${cfg.heroName || site.name}`} style={photoStyle} className="absolute inset-0 h-full w-full object-contain grayscale contrast-110" />
+          <img loading="eager" src={cfg.heroImage} fetchPriority="high" alt={cfg.heroImageAlt || `Portrait of ${cfg.heroName || site.name}`} style={photoStyle} className="absolute inset-0 h-full w-full object-contain grayscale contrast-110 mix-blend-multiply" />
         ) : (
           <svg viewBox="0 0 400 520" role="img" aria-label="Portrait placeholder" className="absolute bottom-0 h-[85%] w-full text-ink/15">
             <circle cx="200" cy="170" r="95" fill="currentColor" />
@@ -88,7 +88,7 @@ export async function Hero() {
       {/* Glass: frosted layer over the lowest part, so the name and photo melt into the glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-[34%] bg-white/5 backdrop-blur-md [mask-image:linear-gradient(to_top,#000_30%,transparent)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-[34%] bg-[color-mix(in_srgb,var(--brand)_7%,transparent)] backdrop-blur-md [mask-image:linear-gradient(to_top,#000_30%,transparent)]"
       />
 
       {/* Roles stay bottom-right; flow spacing prevents collisions with longer copy. */}

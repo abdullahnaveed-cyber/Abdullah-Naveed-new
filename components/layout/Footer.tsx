@@ -13,6 +13,7 @@ import { newsletterEnabled } from "@/lib/newsletter-store";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { navLinks, site } from "@/data/site";
 import { getHiddenPageSlugs } from "@/lib/page-visibility";
+import { getMenuOrder, sortByMenuOrder } from "@/lib/menu-order";
 import { publicDynamicPages } from "@/lib/dynamic-page-store";
 import { pagePath,legalSlug } from "@/lib/dynamic-page-policy";
 
@@ -24,9 +25,9 @@ const DEFAULTS = {
 };
 
 export async function Footer() {
-  const [cfg, icons, profitPage, studioPages, hiddenPages] = await Promise.all([getSettings(), readSocialIcons(), getPage("profit-calculator"),publicDynamicPages().catch(()=>[]),getHiddenPageSlugs()]);
-  const quickLinks = navLinks.filter(l => !hiddenPages.has(l.href.slice(1)));
-  const studioLinks=studioPages.filter(p=>p.footer&&!legalSlug(p.slug)).sort((a,b)=>a.title.localeCompare(b.title));
+  const [cfg, icons, profitPage, studioPages, hiddenPages, menuOrder] = await Promise.all([getSettings(), readSocialIcons(), getPage("profit-calculator"),publicDynamicPages().catch(()=>[]),getHiddenPageSlugs(),getMenuOrder()]);
+  const quickLinks = sortByMenuOrder(navLinks.filter(l => !hiddenPages.has(l.href.slice(1))), menuOrder.footer);
+  const studioLinks=sortByMenuOrder(studioPages.filter(p=>p.footer&&!legalSlug(p.slug)).map(p=>({...p,href:pagePath(p.slug)})), menuOrder.footer);
   const legacy = cfg as Record<string, string | undefined>;
 
   // Prefer the dedicated footer logo; fall back to the header logo.

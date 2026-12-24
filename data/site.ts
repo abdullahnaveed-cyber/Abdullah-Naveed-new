@@ -30,11 +30,11 @@ export const navLinks = [
   { label: "Work with me", href: "/work-with-me" },
   { label: "Books", href: "/books" },
   { label: "Free resources", href: "/resources" },
-  // Blog and Activities are hidden from navigation until they have published
-  // content (audit 2026-12-21: both were empty). Re-add these two lines when
-  // the first article/activity is published:
-  // { label: "Activities", href: "/activities" },
-  // { label: "Blog", href: "/blog" },
+  // Activities/Gallery + Blog restored to nav 2026-12-25 (Abdullah: page
+  // gayab ho gaya tha). Pages exist with premium empty states; Admin > Pages
+  // ON/OFF toggle can still hide them.
+  { label: "Activities", href: "/activities" },
+  { label: "Blog", href: "/blog" },
   { label: "Apply", href: "/apply" },
   { label: "Contact", href: "/contact" },
 ] as const;

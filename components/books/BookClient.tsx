@@ -142,6 +142,7 @@ export function BookSaveForm({ children, className, testMode }: { children: Reac
           pricePkr: fd.get("pricePkr"), previewPages: fd.get("previewPages"),
           previewText: fd.get("previewText"), order: fd.get("order"),
           isFree: fd.get("isFree") === "on", published: fd.get("published") === "on",
+          slug: fd.get("slug"), seoTitle: fd.get("seoTitle"), seoDescription: fd.get("seoDescription"), ogImage: fd.get("ogImage"),
         }),
       }).catch(() => null);
       const data = await res?.json().catch(() => ({}));

@@ -23,7 +23,7 @@ export function buildMetadata({ title, description = site.description, path = "/
     .trim();
   const fullTitle = cleanTitle ? `${cleanTitle} | ${site.name}` : site.name;
   const url = `${SITE_URL}${path}`;
-  const image = { url: `${SITE_URL}/api/og?title=${encodeURIComponent(title ?? site.name)}`, width: 1200, height: 630, alt: fullTitle };
+  const image = seo?.ogImage?.trim() ? { url: seo.ogImage.trim(), width: 1200, height: 630, alt: fullTitle } : { url: `${SITE_URL}/api/og?title=${encodeURIComponent(title ?? site.name)}`, width: 1200, height: 630, alt: fullTitle };
   return {
     metadataBase: new URL(SITE_URL),
     title: fullTitle,

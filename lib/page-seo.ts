@@ -28,6 +28,6 @@ export async function buildPageMetadata(key:string, options:{title?:string;descr
   })();
   const seo=readSeoFields(values);
   const title=seo.seoTitle||options.title||page.title;
-  const meta=buildMetadata({title:options.pageNumber&&options.pageNumber>1?`${title} – Page ${options.pageNumber}`:title,description:seo.seoDescription||options.description||page.description,path:options.path||page.path});
+  const meta=buildMetadata({title:options.pageNumber&&options.pageNumber>1?`${title} – Page ${options.pageNumber}`:title,description:seo.seoDescription||options.description||page.description,path:options.path||page.path,seo});
   return blocked?{...meta,robots:{index:false,follow:key!=='cv'&&key!=='faq'&&!NOINDEX}}:meta;
 }

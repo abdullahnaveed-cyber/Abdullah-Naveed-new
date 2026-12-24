@@ -1,0 +1,21 @@
+.leadForm { margin-top: 1.4rem; border-top: 1px solid rgb(255 255 255 / 0.14); padding-top: 1.1rem; }
+.leadLabel { margin: 0 0 0.7rem; color: rgb(255 255 255 / 0.78); font-size: 0.94rem; font-weight: 600; }
+.leadRow { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.input {
+  flex: 1 1 10rem; min-height: 2.9rem; border-radius: 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.28); background: rgb(255 255 255 / 0.07);
+  color: #fff; padding: 0.65rem 0.9rem; font-size: 0.98rem;
+}
+.input::placeholder { color: rgb(255 255 255 / 0.5); }
+.input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.leadBtn {
+  min-height: 2.9rem; border-radius: 999px; border: 1px solid var(--brand);
+  background: transparent; color: #ecd9a8; padding: 0.65rem 1.2rem;
+  font-weight: 750; font-size: 0.95rem; cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.leadBtn:hover:not(:disabled), .leadBtn:focus-visible { background: var(--brand); color: #242220; }
+.leadBtn:disabled { opacity: 0.6; cursor: wait; }
+.leadError { margin: 0.6rem 0 0; color: #f3b8a6; font-size: 0.92rem; }
+@media (prefers-reduced-motion: reduce) { .leadBtn { transition: none; } }
