@@ -5,6 +5,10 @@ import { adminDb } from "@/lib/firebase-admin";
 import { listResourcesAdmin } from "@/lib/resources";
 import { booksStorageConfigured, booksStorageTestMode, BOOKS_STORAGE_SETUP_MESSAGE, BOOKS_STORAGE_TEST_MODE_MESSAGE } from "@/lib/books-storage";
 import { ResourceUpload } from "@/components/resources/ResourceUpload";
+import { SearchListing } from "@/components/admin/SearchListing";
+import { DescriptionField } from "@/components/admin/DescriptionField";
+import { SITE_URL, site } from "@/data/site";
+import { slugify } from "@/lib/slug";
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-lg border border-[#d8d8d8] px-3 py-2.5 text-sm";
 const label = "grid gap-1 text-sm font-semibold";
@@ -23,7 +27,11 @@ async function saveResource(fd: FormData) {
   "use server"; await requireAdmin();
   const id = str(fd, "id") || adminDb().collection("resources").doc().id;
   await adminDb().collection("resources").doc(id).set({
-    title: str(fd, "title"), description: str(fd, "description"), category: str(fd, "category"),
+    title: str(fd, "title"), slug: slugify(str(fd, "slug") || str(fd, "title")), description: str(fd, "description"), category: str(fd, "category"),
+    seoTitle: str(fd, "seoTitle").slice(0, 300), seoDescription: str(fd, "seoDescription").slice(0, 300),
+    ogImage: /^https?:\/\//.test(str(fd, "ogImage")) ? str(fd, "ogImage").slice(0, 1000) : "",
+    previewEnabled: fd.get("previewEnabled") === "on",
+    previewPages: Math.max(1, Math.min(20, Number(str(fd, "previewPages")) || 3)),
     coverUrl: str(fd, "coverUrl"), externalUrl: str(fd, "externalUrl"),
     gated: fd.get("gated") === "on", published: fd.get("published") === "on", isLeadMagnet: fd.get("isLeadMagnet") === "on",
     order: Number(str(fd, "order")) || 0, updatedAt: new Date().toISOString(),
@@ -54,7 +62,7 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
       <div className="grid gap-4">{resources.map(r => <article key={r.id} className="rounded-xl border border-[#e3e3e3] p-4">
         <div className="flex flex-wrap items-center gap-3"><strong>{r.title || "(Untitled resource)"}</strong>
           <span className="rounded-full bg-[#f2e5c6] px-3 py-1 text-xs font-bold">{r.gated ? "Email-gated" : "Direct download"}</span>
-          <span className="text-xs font-semibold">{r.published ? "Published" : "Draft"}</span>
+          <span className="text-xs font-semibold">{r.published ? "Published" : "Draft"}</span><span className="text-xs font-semibold">{r.previewEnabled ? `Preview ON (${r.previewPages} pages)` : "Preview OFF"}</span>
           {r.isLeadMagnet && <span className="text-xs font-bold text-[#7a5c0f]">Homepage lead magnet</span>}
           <span className="text-xs text-[#5d6573]">File: {r.filePath || (r.externalUrl ? "external link" : "not uploaded")}</span></div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -69,7 +77,9 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
         <input type="hidden" name="id" value={current?.id ?? ""} />
         <label className={label}>Title *<input name="title" required defaultValue={current?.title ?? ""} className={input} /></label>
         <label className={label}>Category<input name="category" defaultValue={current?.category ?? ""} className={input} placeholder="e.g. AI Marketing" /></label>
-        <label className={`${label} md:col-span-2`}>Description<textarea name="description" rows={3} defaultValue={current?.description ?? ""} className={input} /></label>
+        <DescriptionField className={`${label} md:col-span-2`} inputClassName={input} defaultValue={current?.description ?? ""} />
+        <label className={label}>URL handle (slug)<input name="slug" defaultValue={current?.slug ?? ""} className={input} placeholder="e.g. ai-marketing-starter-guide" /><span className="text-xs font-normal text-[#5d6573]">Khaali chhoro to title se khud ban jayega. Page: /resources/ye-handle</span></label>
+        <label className={label}>Preview pages<input name="previewPages" type="number" min="1" max="20" defaultValue={current?.previewPages ?? 3} className={input} /><span className="text-xs font-normal text-[#5d6573]">Free preview mein PDF ke pehle itne pages dikhenge (default 3).</span></label>
         <label className={label}>Cover image URL (optional)<input name="coverUrl" defaultValue={current?.coverUrl ?? ""} className={input} /></label>
         <label className={label}>External file link (optional, instead of upload)<input name="externalUrl" defaultValue={current?.externalUrl ?? ""} className={input} placeholder="https://…" /></label>
         <label className={label}>Sort order<input name="order" type="number" defaultValue={current?.order ?? 0} className={input} /></label>
@@ -77,7 +87,9 @@ export default async function AdminResourcesPage({ searchParams }: { searchParam
           <label className="flex items-center gap-2"><input type="checkbox" name="gated" defaultChecked={current ? current.gated : true} /> Ask name + email before download</label>
           <label className="flex items-center gap-2"><input type="checkbox" name="published" defaultChecked={current?.published ?? false} /> Published (visible on /resources)</label>
           <label className="flex items-center gap-2"><input type="checkbox" name="isLeadMagnet" defaultChecked={current?.isLeadMagnet ?? false} /> Homepage lead magnet (AI Marketing Starter Guide)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="previewEnabled" defaultChecked={current ? current.previewEnabled : true} /> Free preview ON (download se pehle pehle pages dikhao)</label>
         </div>
+        <div className="md:col-span-2"><SearchListing key={current?.id ?? "new"} initialTitle={current?.seoTitle ?? ""} initialDescription={current?.seoDescription ?? ""} initialOgImage={current?.ogImage ?? ""} fallbackTitle={current?.title ?? ""} fallbackDescription={current?.description ?? ""} siteName={site.name} siteUrl={SITE_URL} path={current ? `/resources/${current.slug || current.id}` : ""} recordKey="resources" id={current?.id} /></div>
         <div><button className={btn}>Save resource</button></div>
       </form>
       <p className="mt-3 text-sm text-[#5d6573]">After saving, upload the PDF from the list above.</p>

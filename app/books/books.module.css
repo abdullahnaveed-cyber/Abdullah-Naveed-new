@@ -14,7 +14,7 @@
 .body{padding:1.25rem;display:flex;flex-direction:column;gap:.6rem;flex:1}
 .badge{align-self:flex-start;background:#f2e5c6;color:#57450f;font-weight:700;font-size:.75rem;padding:.3rem .7rem;border-radius:999px}
 .body h2,.body h3{font-size:1.25rem;line-height:1.25}
-.desc{color:var(--muted);line-height:1.65;flex:1}
+.desc{color:var(--muted);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .actions{display:flex;flex-wrap:wrap;gap:.6rem}
 .primary,.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1.2rem;border-radius:999px;font-weight:700}
 .primary{background:var(--brand);color:#2b2103}

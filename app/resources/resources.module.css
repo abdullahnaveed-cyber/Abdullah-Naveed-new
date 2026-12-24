@@ -1,0 +1,70 @@
+/* Resources page — same visual system as Books/Training (2026-12-25). */
+.page{background:var(--page);color:var(--ink)}
+.container{margin:0 auto;max-width:80rem;padding:0 1.25rem}
+@media(min-width:768px){.container{padding:0 2rem}}
+.hero{padding-top:8.5rem}
+.breadcrumb{display:flex;gap:.6rem;font-size:.85rem;color:var(--muted);margin-bottom:1.2rem}
+.heroPanel{display:grid;gap:2rem;border-radius:1.75rem;padding:clamp(1.6rem,4vw,3rem);background:radial-gradient(ellipse at 100% 0%,rgb(var(--brand-rgb)/.32),transparent 65%),#191919;color:#fff}
+@media(min-width:900px){.heroPanel{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:center}}
+.eyebrowLight{color:var(--brand);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem}
+.eyebrow{color:var(--brand-dark);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+.heroPanel h1{font-weight:600;letter-spacing:-.052em;font-size:clamp(2.35rem,5.2vw,4.35rem);line-height:1.06;margin:.6rem 0;text-wrap:balance}
+.introLight{color:#ffffffc9;max-width:40rem;line-height:1.7}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1.2rem;border-radius:999px;font-weight:700}
+.primary{background:var(--brand);color:#2b2103}
+.primary:hover{background:var(--brand-dark);color:#fff}
+.secondary{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
+.secondary:hover{background:var(--ink);color:#fff}
+.ghostLight{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1.2rem;border-radius:999px;font-weight:700;border:1.5px solid #ffffff55;color:#fff}
+.ghostLight:hover{border-color:var(--brand);color:var(--brand)}
+.heroPoints{list-style:none;padding:0;display:grid;gap:.7rem}
+.heroPoints li{background:#ffffff0d;border:1px solid #ffffff20;border-radius:.9rem;padding:.85rem 1rem;font-weight:600}
+.pills{display:flex;gap:.6rem;overflow-x:auto;padding:1.4rem 0 .4rem;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:inline-flex;align-items:center;gap:.45rem;min-height:52px;padding:.7rem 1.35rem;border-radius:999px;background:var(--brand);color:#2b2103;font-weight:700;font-size:.95rem;transition:background .2s,color .2s}
+.pill:hover{background:var(--brand-dark);color:#fff}
+.steps{list-style:none;padding:0;display:grid;gap:1rem;margin:2rem 0 .5rem}
+@media(min-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps li{display:flex;gap:1rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1.25rem}
+.stepNum{display:grid;place-items:center;width:2.4rem;height:2.4rem;flex:none;border-radius:50%;background:var(--brand);color:#171717;font-weight:800}
+.steps h2{font-size:1.05rem;margin-bottom:.35rem}
+.steps p{color:var(--muted);line-height:1.65;font-size:.93rem}
+.sectionHead{padding:2.4rem 0 .4rem;max-width:46rem}
+.sectionHead h2{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:650;letter-spacing:-.03em;margin:.45rem 0}
+.sectionHead p{color:var(--muted);line-height:1.7}
+.grid{display:grid;gap:1.25rem;padding:1.2rem 0 2rem;align-items:stretch}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{height:100%;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 34px -24px rgb(0 0 0/.35);transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -24px rgb(0 0 0/.42)}
+.cover{aspect-ratio:4/3;width:100%;object-fit:cover;display:block}
+.coverPlaceholder{aspect-ratio:4/3;display:flex;flex-direction:column;gap:.6rem;align-items:center;justify-content:center;text-align:center;padding:1.5rem;background:radial-gradient(ellipse at top right,rgb(204 153 29/.35),transparent 60%),linear-gradient(160deg,#2b2103,#353434 55%,#57450f);color:#f5e9c8}
+.coverKicker{font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#cc991d}
+.coverTitle{font-size:1.3rem;font-weight:800;line-height:1.2;text-wrap:balance}
+.body{padding:1.25rem;display:flex;flex-direction:column;gap:.6rem;flex:1}
+.badge{align-self:flex-start;background:#f2e5c6;color:#57450f;font-weight:700;font-size:.75rem;padding:.3rem .7rem;border-radius:999px}
+.body h3{font-size:1.25rem;line-height:1.25}
+.desc{color:var(--muted);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.readMore{font-weight:700;color:var(--brand-dark);text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+.cardFoot{margin-top:auto;display:grid;gap:.7rem;padding-top:.6rem}
+.previewBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.6rem 1.1rem;border-radius:999px;font-weight:700;border:1.5px solid var(--brand-dark);color:var(--brand-dark);background:transparent;cursor:pointer;width:100%}
+.previewBtn:hover{background:var(--brand);border-color:var(--brand);color:#2b2103}
+.previewFrame{width:100%;height:55svh;border:0;border-radius:.9rem;background:#fff}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:1.4rem;padding:3rem 1.5rem;text-align:center;color:var(--muted);margin:1.2rem 0 3rem}
+.detail{display:grid;gap:2rem;padding:2.5rem 0 4rem}
+@media(min-width:900px){.detail{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:1.4rem;padding:1.5rem}
+.panel h2{font-size:1.35rem;margin-bottom:.8rem}
+.note{color:var(--muted);line-height:1.65}
+.faqSection{padding-bottom:4.5rem}
+.faqHeading{font-size:clamp(1.6rem,3vw,2.2rem);margin:.4rem 0 1.4rem}
+.faqList{display:grid;gap:.65rem;max-width:56rem}
+.faqList details{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.25rem 1.1rem}
+.faqList details[open]{border-color:var(--brand)}
+.faqList summary{list-style:none;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:1rem;cursor:pointer;font-weight:650}
+.faqList summary::-webkit-details-marker{display:none}
+.faqChevron{color:var(--brand-dark);transition:transform .3s}
+.faqList details[open] .faqChevron{transform:rotate(180deg)}
+.faqList p{color:var(--muted);line-height:1.7;padding:0 0 1rem}
+@media(prefers-reduced-motion:reduce){.card,.faqChevron,.pill{transition:none}.card:hover{transform:none}}

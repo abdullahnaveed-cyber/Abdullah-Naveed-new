@@ -6,7 +6,8 @@ import { ChevronDown, ArrowUpRight } from "@/components/icons/FilledIcons";
 import { ApplyForm } from "@/components/training/ApplyForm";
 import { notFound } from "next/navigation";
 import { isPageOff } from "@/lib/page-visibility";
-export const metadata: Metadata = { title: "Apply for a course — Admission form", description: "Apply for a practical digital skills course with Abdullah Naveed — graphic design, digital marketing, e-commerce, AI and video." };
+import { buildPageMetadata } from "@/lib/page-seo";
+export async function generateMetadata(): Promise<Metadata> { return buildPageMetadata("apply"); }
 export const revalidate = 60;
 export default async function ApplyPage({ searchParams }: { searchParams: Promise<{ course?: string | string[] }> }) {
   if (await isPageOff("apply")) notFound();

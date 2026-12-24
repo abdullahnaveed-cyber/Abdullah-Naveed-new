@@ -11,6 +11,8 @@ import { getRedirectRules } from "@/lib/url-redirect-store";
 import { publicDynamicPages } from "@/lib/dynamic-page-store";
 import { pagePath } from "@/lib/dynamic-page-policy";
 import { getPublicStudentProjects } from "@/lib/student-portfolio";
+import { listBooks } from "@/lib/books";
+import { listResources } from "@/lib/resources";
 
 export const revalidate = 3600;
 const guardedPages = ['about','consulting','training','work-with-me','blog','contact','books','resources','apply','activities','testimonials','newsletter'] as const;
@@ -36,6 +38,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if(projects.length){paths.add('/student-portfolio');for(const p of projects)paths.add('/student-portfolio/'+encodeURIComponent(p.id));}
   }
   for(const service of servicePages)if(!service.noindex)paths.add(service.detailPath);
+  if(allow('books'))for(const b of await listBooks(true))paths.add('/books/'+encodeURIComponent(b.slug||b.id));
+  if(allow('resources'))for(const r of await listResources(true))paths.add('/resources/'+encodeURIComponent(r.slug||r.id));
+  // Testimonials/newsletter are noindex utility pages — never advertise them.
+  paths.delete('/testimonials');paths.delete('/newsletter');
   const mainPages = [['home',''],['privacy','/privacy'],['terms','/terms'],['activities','/activities'],...guardedPages.map(k=>[k,'/'+k])] as const;
   await Promise.all(mainPages.map(async ([key,path])=>{if(await pageNoindex(key))paths.delete(path);}));
   for(const page of await publicDynamicPages()){const url=pagePath(page.slug);if(page.noindex)paths.delete(url);else paths.add(url);}

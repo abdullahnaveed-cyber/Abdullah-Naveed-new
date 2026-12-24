@@ -6,12 +6,10 @@ import { notFound } from "next/navigation";
 import { isPageOff } from "@/lib/page-visibility";
 import { ChevronDown, ArrowUpRight } from "@/components/icons/FilledIcons";
 import styles from "./books.module.css";
+import { buildPageMetadata } from "@/lib/page-seo";
 import { BookCover } from "@/components/books/BookCover";
 
-export const metadata: Metadata = {
-  title: "Books by Abdullah Naveed",
-  description: "Books and prompt guides by Abdullah Naveed. Read a free preview, then get licensed access to the full book in your private reader library.",
-};
+export async function generateMetadata(): Promise<Metadata> { return buildPageMetadata("books"); }
 export const dynamic = "force-dynamic";
 
 export default async function BooksPage() {
@@ -66,8 +64,8 @@ export default async function BooksPage() {
                 <strong className={styles.price}>{book.isFree ? "Free" : priceLabel(book)}</strong>
               </div>
               <div className={styles.cardActions}>
-                <Link className={styles.primary} href={`/books/${book.id}#get-access`}>{book.isFree ? "Request access" : "Buy / get access"}</Link>
-                <Link className={styles.previewLink} href={`/books/${book.id}`}>Read free preview</Link>
+                <Link className={styles.primary} href={`/books/${book.slug || book.id}#get-access`}>{book.isFree ? "Request access" : "Buy / get access"}</Link>
+                <Link className={styles.previewLink} href={`/books/${book.slug || book.id}`}>Read free preview</Link>
               </div>
             </div>
           </article>)}</div>}

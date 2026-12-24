@@ -9,7 +9,8 @@ import { breadcrumb, faqLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { EditableSection } from "@/components/EditableSection";
 import { SmartIcon } from "@/components/icons/SmartIcon";
-import { getFaqs, getAudienceTestimonials } from "@/lib/content";
+import { getFaqs, getAudienceTestimonials, getServices } from "@/lib/content";
+import { ServiceFinder } from "@/components/sections/ServiceFinder";
 import { getSettings } from "@/lib/settings";
 import { getPage } from "@/lib/pages";
 import { CONSULTING_ADVISORY_DEFAULTS } from "@/lib/consulting-copy";
@@ -25,7 +26,7 @@ export async function generateMetadata(){
 }
 export default async function ConsultingPage(){
   // This page is advisory only. The service catalog continues to belong to Work With Me and its own detail routes.
-  const [cfg,faqRecords,page,feedback]=await Promise.all([getSettings(),getFaqs("consulting"),getPage("consulting"),getAudienceTestimonials()]);
+  const [cfg,faqRecords,page,feedback,finderServices]=await Promise.all([getSettings(),getFaqs("consulting"),getPage("consulting"),getAudienceTestimonials(),getServices("workWithMe")]);
   if(page?.visible===false)notFound();
   const copy=(key:AdvisoryKey)=>(cfg[key]??CONSULTING_ADVISORY_DEFAULTS[key]).trim();
   const title=cfg.consultingTitle?.trim()&&cfg.consultingTitle.trim()!=="Consulting"?cfg.consultingTitle:copy("copy_consulting_advisory_title")||"Consulting";
@@ -67,6 +68,7 @@ export default async function ConsultingPage(){
       </div>
       {chapters.length>0&&<nav aria-label="On this page" className={styles.chapters}>{chapters.map(c=><Link key={c.id} href={`#${c.id}`}>{c.label}<ArrowUpRight size={13} aria-hidden="true"/></Link>)}</nav>}
     </section>
+    <div className="py-10 md:py-14"><ServiceFinder services={finderServices.map(({title,text,detailPath})=>({title,text,detailPath}))} whatsapp={cfg.whatsapp}/></div>
     {showProblems&&<section id="problems" className={styles.band} aria-labelledby="consulting-problems"><div className={`${container} ${styles.split}`}><div className={styles.splitIntro}><h2 id="consulting-problems">{copy("copy_consulting_advisory_challenges")}</h2><p>{copy("copy_consulting_advisory_challenges_intro")}</p></div><ul className={styles.problemList}>{challenges.map((p,i)=><li key={i}><span data-icon-badge="true" className={styles.icon}><SmartIcon title={p.title} secondary={p.text} context="problem" size={24}/></span><div><h3>{p.title}</h3>{p.text&&<p>{p.text}</p>}</div></li>)}</ul></div></section>}
     {showAreas&&<section id="services" className={`${container} ${styles.section}`} aria-labelledby="consulting-services"><div className={styles.split}><header className={styles.splitIntro}><h2 id="consulting-services">{copy("copy_consulting_advisory_areas")}</h2><p>{copy("copy_consulting_advisory_areas_intro")}</p></header><div className={styles.advisoryList}>{areas.map((a,i)=><details key={i}><summary><span className={styles.index}>{number(i)}</span><span className={styles.advisoryTitle}>{a.title}</span><ChevronDown size={20} aria-hidden="true"/></summary>{a.text&&<p>{a.text}</p>}</details>)}</div></div></section>}
     {showProcess&&<section id="process" className={styles.processBand} aria-labelledby="consulting-process"><div className={container}><header className={styles.sectionHead}><h2 id="consulting-process">{copy("copy_consulting_advisory_process")}</h2><p>{copy("copy_consulting_advisory_process_intro")}</p></header><ol className={styles.processGrid} data-count={steps.length}>{steps.map((s,i)=><li key={i}><div className={styles.processTop}><span>{number(i)}</span><span data-icon-badge="true" className={styles.icon}><SmartIcon title={s.title} secondary={s.text} context="method" size={26}/></span></div><h3>{s.title}</h3>{s.text&&<p>{s.text}</p>}</li>)}</ol></div></section>}

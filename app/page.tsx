@@ -11,6 +11,7 @@ import { ProofStrip } from "@/components/sections/ProofStrip";
 import { Problems } from "@/components/sections/Problems";
 import { Method } from "@/components/sections/Method";
 import { WorkCourses } from "@/components/sections/WorkCourses";
+import { ServiceFinder } from "@/components/sections/ServiceFinder";
 import Testimonials from "@/components/sections/Testimonials";
 import { GuideCta } from "@/components/sections/GuideCta";
 import { Faq } from "@/components/sections/Faq";
@@ -78,6 +79,16 @@ export default async function Home() {
         <Fragment key={s.key}>
           {(s.key === "hero" || s.key === "testimonials") ? sections[s.key] : (
             <Reveal>{sections[s.key]}</Reveal>
+          )}
+          {s.key === "path" && (
+            <Reveal>
+              <div className="py-10 md:py-14">
+                <ServiceFinder
+                  services={services.map(({ title, text, detailPath }) => ({ title, text, detailPath }))}
+                  whatsapp={cfg.whatsapp}
+                />
+              </div>
+            </Reveal>
           )}
         </Fragment>
       ))}

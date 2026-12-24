@@ -6,11 +6,12 @@ import { CopyNumber, PaymentRequestForm } from "@/components/books/BookClient";
 import styles from "../books.module.css";
 import { BookCover } from "@/components/books/BookCover";
 import { isPageOff } from "@/lib/page-visibility";
+import { buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const book = await getBook((await params).id);
-  return book ? { title: `${book.title} — Book by Abdullah Naveed`, description: book.description } : { title: "Book not found" };
+  return book?.published ? buildMetadata({ title: book.seoTitle || `${book.title} — Book`, description: book.seoDescription || book.description.slice(0, 300) || undefined, path: `/books/${book.slug || book.id}`, seo: book }) : { title: "Book not found", robots: { index: false, follow: false } };
 }
 
 export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/firebase-admin";
+import { slugify } from "@/lib/slug";
 export const dynamic = "force-dynamic";
 
 // Book metadata save (JSON, no files). Files upload separately in chunks
@@ -23,6 +24,9 @@ export async function POST(req: Request) {
   try {
     await adminDb().collection("books").doc(id).set({
       title,
+      slug: slugify(str("slug", 120) || title),
+      seoTitle: str("seoTitle", 300), seoDescription: str("seoDescription", 300),
+      ogImage: /^https?:\/\//.test(str("ogImage", 1000)) ? str("ogImage", 1000) : "",
       description: str("description"),
       isFree: body.isFree === true,
       pricePkr: Number.isFinite(price) && price > 0 ? price : null,

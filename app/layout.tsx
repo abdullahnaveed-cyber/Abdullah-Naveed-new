@@ -13,6 +13,7 @@ import { spacingCss } from "@/lib/spacing";
 import { Nav } from "@/components/layout/Nav";
 import { navLinks } from "@/data/site";
 import { getHiddenPageSlugs } from "@/lib/page-visibility";
+import { getMenuOrder, sortByMenuOrder } from "@/lib/menu-order";
 import { Footer } from "@/components/layout/Footer";
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { CookieNotice } from "@/components/layout/CookieNotice";
@@ -55,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [cfg, integrations, icons, iconStudio, studioPages, siteMotion, hiddenPages] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons(), readIconStudio(),publicDynamicPages().catch(()=>[]),readSiteMotion(),getHiddenPageSlugs()]);
+  const [cfg, integrations, icons, iconStudio, studioPages, siteMotion, hiddenPages, menuOrder] = await Promise.all([getSettings(), getIntegrationOptions(), readSocialIcons(), readIconStudio(),publicDynamicPages().catch(()=>[]),readSiteMotion(),getHiddenPageSlugs(),getMenuOrder()]);
   const tracking = trackingIds(cfg, integrations, {ga4:process.env.NEXT_PUBLIC_GA_ID,clarity:process.env.NEXT_PUBLIC_CLARITY_ID});
   const font = FONT_OPTIONS.some((f) => f.value === cfg.fontChoice) ? cfg.fontChoice : "instrument";
   const chrome=studioPages.filter(p=>!p.showHeader||!p.showFooter).map(p=>({path:pagePath(p.slug),showHeader:p.showHeader,showFooter:p.showFooter}));
@@ -78,7 +79,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <IconStudioProvider settings={iconStudio}>
         <SiteCopyProvider values={Object.fromEntries(COPY_KEYS.map(key => [key, cfg[key]])) as Record<CopyKey, string>}>
-        <StudioChrome rules={chrome} part="header"><Nav links={navLinks.filter(l => !hiddenPages.has(l.href.slice(1)))} logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} extraLinks={links}/></StudioChrome>
+        <StudioChrome rules={chrome} part="header"><Nav links={sortByMenuOrder(navLinks.filter(l => !hiddenPages.has(l.href.slice(1))), menuOrder.nav)} logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} extraLinks={sortByMenuOrder(links, menuOrder.nav)}/></StudioChrome>
         <main id="main" tabIndex={-1}>{children}</main>
         <SiteMotion settings={siteMotion} />
         <HideOnAdmin><StudioChrome rules={chrome} part="footer"><Footer /></StudioChrome></HideOnAdmin>

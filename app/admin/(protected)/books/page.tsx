@@ -7,6 +7,9 @@ import { cardPaymentsConfigured, deleteBookFile, hashReaderPassword, listAccess,
 import { booksStorageConfigured, booksStorageTestMode, BOOKS_STORAGE_SETUP_MESSAGE, BOOKS_STORAGE_TEST_MODE_MESSAGE } from "@/lib/books-storage";
 import { AdminBookUpload, BookFileFields, BookSaveForm } from "@/components/books/BookClient";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { SearchListing } from "@/components/admin/SearchListing";
+import { DescriptionField } from "@/components/admin/DescriptionField";
+import { SITE_URL, site } from "@/data/site";
 
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-lg border border-[#d8d8d8] px-3 py-2.5 text-sm";
@@ -162,7 +165,8 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
       <BookSaveForm key={editing?.id ?? "new"} className="grid gap-4 md:grid-cols-2" testMode={booksStorageTestMode}>
         <label className={label}>Existing book (leave “New” to create)<select name="id" className={input} defaultValue={editing?.id ?? ""}><option value="">New book</option>{books.map((b) => <option key={b.id} value={b.id}>{displayTitle(b.title)}</option>)}</select></label>
         <label className={label}>Title *<input name="title" required className={input} defaultValue={editing?.title ?? ""} /></label>
-        <label className={`${label} md:col-span-2`}>Description<textarea name="description" rows={3} className={input} defaultValue={editing?.description ?? ""} /></label>
+        <DescriptionField className={`${label} md:col-span-2`} inputClassName={input} defaultValue={editing?.description ?? ""} />
+        <label className={label}>URL handle (slug)<input name="slug" className={input} placeholder="e.g. prompt-books" defaultValue={editing?.slug ?? ""} /><span className="text-xs font-normal text-[#5d6573]">Khaali chhoro to title se khud ban jayega. Page: /books/ye-handle</span></label>
         <label className={label}>Price (PKR, paid books)<input name="pricePkr" type="number" min="0" className={input} placeholder="e.g. 1499" defaultValue={editing?.pricePkr ?? ""} /></label>
         <label className={label}>Free preview pages (auto from full PDF)<input name="previewPages" type="number" min="1" max="50" className={input} placeholder="5" defaultValue={editing?.previewPages ?? 5} /><span className="text-xs font-normal text-[#5d6573]">First pages shown free automatically from the book PDF (default 5). Upload a separate preview PDF only if you want different pages. Cover: first page is used automatically unless you upload a cover image.</span></label>
         <label className={`${label} md:col-span-2`}>Free preview text (paste the free pages/prompts — shown publicly)<textarea name="previewText" rows={6} className={input} defaultValue={editing?.previewText ?? ""} /></label>
@@ -170,6 +174,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="isFree" defaultChecked={editing?.isFree ?? false} /> Free book</label>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="published" defaultChecked={editing?.published ?? false} /> Published (visible on /books)</label>
         <label className={label}>Sort order<input name="order" type="number" className={input} defaultValue={editing?.order ?? 0} /></label>
+        <div className="md:col-span-2"><SearchListing key={editing?.id ?? "new"} initialTitle={editing?.seoTitle ?? ""} initialDescription={editing?.seoDescription ?? ""} initialOgImage={editing?.ogImage ?? ""} fallbackTitle={editing?.title ?? ""} fallbackDescription={editing?.description ?? ""} siteName={site.name} siteUrl={SITE_URL} path={editing ? `/books/${editing.slug || editing.id}` : ""} recordKey="books" id={editing?.id} /></div>
         <div className="flex flex-wrap items-center gap-2 md:col-span-2"><button className={btn}>{editing ? "Save changes" : "Save book"}</button>{editing && <Link href="/admin/books#book-form" className={btn2}>Cancel edit / new book</Link>}</div>
       </BookSaveForm>
       <p className="mt-3 text-sm text-[#5d6573]">PDF / preview PDF / cover upar form mein hi choose karo — Save book ek hi action mein book + files save karega. All books list se bhi baad mein upload/replace kar sakte ho. Preview PDF mein SIRF free pages hon.</p>
