@@ -89,6 +89,6 @@ export default function TestimonialsClient({items,pauseOnHover=false}: {items: T
       </div>}
     </header>
     <TestimonialMarqueeClient key={active} items={current} pauseOnHover={pauseOnHover}/>
-    <div className="mt-7 text-center"><Link href="/testimonials" className="inline-flex min-h-12 items-center rounded-full bg-brand px-6 py-3 text-sm font-bold text-[#171717] shadow-[0_10px_24px_-12px_rgb(var(--brand-rgb)/.9)] transition hover:bg-brand-dark hover:text-white">Leave a testimonial</Link></div>
+    <div className="mt-5 text-center"><Link href="/testimonials" className="inline-flex min-h-12 items-center rounded-full bg-brand px-6 py-3 text-sm font-bold text-[#171717] shadow-[0_10px_24px_-12px_rgb(var(--brand-rgb)/.9)] transition hover:bg-brand-dark hover:text-white">Leave a testimonial</Link></div>
   </section>;
 }

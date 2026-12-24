@@ -19,7 +19,7 @@ export function Faq({
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
-    <section aria-labelledby="faq-heading" className="bg-white py-16 md:py-22">
+    <section aria-labelledby="faq-heading" className="bg-white py-12 md:py-16">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-[1fr_1.4fr] md:px-8">
         <div>
           <Heading id="faq-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">{labels.heading}</Heading>

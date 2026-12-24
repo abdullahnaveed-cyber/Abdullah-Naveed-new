@@ -2,6 +2,7 @@ import { SiteText } from "@/components/edit/SiteText";
 import Link from "next/link";
 import { PathCardIcon } from "./PathCardIcon";
 import { getSettings, type SettingsKey } from "@/lib/settings";
+import { Reveal } from "@/components/ui/Reveal";
 
 const hrefs = [
   { href: "/contact?topic=consulting", cta: "path-consulting" },
@@ -17,11 +18,11 @@ export async function PathSelector() {
     hint: cfg[`path${i + 1}Hint` as SettingsKey],
   }));
   return (
-    <section aria-labelledby="paths-heading" className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-22">
+    <section aria-labelledby="paths-heading" className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
       <h2 id="paths-heading" className="mb-8 text-2xl font-semibold tracking-tight md:text-3xl"><SiteText name="copy_home_paths_what_brings_you_here" /></h2>
       <ul className="grid gap-4 md:grid-cols-3">
-        {paths.map((p) => (
-          <li key={p.href}>
+        {paths.map((p, i) => (
+          <li key={p.href}><Reveal delay={i * 110} className="h-full">
             <Link
               href={p.href}
               data-cta={p.cta}
@@ -32,7 +33,7 @@ export async function PathSelector() {
                 <span className="block text-xl font-semibold leading-tight tracking-tight md:min-h-[4rem] md:text-2xl">{p.title}</span>
                 <span className="mt-2 block text-sm text-muted">{p.hint}</span>
               </span>
-            </Link>
+            </Link></Reveal>
           </li>
         ))}
       </ul>

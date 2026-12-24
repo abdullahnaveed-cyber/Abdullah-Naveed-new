@@ -9,9 +9,9 @@ type Props = {
   children: ReactNode;
 };
 
-// Site ke normal visitors ke liye ye sirf wrapper hai.
-// Jab page admin editor ke iframe ke andar khula ho, to hover par outline aata hai,
-// aur click par section ka naam editor ko bheja jata hai, jo sidebar khol deta hai.
+// For normal site visitors this is only a wrapper. When the page is open
+// inside the admin editor iframe, hovering shows an outline and clicking
+// sends the section name to the editor, which opens the sidebar.
 export function EditableSection({ id, label, className, children }: Props) {
   const [inEditor, setInEditor] = useState(false);
 

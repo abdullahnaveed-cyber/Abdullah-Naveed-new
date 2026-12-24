@@ -45,7 +45,7 @@ export async function Footer() {
     <footer style={{ backgroundColor: bg, color: text, "--footer-accent": "#CC991D", "--footer-bg": bg } as CSSProperties} className="site-footer relative overflow-hidden" data-footer-release="08.6">
       <FooterMarquee accent={accent} />
 
-      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-5 pb-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-8 md:px-8">
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-7 px-5 pb-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-8 md:px-8">
         {/* Column 1: Logo */}
         <div className="min-w-0">
           <Link href="/" className="inline-block max-w-full" aria-label={`${site.wordmark} — Home`}>
@@ -60,8 +60,8 @@ export async function Footer() {
 
         {/* Column 2: Quick Links */}
         <nav aria-label="Footer navigation" className="min-w-0">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_quick_links" /></p>
-          <ul className="flex flex-col gap-2 text-sm">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-60"><SiteText name="copy_global_footer_quick_links" /></p>
+          <ul className="footer-quick-links flex flex-col gap-0 text-sm">
             {quickLinks.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className="footer-nav-link opacity-90 transition hover:opacity-100">
@@ -125,7 +125,7 @@ export async function Footer() {
       </div>
 
       <div
-        className="footer-legal relative z-10 flex items-center justify-center px-5 pb-10 pt-4 text-center text-xs leading-relaxed opacity-90 md:px-8"
+        className="footer-legal relative z-10 flex items-center justify-center px-5 pb-6 pt-3 text-center text-xs leading-relaxed opacity-90 md:px-8"
         style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
         <p>{"© "}{new Date().getFullYear()}{" "}<SiteText name="copy_global_footer_abdullah_naveed_all_rights_reserved" />{" "}<Link href="/privacy" className="ml-2 underline underline-offset-2">Privacy Policy</Link><Link href="/terms" className="ml-2 underline underline-offset-2">Terms of Use</Link>{studioLinks.map(p=><Link key={p.slug} href={pagePath(p.slug)} className="ml-2 underline underline-offset-2">{p.title}</Link>)}<a href="/icon-credits.txt" className="ml-1 underline underline-offset-2 hover:opacity-100">Icon credits</a><CookiePreferencesButton /></p>

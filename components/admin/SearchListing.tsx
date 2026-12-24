@@ -65,9 +65,9 @@ export function SearchListing({initialTitle='',initialDescription='',initialOgIm
     {recordKey==='services'&&<div className="rounded-lg border border-[#e3e3e3] p-3 text-xs text-[#616161]" role="status">{cardOnly?'Standalone service page is not published. SEO edits can be saved but will not have an individual public search result until you enable and save the standalone page.':fallback.noindex?'Standalone page is set to noindex. Disable noindex and save if you want search engines to consider indexing it.':'Standalone page is enabled. Save to apply SEO changes. Global indexing settings still apply.'} Existing service URLs are preserved.</div>}
     <div>
       <label htmlFor={`${uid}-og`} className="mb-2 block text-sm font-medium text-[#1a1d21]">Social sharing image URL (optional)</label>
-      <input id={`${uid}-og`} type="url" name="ogImage" maxLength={1000} value={ogImage} onChange={e=>setOgImage(e.currentTarget.value)} placeholder="https://…/image.jpg — khaali chhoro to automatic image banegi" className={input} />
+      <input id={`${uid}-og`} type="url" name="ogImage" maxLength={1000} value={ogImage} onChange={e=>setOgImage(e.currentTarget.value)} placeholder="https://…/image.jpg — leave blank for an automatic image" className={input} />
       {ogImage.trim()&&<img src={ogImage.trim()} alt="Sharing image preview" className="mt-2 aspect-[1200/630] w-full max-w-sm rounded-lg border border-[#e3e3e3] object-cover" loading="lazy" />}
-      <p className="mt-1.5 text-xs text-[#616161]">WhatsApp/Facebook/LinkedIn par share karne par ye image dikhegi. Khaali ho to title se automatic image banti hai.</p>
+      <p className="mt-1.5 text-xs text-[#616161]">This image shows when the page is shared on WhatsApp/Facebook/LinkedIn. Leave it blank and an image is generated automatically from the title.</p>
     </div>
     <p className="text-xs text-[#616161]">Save to persist changes. Search engines may rewrite titles and snippets.</p>
   </div></Card>;

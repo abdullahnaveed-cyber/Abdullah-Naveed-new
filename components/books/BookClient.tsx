@@ -122,18 +122,18 @@ export function BookSaveForm({ children, className, testMode }: { children: Reac
       const file = fd.get(field);
       if (!(file instanceof File) || file.size === 0) continue;
       if (file.size > maxBytes) {
-        setError(`${label} ${(file.size / 1024 / 1024).toFixed(1)} MB hai — ${testMode ? "test mode mein max 10 MB per file hai. Choti PDF use karo, ya bari books ke liye Supabase setup karo." : "max 60 MB ho sakti hai."}`);
+        setError(`${label} is ${(file.size / 1024 / 1024).toFixed(1)} MB — ${testMode ? "test mode allows a maximum of 10 MB per file. Use a smaller PDF, or set up Supabase for large books." : "the maximum is 60 MB."}`);
         return;
       }
       if (kind !== "cover" && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-        setError(`${label}: sirf PDF file choose karo.`); return;
+        setError(`${label}: choose a PDF file only.`); return;
       }
       if (kind === "cover" && !file.type.startsWith("image/")) {
-        setError("Cover image: sirf image file choose karo (JPG/PNG/WebP)."); return;
+        setError("Cover image: choose an image file only (JPG/PNG/WebP)."); return;
       }
       files.push({ field, kind, label, file });
     }
-    locked.current = true; setBusy(true); setError(""); setStatus("Book save ho rahi hai…");
+    locked.current = true; setBusy(true); setError(""); setStatus("Saving the book…");
     try {
       const res = await fetch("/api/admin/books/save", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -146,25 +146,25 @@ export function BookSaveForm({ children, className, testMode }: { children: Reac
         }),
       }).catch(() => null);
       const data = await res?.json().catch(() => ({}));
-      if (!res?.ok || !data?.id) throw new Error(data?.error || `Book save fail ho gayi (${res?.status ?? "network"}). Dobara try karo.`);
+      if (!res?.ok || !data?.id) throw new Error(data?.error || `Saving the book failed (${res?.status ?? "network"}). Please try again.`);
       const bookId = String(data.id);
       for (const { kind, label, file } of files) {
-        setStatus(`${label} upload ho rahi hai (${(file.size / 1024 / 1024).toFixed(1)} MB)… page band mat karo.`);
+        setStatus(`Uploading ${label} (${(file.size / 1024 / 1024).toFixed(1)} MB)… do not close this page.`);
         setPercent(0);
         try {
           await uploadFileChunked(file, { target: "book", bookId, kind }, setPercent);
         } catch (err) {
           setPercent(null);
-          setError(`Book save ho gayi hai, lekin ${label} upload fail hua: ${err instanceof Error ? err.message : "network error"} — file dobara choose kar ke Save dabao, book delete nahi hui.`);
+          setError(`The book was saved, but the ${label} upload failed: ${err instanceof Error ? err.message : "network error"} — choose the file again and press Save. The book was not deleted.`);
           router.refresh();
           return;
         }
       }
-      setPercent(null); setStatus("Ho gaya — book aur files save ho gaye hain.");
+      setPercent(null); setStatus("Done — the book and its files are saved.");
       router.push(`/admin/books?saved=${encodeURIComponent(bookId)}`);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Save fail ho gaya. Dobara try karo.");
+      setError(err instanceof Error ? err.message : "Save failed. Please try again.");
     } finally { locked.current = false; setBusy(false); }
   }
 
@@ -175,7 +175,7 @@ export function BookSaveForm({ children, className, testMode }: { children: Reac
       {!error && status && <p role="status" className="rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-3 text-sm font-semibold text-[#6b5205]">{status}{percent !== null ? ` ${percent}%` : ""}</p>}
       {percent !== null && <progress value={percent} max={100} aria-label="Upload progress" className="mt-2 w-full" />}
     </div>}
-    {busy && <p className="text-xs text-[#5d6573] md:col-span-2">Upload chal raha hai — Save dobara mat dabao, page band mat karo.</p>}
+    {busy && <p className="text-xs text-[#5d6573] md:col-span-2">Upload in progress — do not press Save again and do not close this page.</p>}
   </form>;
 }
 
@@ -189,17 +189,17 @@ export function BookFileFields({ hasPdf, hasPreviewPdf, hasCover, testMode }: { 
       <span>{title} {current && <span className="ml-1 rounded-full bg-[#e2f2e4] px-2 py-0.5 text-[11px] font-bold text-[#1c6b2a]">Already uploaded — choose a file to replace</span>}</span>
       <input type="file" name={name} accept={accept} className="text-sm font-normal"
         onChange={(e) => { const f = e.target.files?.[0]; setPicked((p) => ({ ...p, [name]: f ? `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)` : "" })); }} />
-      {picked[name] ? <span className="text-xs font-semibold text-[#1c6b2a]">Selected: {picked[name]} — Save book dabane par upload ho jayegi.</span>
+      {picked[name] ? <span className="text-xs font-semibold text-[#1c6b2a]">Selected: {picked[name]} — it will upload when you press Save book.</span>
         : <span className="text-xs font-normal text-[#5d6573]">{hint}</span>}
     </label>
   );
   return <fieldset className="grid gap-3 md:col-span-2">
-    <legend className="mb-1 text-base font-bold">Book files — yahin se upload karo</legend>
-    <p className="text-xs text-[#5d6573]">Title/price bharo, PDF choose karo, phir <strong>Save book</strong> dabao — book aur files ek hi action mein save ho jayenge.{testMode ? " Test mode: har file max 10 MB." : ""}</p>
+    <legend className="mb-1 text-base font-bold">Book files — upload here</legend>
+    <p className="text-xs text-[#5d6573]">Enter the title/price, choose the PDF, then press <strong>Save book</strong> — the book and its files save in one action.{testMode ? " Test mode: maximum 10 MB per file." : ""}</p>
     <div className="grid gap-3 md:grid-cols-3">
-      {field("pdfFile", "📕 Full book PDF", "Poori book ki PDF (private, download nahi hogi).", "application/pdf", hasPdf)}
-      {field("previewPdfFile", "👀 Preview PDF (optional)", "Sirf free pages. Na do to full PDF ke pehle 5 pages auto preview honge.", "application/pdf", hasPreviewPdf)}
-      {field("coverFile", "🖼️ Cover image (optional)", "Na do to PDF ke pehle page se auto cover banega.", "image/*", hasCover)}
+      {field("pdfFile", "📕 Full book PDF", "The full book PDF (private, never downloadable).", "application/pdf", hasPdf)}
+      {field("previewPdfFile", "👀 Preview PDF (optional)", "Free pages only. If not provided, the first 5 pages of the full PDF become the preview automatically.", "application/pdf", hasPreviewPdf)}
+      {field("coverFile", "🖼️ Cover image (optional)", "If not provided, a cover is generated automatically from the first PDF page.", "image/*", hasCover)}
     </div>
   </fieldset>;
 }

@@ -7,8 +7,8 @@ import { ResourceGate } from "@/components/resources/ResourceGate";
 
 const spacing = {
   small: "py-8 md:py-12",
-  medium: "py-16 md:py-22",
-  large: "py-24 md:py-32",
+  medium: "py-12 md:py-16",
+  large: "py-16 md:py-20",
 } as const;
 
 export async function GuideCta() {
@@ -17,7 +17,7 @@ export async function GuideCta() {
   const pad = spacing[cfg.guideSpacing as keyof typeof spacing] ?? spacing.medium;
   return (
     <section aria-labelledby="guide-heading" className={`mx-auto max-w-7xl px-5 md:px-8 ${pad}`}>
-      <Reveal className="grid items-center gap-8 rounded-panel bg-navy p-8 text-white md:grid-cols-2 md:p-12">
+      <Reveal className="guide-cta-card grid items-center gap-8 rounded-panel bg-navy p-8 text-white shadow-[0_24px_60px_-30px_rgba(53,52,52,.55)] md:grid-cols-2 md:p-12">
         <div>
           <h2 id="guide-heading" className="text-3xl font-semibold tracking-tight md:text-4xl"><SiteText name="copy_home_guide_get_the_ai_marketing_starter_guide" /></h2>
           <p className="mt-3 max-w-md text-white/70"><SiteText name="copy_home_guide_a_short_guide_to_using_ai_in_your_marketing_enter_your" /></p>

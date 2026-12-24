@@ -21,11 +21,11 @@ export function IconUpload({ value, onChange, upload }: Props) {
 
     setError("");
     if (!ACCEPT_TYPES.includes(file.type)) {
-      setError("Sirf SVG ya PNG upload karein.");
+      setError("Upload an SVG or PNG only.");
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError("File 200KB se chhoti honi chahiye.");
+      setError("The file must be smaller than 200 KB.");
       return;
     }
 
@@ -34,7 +34,7 @@ export function IconUpload({ value, onChange, upload }: Props) {
       const url = await upload(file);
       onChange(url);
     } catch {
-      setError("Upload nahi ho saka, dobara try karein.");
+      setError("Upload failed. Please try again.");
     } finally {
       setBusy(false);
       e.target.value = "";

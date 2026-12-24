@@ -8,6 +8,6 @@ export function DescriptionField({ name = "description", label = "Description", 
   const [value, setValue] = useState(defaultValue);
   return <label className={className}>{label}
     <textarea name={name} rows={rows} value={value} onChange={(e) => setValue(e.currentTarget.value)} className={inputClassName} />
-    <span className="text-xs font-normal text-[#5d6573]">{value.length} characters · Card par pehli 2–3 lines dikhengi, poori description detail page par khulegi. Short aur clear rakho — takreeban 120–200 characters best hain.</span>
+    <span className="text-xs font-normal text-[#5d6573]">{value.length} characters · The first 2–3 lines show on the card; the full description opens on the detail page. Keep it short and clear — around 120–200 characters is best.</span>
   </label>;
 }

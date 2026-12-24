@@ -226,7 +226,7 @@ export function ServiceFinder({
       : [bookBtn, viewBtn, waBtn];
 
   return (
-    <section className={styles.wrap} aria-labelledby="service-finder-heading">
+    <section className={`${styles.wrap} finder-animated`} aria-labelledby="service-finder-heading">
       <div className={styles.card}>
         <div className={styles.intro}>
           <p className={styles.badge}>30-second service finder</p>
@@ -251,7 +251,7 @@ export function ServiceFinder({
           </p>
         </div>
 
-        <div className={styles.panel} aria-live="polite">
+        <div key={step} className={`${styles.panel} finder-panel`} aria-live="polite">
           {step < 3 ? (
             <>
               <h3 className={styles.question}>{current.question}</h3>

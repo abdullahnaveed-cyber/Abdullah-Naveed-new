@@ -10,7 +10,7 @@ export function ResourceUpload({ id }: { id: string }) {
   async function upload(file: File | undefined) {
     if (!file) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setMsg("Sirf PDF file choose karo."); return;
+      setMsg("Choose a PDF file only."); return;
     }
     setPercent(0); setMsg(`Uploading… (${(file.size / 1024 / 1024).toFixed(1)} MB)`);
     try {

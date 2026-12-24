@@ -1,4 +1,4 @@
-.section { position:relative; overflow:hidden; padding:clamp(3rem,7vw,6rem) 0; background:radial-gradient(ellipse at 78% 35%,rgb(var(--brand-rgb) / .12),transparent 58%),radial-gradient(ellipse at 15% 42%,rgb(var(--brand-rgb) / .055),transparent 55%),var(--page); }
+.section { position:relative; overflow:hidden; padding:clamp(2.75rem,6vw,4.5rem) 0; background:radial-gradient(ellipse at 78% 35%,rgb(var(--brand-rgb) / .12),transparent 58%),radial-gradient(ellipse at 15% 42%,rgb(var(--brand-rgb) / .055),transparent 55%),var(--page); }
 .header { max-width:54rem; padding:0 1.25rem; margin:0 auto 1.6rem; text-align:center; }
 .marquee { width:100%; min-width:0; max-width:1920px; margin:1.25rem auto 0; }
 /* No visible pause button during ordinary browsing. Keep an accessible keyboard escape from continuous motion. */
@@ -49,4 +49,4 @@ button.readLink { min-height:44px; padding:.25rem 0; }
 .avatar{object-position:center top;background:rgb(var(--brand-rgb)/.1)}
 .group{align-items:stretch}
 .movingCard{height:auto}
-.section{padding-bottom:clamp(5.5rem,9vw,7.5rem)} /* clearance so WhatsApp float never covers card text */
+.section{padding-bottom:clamp(2.75rem,5vw,4rem)}

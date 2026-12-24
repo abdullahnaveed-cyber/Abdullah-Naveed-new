@@ -43,14 +43,14 @@ export function AiAssistantClient({ providers }: { providers: Provider[] }) {
           <p className="text-sm font-bold">{p.label}</p>
           <p className="mt-1 text-xs text-[#616161]">Model: {p.model}</p>
           <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${p.connected ? "bg-[#e2f2e4] text-[#1c6b2a]" : "bg-[#fdeceb] text-[#8c1d18]"}`}>{p.connected ? "Connected" : "Key missing"}</span>
-          {!p.connected && <p className="mt-2 text-xs leading-relaxed text-[#616161]">Vercel env mein <code className="font-bold">{p.envKey}</code>{p.altEnvKey ? <> (ya <code className="font-bold">{p.altEnvKey}</code>)</> : null} add karo, phir redeploy. Key yahan se milegi: {p.keyHelp}. Key chat mein kabhi mat bhejna.</p>}
+          {!p.connected && <p className="mt-2 text-xs leading-relaxed text-[#616161]">Add <code className="font-bold">{p.envKey}</code>{p.altEnvKey ? <> (or <code className="font-bold">{p.altEnvKey}</code>)</> : null} to the Vercel env, then redeploy. Get the key from: {p.keyHelp}. Never send a key in chat.</p>}
         </button>)}
         <div className="rounded-xl border border-dashed border-[#c9cccf] bg-[#f6f6f7] p-4">
           <p className="text-sm font-bold">Muse (via Dash chat)</p>
-          <p className="mt-1 text-xs leading-relaxed text-[#616161]">Muse ka koi plugin website backend ke andar embed nahi hota — Dash (Muse) tumharay saath chat mein kaam karta hai, jaisay abhi. Backend ke andar ChatGPT, Gemini aur Claude tumhari apni API keys se chalenge.</p>
+          <p className="mt-1 text-xs leading-relaxed text-[#616161]">No Muse plugin is embedded inside the website backend — Dash (Muse) works with you through chat, as now. Inside the backend, ChatGPT, Gemini and Claude run with your own API keys.</p>
         </div>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-[#616161]">Cost note: har provider tumharay apnay account se bill karega. Free tiers har provider ke alag hotay hain aur badaltay rehtay hain — pricing provider ki website par check kar lena. Model badalna ho to Vercel env mein {providers.map(p => p.modelEnv).join(" / ")} set kar do.</p>
+      <p className="mt-3 text-xs leading-relaxed text-[#616161]">Cost note: each provider bills your own account. Free tiers differ per provider and change over time — check pricing on the provider website. To change a model, set {providers.map(p => p.modelEnv).join(" / ")} in the Vercel env.</p>
     </section>
     <section className="rounded-2xl border border-[#e5e5e8] bg-white p-5">
       <h2 className="text-base font-bold">Quick actions</h2>
@@ -59,7 +59,7 @@ export function AiAssistantClient({ providers }: { providers: Provider[] }) {
           onClick={() => { setInput(q.prompt); inputRef.current?.focus(); }}>{q.label}</button>)}
       </div>
       <div className="mt-5 grid max-h-[32rem] gap-3 overflow-y-auto" aria-live="polite">
-        {messages.length === 0 && <p className="text-sm text-[#616161]">Provider choose karo, quick action dabao ya apna sawal likho. Jawab copy kar ke Blog / Courses / Books / FAQs mein paste kar sakte ho — AI kuch bhi khud publish nahi karega.</p>}
+        {messages.length === 0 && <p className="text-sm text-[#616161]">Choose a provider, press a quick action, or write your own question. Copy the answer into Blog / Courses / Books / FAQs — the AI never publishes anything by itself.</p>}
         {messages.map((m, i) => <div key={i} className={`rounded-xl p-4 text-sm leading-relaxed ${m.role === "user" ? "ml-auto max-w-[85%] bg-[#fff3d6]" : "mr-auto max-w-[92%] bg-[#f6f6f7]"}`}>
           {m.provider && <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-[#7a5c0f]">{m.provider}</p>}
           <p className="whitespace-pre-wrap break-words">{m.content}</p>
@@ -67,20 +67,20 @@ export function AiAssistantClient({ providers }: { providers: Provider[] }) {
             onClick={async () => { try { await navigator.clipboard.writeText(m.content); setCopied(i); setTimeout(() => setCopied(-1), 2000); } catch { /* clipboard unavailable */ } }}>
             {copied === i ? "Copied" : "Copy"}</button>}
         </div>)}
-        {busy && <p className="text-sm text-[#616161]">{current?.label} soch raha hai…</p>}
+        {busy && <p className="text-sm text-[#616161]">{current?.label} is thinking…</p>}
       </div>
       {error && <p role="alert" className="mt-3 rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-3 text-sm font-semibold text-[#8c1d18]">{error}</p>}
       <div className="mt-4 grid gap-3">
         <label className="grid gap-1.5 text-sm font-medium">Message to {current?.label}
           <textarea ref={inputRef} value={input} onChange={e => setInput(e.target.value)} rows={4} maxLength={6000}
-            placeholder="Maslan: Graphic Design with AI course ke liye description likho, beginners ke liye…"
+            placeholder="For example: Write a description for the Graphic Design with AI course, for beginners…"
             className="w-full rounded-lg border border-[#c9cccf] bg-white px-3 py-2.5 text-sm focus:border-[#005bd3] focus:outline-none"
             onKeyDown={e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); }} /></label>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={send} disabled={busy || !input.trim()} className={`${btn} bg-[#cc991d] px-[18px] text-[#2b2103] hover:bg-[#7a5c0f] hover:text-white`}>{busy ? "Sending…" : "Send"}</button>
           {messages.length > 0 && <button type="button" onClick={() => { setMessages([]); setError(""); }} className={`${btn} border border-[#c9cccf] bg-white`}>Clear chat</button>}
         </div>
-        <p className="text-xs text-[#616161]">Chat sirf is session mein rehti hai, server par save nahi hoti. Ctrl+Enter se bhi bhej sakte ho.</p>
+        <p className="text-xs text-[#616161]">The chat stays in this session only and is not saved on the server. You can also send with Ctrl+Enter.</p>
       </div>
     </section>
   </div>;

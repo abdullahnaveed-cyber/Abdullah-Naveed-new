@@ -35,7 +35,7 @@ export function StrategyCardsEditor({ cards }: { cards: StrategyCard[] }) {
             label="Card image"
             defaultValue={card.image}
             maxChars={250_000}
-            help="Landscape image recommended. Images Firestore mein save hongi, isliye chhoti rakhein."
+            help="Landscape image recommended. Images are saved in Firestore, so keep them small."
           />
         </fieldset>
       ))}

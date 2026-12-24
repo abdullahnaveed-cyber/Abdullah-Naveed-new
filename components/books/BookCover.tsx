@@ -30,7 +30,7 @@ export function BookCover({ title, coverPath, bookId, detail = false, hasPdf = f
   }, [useAuto, bookId]);
   if (coverPath) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <div className={styles.cover} style={detail ? { borderRadius: "1.4rem" } : undefined}><img decoding="async" loading="lazy" src={`/api/books/${bookId}/cover`} alt={`${title} cover`} /></div>;
+    return <div className={styles.cover} style={{ position: "relative", ...(detail ? { borderRadius: "1.4rem" } : {}) }}><img decoding="async" loading="lazy" src={`/api/books/${encodeURIComponent(bookId)}/cover`} alt={`${title} cover`} /><span aria-hidden="true" style={{ position: "absolute", right: ".6rem", bottom: ".6rem", background: "rgb(0 0 0/.55)", color: "#fff", fontSize: ".68rem", fontWeight: 700, padding: ".2rem .55rem", borderRadius: "999px" }}>© Abdullah Naveed</span></div>;
   }
   if (useAuto && autoState !== "failed") {
     return (

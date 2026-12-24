@@ -172,7 +172,7 @@ export function CourseFinder({ courses = [] }: { courses?: CourseFinderCourse[] 
   const current = QUESTIONS[Math.min(step, QUESTIONS.length - 1)];
 
   return (
-    <section className={styles.wrap} aria-labelledby="course-finder-heading">
+    <section className={`${styles.wrap} finder-animated`} aria-labelledby="course-finder-heading">
       <div className={styles.card}>
         <div className={styles.intro}>
           <p className={styles.badge}>30-second course finder</p>
@@ -198,7 +198,7 @@ export function CourseFinder({ courses = [] }: { courses?: CourseFinderCourse[] 
           </p>
         </div>
 
-        <div className={styles.panel} aria-live="polite">
+        <div key={step} className={`${styles.panel} finder-panel`} aria-live="polite">
           {step < 3 ? (
             <>
               <h3 className={styles.question}>{current.question}</h3>

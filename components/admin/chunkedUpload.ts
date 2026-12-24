@@ -41,7 +41,7 @@ export async function uploadFileChunked(
     }).catch(() => null);
     if (!res?.ok) {
       const data = await res?.json().catch(() => ({}));
-      throw new Error(data?.error || `Upload ka hissa ${i + 1}/${totalChunks} fail ho gaya (${res?.status ?? "network"}). Dobara try karo.`);
+      throw new Error(data?.error || `Upload part ${i + 1}/${totalChunks} failed (${res?.status ?? "network"}). Please try again.`);
     }
     onProgress?.(Math.round(((i + 1) / totalChunks) * 90));
   }
@@ -54,6 +54,6 @@ export async function uploadFileChunked(
     }),
   }).catch(() => null);
   const data = await res?.json().catch(() => ({}));
-  if (!res?.ok) throw new Error(data?.error || `Upload finalize fail ho gaya (${res?.status ?? "network"}). Dobara try karo.`);
+  if (!res?.ok) throw new Error(data?.error || `Upload finalisation failed (${res?.status ?? "network"}). Please try again.`);
   onProgress?.(100);
 }

@@ -188,7 +188,7 @@ export function Editor({ sections, initial, fontOptions }: Props) {
 
   function openSection(id: string) { setOpenId(id); setMsg(null); }
 
-  // Preview iframe se section click hone par wo section sidebar mein khulta hai
+  // Clicking a section in the preview iframe opens it in the sidebar
   useEffect(() => {
     function onMessage(e: MessageEvent) {
       if (e.origin !== window.location.origin) return;

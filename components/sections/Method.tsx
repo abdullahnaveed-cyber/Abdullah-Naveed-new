@@ -15,7 +15,7 @@ export async function Method() {
 
   if (!steps.length) return null;
   return (
-    <section aria-labelledby="method-heading" className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-22">
+    <section aria-labelledby="method-heading" className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
       <Reveal>
         <h2 id="method-heading" className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
           {cfg.methodName || "How I work"}
@@ -38,7 +38,7 @@ export async function Method() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
-                <span aria-hidden="true" className="font-pixel text-7xl font-bold text-ink/60">
+                <span aria-hidden="true" className="text-6xl font-semibold tracking-tight text-brand-dark/70">
                   {i + 1}
                 </span>
               )}

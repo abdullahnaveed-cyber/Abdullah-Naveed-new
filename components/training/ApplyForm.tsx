@@ -40,15 +40,15 @@ export function ApplyForm({ courses, initialCourse = "" }: { courses: ApplyCours
     const data = new FormData(e.currentTarget);
     const photo = data.get("photo");
     if (photo instanceof File && photo.size > 0) {
-      if (photo.size > 3 * 1024 * 1024) { setStep(SECTIONS.length - 1); setError(`Photo ${(photo.size / 1024 / 1024).toFixed(1)} MB hai — max 3 MB ho sakti hai. Choti photo choose karo ya photo hata kar submit karo.`); return; }
-      if (!/^image\/(jpeg|png|webp)$/.test(photo.type)) { setStep(SECTIONS.length - 1); setError("Photo sirf JPG, PNG ya WebP ho sakti hai."); return; }
+      if (photo.size > 3 * 1024 * 1024) { setStep(SECTIONS.length - 1); setError(`The photo is ${(photo.size / 1024 / 1024).toFixed(1)} MB — the maximum is 3 MB. Choose a smaller photo, or remove the photo and submit.`); return; }
+      if (!/^image\/(jpeg|png|webp)$/.test(photo.type)) { setStep(SECTIONS.length - 1); setError("The photo must be JPG, PNG or WebP."); return; }
     }
     data.set("courseSlug", slug);
     locked.current = true; setSending(true); setError("");
     try {
       const res = await fetch("/api/apply", { method: "POST", body: data });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok || out.ok !== true) throw new Error(out.error ?? (res.status === 413 ? "Photo bohat bari hai — max 3 MB ki photo choose karo." : "Unable to submit your application. Please try again."));
+      if (!res.ok || out.ok !== true) throw new Error(out.error ?? (res.status === 413 ? "The photo is too large — choose a photo of 3 MB or less." : "Unable to submit your application. Please try again."));
       setReceipt({ reference: out.reference || "", courseTitle: out.courseTitle || course?.title || "" });
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to submit your application. Please try again."); }
     finally { locked.current = false; setSending(false); }
