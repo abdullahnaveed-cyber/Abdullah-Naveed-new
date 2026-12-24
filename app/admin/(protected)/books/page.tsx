@@ -123,12 +123,13 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
   return <div className="grid gap-6">
     <div><h1 className="text-2xl font-bold">Books &amp; readers</h1>
       <p className="mt-1 max-w-3xl text-sm text-[#5d6573]">Upload book PDFs (private), set free/paid + preview, create reader logins yourself (no self-registration), assign multiple books per customer, and approve payment requests. Customers pay Sadapay / Nayapay / JazzCash 0335-3826046, or by card once merchant keys are added.</p>
+      <p className="mt-2 max-w-3xl rounded-xl bg-[#f6f6f7] p-4 text-sm leading-relaxed"><strong>Watermarking:</strong> every served copy is stamped on every page — the free preview shows “© Abdullah Naveed · Free preview”, and a signed-in reader copy shows “© Abdullah Naveed · Licensed to &lt;reader name&gt; — do not share”. The stored original PDF is never changed. Screenshots cannot be blocked by any website; the named watermark is the traceable protection.</p>
       {readersError && <p role="alert" className="mt-2 rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-3 text-sm font-semibold text-[#8c1d18]">{readersError}</p>}
       {booksStorageTestMode && <p role="status" className="mt-2 rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-3 text-sm font-semibold text-[#6b5205]">{BOOKS_STORAGE_TEST_MODE_MESSAGE}</p>}
       {!booksStorageConfigured && <p role="alert" className="mt-2 rounded-xl border border-[#f0dfae] bg-[#fff8e1] p-3 text-sm font-semibold text-[#6b5205]">Book file uploads are not set up yet. {BOOKS_STORAGE_SETUP_MESSAGE}</p>}
       {!cardPaymentsConfigured && <p className="mt-2 rounded-xl border border-[#e3e3e3] bg-[#f6f6f7] p-3 text-sm text-[#5d6573]">Card payment is off (manual Sadapay/Nayapay/JazzCash is live). To enable cards, add Safepay merchant keys in Vercel env: SAFEPAY_PUBLIC_KEY, SAFEPAY_SECRET_KEY, SAFEPAY_ENV.</p>}
-      {saved && <p role="status" className="mt-2 rounded-xl border border-[#bfe3c6] bg-[#eaf7ec] p-3 text-sm font-semibold text-[#1c6b2a]">Book save ho gayi hai — All books list mein dekho, PDF status wahan likha hoga. Published tick kiya tha to /books par bhi dikhegi.</p>}
-      {uploadError && <p role="alert" className="mt-2 rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-3 text-sm font-semibold text-[#8c1d18]">Book save ho gayi, lekin file upload fail hua: {uploadError}. Neeche form mein file dobara choose kar ke Save dabao, ya All books list se upload karo — book delete nahi hui.</p>}
+      {saved && <p role="status" className="mt-2 rounded-xl border border-[#bfe3c6] bg-[#eaf7ec] p-3 text-sm font-semibold text-[#1c6b2a]">Book saved — check the All books list for its PDF status. If Published was ticked, it is also visible on /books.</p>}
+      {uploadError && <p role="alert" className="mt-2 rounded-xl border border-[#f3c2bf] bg-[#fdeceb] p-3 text-sm font-semibold text-[#8c1d18]">The book was saved, but the file upload failed: {uploadError}. Choose the file again in the form below and press Save, or upload it from the All books list — the book was not deleted.</p>}
       {error && <p className="mt-2 font-semibold text-[#b3261e]">Check the reader details: login ID must be unique and password at least 6 characters.</p>}
     </div>
 
@@ -137,7 +138,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
       <h2 className="text-lg font-bold">All books ({books.length})</h2>
       <a href="#book-form" className={btn2}>+ Add new book</a></div>
       {booksError ? <p role="alert" className="rounded-xl border border-[#f0c9c6] bg-[#fdf0ef] p-4 text-sm font-semibold text-[#b3261e]">{booksError}</p>
-      : books.length === 0 ? <p className="text-sm text-[#5d6573]">No books yet. <a href="#book-form" className="font-bold underline">Add the first book below</a> — title + PDF wahin choose kar ke Save book dabao.</p>
+      : books.length === 0 ? <p className="text-sm text-[#5d6573]">No books yet. <a href="#book-form" className="font-bold underline">Add the first book below</a> — enter the title, choose the PDF there, and press Save book.</p>
       : <div className="grid gap-4">{books.map((b) => <article key={b.id} className="rounded-xl border border-[#e3e3e3] p-4">
         <div className="flex flex-wrap items-start gap-4">
           {b.coverPath
@@ -166,7 +167,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <label className={label}>Existing book (leave “New” to create)<select name="id" className={input} defaultValue={editing?.id ?? ""}><option value="">New book</option>{books.map((b) => <option key={b.id} value={b.id}>{displayTitle(b.title)}</option>)}</select></label>
         <label className={label}>Title *<input name="title" required className={input} defaultValue={editing?.title ?? ""} /></label>
         <DescriptionField className={`${label} md:col-span-2`} inputClassName={input} defaultValue={editing?.description ?? ""} />
-        <label className={label}>URL handle (slug)<input name="slug" className={input} placeholder="e.g. prompt-books" defaultValue={editing?.slug ?? ""} /><span className="text-xs font-normal text-[#5d6573]">Khaali chhoro to title se khud ban jayega. Page: /books/ye-handle</span></label>
+        <label className={label}>URL handle (slug)<input name="slug" className={input} placeholder="e.g. prompt-books" defaultValue={editing?.slug ?? ""} /><span className="text-xs font-normal text-[#5d6573]">Leave blank to generate it from the title. Page: /books/this-handle</span></label>
         <label className={label}>Price (PKR, paid books)<input name="pricePkr" type="number" min="0" className={input} placeholder="e.g. 1499" defaultValue={editing?.pricePkr ?? ""} /></label>
         <label className={label}>Free preview pages (auto from full PDF)<input name="previewPages" type="number" min="1" max="50" className={input} placeholder="5" defaultValue={editing?.previewPages ?? 5} /><span className="text-xs font-normal text-[#5d6573]">First pages shown free automatically from the book PDF (default 5). Upload a separate preview PDF only if you want different pages. Cover: first page is used automatically unless you upload a cover image.</span></label>
         <label className={`${label} md:col-span-2`}>Free preview text (paste the free pages/prompts — shown publicly)<textarea name="previewText" rows={6} className={input} defaultValue={editing?.previewText ?? ""} /></label>
@@ -177,7 +178,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
         <div className="md:col-span-2"><SearchListing key={editing?.id ?? "new"} initialTitle={editing?.seoTitle ?? ""} initialDescription={editing?.seoDescription ?? ""} initialOgImage={editing?.ogImage ?? ""} fallbackTitle={editing?.title ?? ""} fallbackDescription={editing?.description ?? ""} siteName={site.name} siteUrl={SITE_URL} path={editing ? `/books/${editing.slug || editing.id}` : ""} recordKey="books" id={editing?.id} /></div>
         <div className="flex flex-wrap items-center gap-2 md:col-span-2"><button className={btn}>{editing ? "Save changes" : "Save book"}</button>{editing && <Link href="/admin/books#book-form" className={btn2}>Cancel edit / new book</Link>}</div>
       </BookSaveForm>
-      <p className="mt-3 text-sm text-[#5d6573]">PDF / preview PDF / cover upar form mein hi choose karo — Save book ek hi action mein book + files save karega. All books list se bhi baad mein upload/replace kar sakte ho. Preview PDF mein SIRF free pages hon.</p>
+      <p className="mt-3 text-sm text-[#5d6573]">Choose the PDF / preview PDF / cover in the form above — Save book saves the book and its files in one action. You can also upload or replace files later from the All books list. The preview PDF must contain ONLY the free pages.</p>
     </section>
 
 

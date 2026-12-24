@@ -35,8 +35,8 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
       <section className={styles.panel} aria-labelledby="preview-heading">
         <h2 id="preview-heading">Free preview{book.previewPages ? ` — first ${book.previewPages} pages/prompts` : ""}</h2>
         {(book.previewPdfPath || book.pdfPath)
-          ? <><iframe title={`${book.title} free preview`} src={`/api/books/${book.id}/preview-file#toolbar=0&navpanes=0`} style={{ width: "100%", height: "60svh", border: 0, borderRadius: ".8rem" }} />
-            <p className={styles.note} style={{ marginTop: ".6rem" }}>Preview not loading? <a href={`/api/books/${book.id}/preview-file`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", fontWeight: 700 }}>Open the free preview</a> (first {book.previewPages} pages).</p></>
+          ? <><iframe title={`${book.title} free preview`} src={`/api/books/${encodeURIComponent(book.id)}/preview-file#toolbar=0&navpanes=0`} style={{ width: "100%", height: "60svh", border: 0, borderRadius: ".8rem" }} />
+            <p className={styles.note} style={{ marginTop: ".6rem" }}><a href={`/api/books/${encodeURIComponent(book.id)}/preview-file`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", fontWeight: 700 }}>Open preview in new tab</a> (first {book.previewPages} pages only).</p></>
           : book.previewText
             ? <div className={styles.previewText}>{book.previewText}</div>
             : <p className={styles.note}>Preview will be added shortly.</p>}

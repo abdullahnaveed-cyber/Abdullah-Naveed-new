@@ -17,7 +17,7 @@ const MAX_FILE_BYTES = 60 * 1024 * 1024;
 export async function POST(req: Request) {
   const admin = await getAdmin();
   if (!admin) return NextResponse.json({ error: "admin only" }, { status: 401 });
-  if (!booksStorageConfigured) return NextResponse.json({ error: "File storage set up nahi hai." }, { status: 503 });
+  if (!booksStorageConfigured) return NextResponse.json({ error: "File storage is not set up." }, { status: 503 });
   const uploadId = req.headers.get("x-upload-id") ?? "";
   const index = Number(req.headers.get("x-chunk-index"));
   const totalChunks = Number(req.headers.get("x-total-chunks"));
@@ -25,15 +25,15 @@ export async function POST(req: Request) {
   if (!/^[a-f0-9]{32}$/.test(uploadId) || !Number.isInteger(index) || !Number.isInteger(totalChunks)
     || index < 0 || totalChunks < 1 || totalChunks > 100 || index >= totalChunks
     || !Number.isFinite(totalBytes) || totalBytes <= 0)
-    return NextResponse.json({ error: "Upload request ghalat hai. Page refresh kar ke dobara try karo." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid upload request. Refresh the page and try again." }, { status: 400 });
   const cap = booksStorageTestMode ? BOOKS_TEST_MODE_MAX_BYTES : MAX_FILE_BYTES;
   if (totalBytes > cap)
     return NextResponse.json({ error: booksStorageTestMode
-      ? `Test mode mein max 10 MB per file hai (ye file ${(totalBytes / 1024 / 1024).toFixed(1)} MB hai). Choti test PDF use karo, ya bari books ke liye Supabase setup karo.`
-      : `File max 60 MB ho sakti hai (ye ${(totalBytes / 1024 / 1024).toFixed(1)} MB hai).` }, { status: 413 });
+      ? `Test mode allows a maximum of 10 MB per file (this file is ${(totalBytes / 1024 / 1024).toFixed(1)} MB). Use a smaller test PDF, or set up Supabase for large books.`
+      : `The file can be a maximum of 60 MB (this one is ${(totalBytes / 1024 / 1024).toFixed(1)} MB).` }, { status: 413 });
   const buf = Buffer.from(await req.arrayBuffer().catch(() => new ArrayBuffer(0)));
   if (buf.length === 0 || buf.length > MAX_CHUNK_BYTES)
-    return NextResponse.json({ error: "Upload ka hissa khaali ya bohat bara hai. Dobara try karo." }, { status: 400 });
+    return NextResponse.json({ error: "An upload part is empty or too large. Please try again." }, { status: 400 });
   try {
     const db = adminDb();
     const metaRef = db.collection("uploadChunks").doc(uploadId);
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     batch.set(metaRef, { totalChunks, totalBytes, updatedAt: new Date().toISOString() }, { merge: true });
     await batch.commit();
   } catch (e) {
-    return NextResponse.json({ error: `Upload save nahi ho saka: ${e instanceof Error ? e.message.slice(0, 200) : "storage error"}` }, { status: 502 });
+    return NextResponse.json({ error: `The upload could not be saved: ${e instanceof Error ? e.message.slice(0, 200) : "storage error"}` }, { status: 502 });
   }
   return NextResponse.json({ ok: true, index });
 }

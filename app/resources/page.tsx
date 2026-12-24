@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() { return buildPageMetadata("resources"); }
 
 const FAQS = [
-  { q: "Are these resources really free?", a: "Yes. Preview pehle free dekho, phir download karo. Kuch resources par naam aur email manga jata hai taake updates bheje ja saken — spam nahi, kabhi bhi unsubscribe kar sakte ho." },
-  { q: "Preview mein kya dikhega?", a: "Har PDF resource ke pehle pages free preview mein khulte hain, taake download se pehle andaza ho jaye ke andar kya hai. Poori file download se milegi." },
-  { q: "Download link kitni der chalega?", a: "Email-gated resource ka download link 1 ghantay ke liye hota hai. Expire ho jaye to dobara form bhar kar naya link le lo." },
-  { q: "Kya main ye resources apni team ke saath share kar sakta hoon?", a: "Link share karna best hai, taake har banday ko latest version mile. © Abdullah Naveed." },
+  { q: "Are these resources really free?", a: "Yes. View the free preview first, then download. Some resources ask for your name and email so updates can be sent — no spam, and you can unsubscribe at any time." },
+  { q: "What will I see in the preview?", a: "The first pages of every PDF resource open in the free preview, so you can see what is inside before downloading. The full file comes with the download." },
+  { q: "How long does the download link work?", a: "The download link for an email-gated resource works for 1 hour. If it expires, submit the form again to get a fresh link." },
+  { q: "Can I share these resources with my team?", a: "Sharing the page link is best, so everyone gets the latest version. Downloaded copies are watermarked with the recipient name and email. © Abdullah Naveed." },
 ];
 
 export default async function ResourcesPage() {
@@ -32,13 +32,13 @@ export default async function ResourcesPage() {
           <p className={styles.introLight}>{cfg.resourcesIntro}</p>
           <div className={styles.actions} style={{ marginTop: "1.4rem" }}>
             <a className={styles.primary} href="#resource-list">Browse free resources</a>
-            <Link className={styles.ghostLight} href="/books">Books dekho</Link>
+            <Link className={styles.ghostLight} href="/books">Browse books</Link>
           </div>
         </div>
         <ul className={styles.heroPoints}>
-          <li>Har resource ka free preview pehle</li>
-          <li>Guides, templates aur checklists — practical kaam ke liye</li>
-          <li>Download seedha, koi payment nahi</li>
+          <li>Free preview first, on every resource</li>
+          <li>Guides, templates and checklists for practical work</li>
+          <li>Direct download, no payment</li>
           <li>© Abdullah Naveed</li>
         </ul>
       </div>
@@ -51,9 +51,9 @@ export default async function ResourcesPage() {
 
     <section className={styles.container} id="how-it-works" aria-label="How it works">
       <ol className={styles.steps}>
-        <li><span className={styles.stepNum}>1</span><div><h2>Free preview dekho</h2><p>Har PDF ke pehle pages bina download kiye khul jate hain.</p></div></li>
-        <li><span className={styles.stepNum}>2</span><div><h2>Download karo</h2><p>Kuch resources direct hain, kuch par naam + email ke baad link milta hai.</p></div></li>
-        <li><span className={styles.stepNum}>3</span><div><h2>Kaam mein lagao</h2><p>Template/checklist ko apne business ya study par apply karo.</p></div></li>
+        <li><span className={styles.stepNum}>1</span><div><h2>View the free preview</h2><p>The first pages of every PDF open without downloading.</p></div></li>
+        <li><span className={styles.stepNum}>2</span><div><h2>Download</h2><p>Some resources download directly; others ask for your name and email first, then download immediately and email you a copy.</p></div></li>
+        <li><span className={styles.stepNum}>3</span><div><h2>Put it to work</h2><p>Apply the template or checklist to your business or studies.</p></div></li>
       </ol>
     </section>
 
@@ -61,7 +61,7 @@ export default async function ResourcesPage() {
       <div className={styles.sectionHead}>
         <p className={styles.eyebrow}>Free library</p>
         <h2>Available resources</h2>
-        <p>Pehle free preview dekho, phir poori file download karo.</p>
+        <p>View the free preview first, then download the full file.</p>
       </div>
       {resources.length === 0
         ? <div className={styles.empty}><h2>{cfg.resourcesEmptyTitle}</h2><p>{cfg.resourcesEmptyText} Explore the <Link href="/training" style={{ textDecoration: "underline", fontWeight: 700 }}>courses</Link> or <Link href="/books" style={{ textDecoration: "underline", fontWeight: 700 }}>books</Link>.</p></div>
@@ -70,10 +70,10 @@ export default async function ResourcesPage() {
               ? <img decoding="async" src={r.coverUrl} alt={`${r.title} cover`} className={styles.cover} loading="lazy" />
               : <div className={styles.coverPlaceholder} aria-hidden="true"><span className={styles.coverKicker}>{r.category || "Free resource"}</span><span className={styles.coverTitle}>{r.title || "Free resource"}</span></div>}
             <div className={styles.body}>
-              <span className={styles.badge}>{r.gated ? "Free · email se download" : "Free download"}</span>
+              <span className={styles.badge}>{r.gated ? "Free · download by email" : "Free download"}</span>
               <h3><Link href={`/resources/${r.slug || r.id}`}>{r.title || "(Untitled resource)"}</Link></h3>
               {r.description && <p className={styles.desc}>{r.description}</p>}
-              {r.description.length > 180 && <Link className={styles.readMore} href={`/resources/${r.slug || r.id}`}>Poori detail parho</Link>}
+              {r.description.length > 180 && <Link className={styles.readMore} href={`/resources/${r.slug || r.id}`}>Read full details</Link>}
               <div className={styles.cardFoot}>
                 {r.previewEnabled && r.filePath && <ResourcePreview id={r.id} title={r.title} pages={r.previewPages} className={styles.previewBtn} frameClassName={styles.previewFrame} />}
                 {(r.filePath || r.externalUrl)

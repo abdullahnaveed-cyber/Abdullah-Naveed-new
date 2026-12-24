@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const fd = await req.formData().catch(() => null);
   const id = String(fd?.get("id") ?? ""); const file = fd?.get("file");
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || !(file instanceof File)) return NextResponse.json({ error: "invalid" }, { status: 400 });
-  if (file.size > 3.5 * 1024 * 1024) return NextResponse.json({ error: "Ye purana single-request upload hai — bari file ke liye admin form se upload karo, wo chunked upload use karta hai (10 MB test mode tak)." }, { status: 413 });
+  if (file.size > 3.5 * 1024 * 1024) return NextResponse.json({ error: "This is the old single-request upload — for a large file, upload from the admin form, which uses chunked upload (up to 10 MB in test mode)." }, { status: 413 });
   try {
     const path = await uploadBookFile(`resources/${id}/file.pdf`, Buffer.from(await file.arrayBuffer()), file.type || "application/pdf");
     await adminDb().collection("resources").doc(id).set({ filePath: path, updatedAt: new Date().toISOString() }, { merge: true });

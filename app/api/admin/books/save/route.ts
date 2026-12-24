@@ -12,13 +12,13 @@ export async function POST(req: Request) {
   const admin = await getAdmin();
   if (!admin) return NextResponse.json({ error: "admin only" }, { status: 401 });
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
-  if (!body) return NextResponse.json({ error: "Form data nahi mila. Page refresh kar ke dobara try karo." }, { status: 400 });
+  if (!body) return NextResponse.json({ error: "Form data was not received. Refresh the page and try again." }, { status: 400 });
   const str = (k: string, max = 5000) => String(body[k] ?? "").trim().slice(0, max);
   const title = str("title", 300);
-  if (!title) return NextResponse.json({ error: "Book ka Title lazmi hai." }, { status: 400 });
+  if (!title) return NextResponse.json({ error: "The book Title is required." }, { status: 400 });
   const rawId = str("id", 80);
   if (rawId && !/^[A-Za-z0-9_-]{1,80}$/.test(rawId))
-    return NextResponse.json({ error: "Book selection ghalat hai. Page refresh kar ke dobara try karo." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid book selection. Refresh the page and try again." }, { status: 400 });
   const price = Number(body.pricePkr);
   const id = rawId || adminDb().collection("books").doc().id;
   try {
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
       updatedAt: new Date().toISOString(),
     }, { merge: true });
   } catch (e) {
-    return NextResponse.json({ error: `Book save nahi ho saki: ${e instanceof Error ? e.message.slice(0, 200) : "database error"}. Dobara try karo.` }, { status: 502 });
+    return NextResponse.json({ error: `The book could not be saved: ${e instanceof Error ? e.message.slice(0, 200) : "database error"}. Please try again.` }, { status: 502 });
   }
   return NextResponse.json({ ok: true, id });
 }
