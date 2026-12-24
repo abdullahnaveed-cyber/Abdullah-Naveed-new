@@ -94,7 +94,7 @@ export function Nav({ logo, logoHeight = 36, extraLinks = [], links }: { logo?: 
             {logo ? <img loading="eager" src={logo} alt={site.wordmark} fetchPriority="high" decoding="async" style={{ height: logoHeight, width: "auto" }} className="block max-h-14 min-h-10 max-w-full object-contain object-left" /> : <span className="truncate">{site.wordmark}</span>}
           </Link>
 
-          {/* One glass surface surrounds logo, links and booking CTA. */}
+          {/* One solid surface surrounds logo, links and booking CTA. */}
           <ul className="hidden items-center justify-center gap-2 xl:flex xl:justify-self-center">
             {mainLinks.map((l) => (
               <li key={l.href}>
