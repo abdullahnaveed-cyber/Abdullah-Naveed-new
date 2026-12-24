@@ -53,11 +53,11 @@ export const BOOKS_STORAGE_SETUP_MESSAGE =
   "See BOOKS-MODULE-GUIDE.md. (No Firebase Blaze upgrade needed.)";
 
 export const BOOKS_STORAGE_TEST_MODE_MESSAGE =
-  "Test mode: files Firestore mein save ho rahi hain (choti test PDF, " +
-  "max 10 MB per file, ke liye theek hai). Bari / asal books ke liye " +
-  "Supabase setup karna hoga: free Supabase project, PRIVATE bucket " +
-  "\"books\", phir SUPABASE_URL aur SUPABASE_SERVICE_ROLE_KEY Vercel env " +
-  "mein daal kar redeploy. See BOOKS-MODULE-GUIDE.md.";
+  "Test mode: files are being saved in Firestore (fine for a small test " +
+  "PDF, maximum 10 MB per file). For large / real books, set up Supabase: " +
+  "a free Supabase project, a PRIVATE bucket named \"books\", then add " +
+  "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the Vercel env and " +
+  "redeploy. See BOOKS-MODULE-GUIDE.md.";
 
 // --- Pure chunk helpers (unit-testable without Firestore) ---
 export function chunkBuffer(data: Buffer, chunkBytes = FIRESTORE_CHUNK_BYTES): Buffer[] {
@@ -79,9 +79,9 @@ export function firestoreFileId(path: string): string {
 async function uploadFirestore(path: string, data: Buffer, contentType: string): Promise<string> {
   if (data.length > BOOKS_TEST_MODE_MAX_BYTES) {
     throw new Error(
-      `Test mode mein max 10 MB per file hai (ye file ${(data.length / 1024 / 1024).toFixed(1)} MB hai). ` +
-        "Choti test PDF use karein, ya bari books ke liye Supabase setup karein " +
-        "(SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY Vercel env mein).",
+      `Test mode allows a maximum of 10 MB per file (this file is ${(data.length / 1024 / 1024).toFixed(1)} MB). ` +
+        "Use a smaller test PDF, or set up Supabase for large books " +
+        "(SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY in the Vercel env).",
     );
   }
   const id = firestoreFileId(path);

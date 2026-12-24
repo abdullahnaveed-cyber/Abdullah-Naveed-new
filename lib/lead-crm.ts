@@ -5,7 +5,7 @@ export type LeadStatus = typeof leadStatuses[number];
 export type LeadPriority = typeof leadPriorities[number];
 export const leadLabels: Record<LeadStatus,string> = { new:'New', contacted:'Contacted', qualified:'Qualified', proposal_sent:'Proposal sent', converted:'Converted', closed:'Closed' };
 export const LEAD_PAGE_SIZE = 25;
-export const leadSources=["contact","course","guide","footer","service-finder"] as const;
+export const leadSources=["contact","course","guide","footer","service-finder","resource"] as const;
 export const validLeadSource=(v:unknown):v is typeof leadSources[number]=>leadSources.some(s=>s===v);
 export const validLeadId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 export const validStatus = (v: unknown): v is LeadStatus => leadStatuses.some(s => s === v);

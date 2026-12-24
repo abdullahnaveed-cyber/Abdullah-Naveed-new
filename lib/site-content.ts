@@ -7,7 +7,7 @@ export async function getSiteContent(): Promise<SiteContent> {
     const snap = await adminDb().collection("settings").doc("site").get();
     return (snap.data() as SiteContent) ?? {};
   } catch (err) {
-    console.error("Firestore se site content nahi mila:", err);
+    console.error("site content not loaded from Firestore:", err);
     return {};
   }
 }

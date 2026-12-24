@@ -6,14 +6,14 @@ export type PageDoc = {
   [key: string]: unknown;
 };
 
-// pages/{slug} document laata hai. Na mile ya error ho to null deta hai, taake site crash na ho.
+// Loads the pages/{slug} document. Returns null when missing or on error, so the site never crashes.
 export async function getPage(slug: string): Promise<PageDoc | null> {
   try {
     const snap = await adminDb().collection("pages").doc(slug).get();
     if (!snap.exists) return null;
     return snap.data() as PageDoc;
   } catch (err) {
-    console.error(`pages/${slug} load nahi hua:`, err);
+    console.error(`pages/${slug} failed to load:`, err);
     return null;
   }
 }

@@ -14,7 +14,7 @@ async function listCollection(name: string): Promise<Row[]> {
     }));
     return rows.sort((a, b) => num(a.order) - num(b.order));
   } catch (err) {
-    console.error(`${name} load nahi hua:`, err);
+    console.error(`${name} failed to load:`, err);
     return [];
   }
 }

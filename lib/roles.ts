@@ -25,7 +25,7 @@ export async function getRoles(): Promise<Roles> {
 
     return { current, past };
   } catch (err) {
-    console.error("roles load nahi hue:", err);
+    console.error("roles failed to load:", err);
     return { current: [], past: [] };
   }
 }

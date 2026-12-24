@@ -30,8 +30,8 @@ export const navLinks = [
   { label: "Work with me", href: "/work-with-me" },
   { label: "Books", href: "/books" },
   { label: "Free resources", href: "/resources" },
-  // Activities/Gallery + Blog restored to nav 2026-12-25 (Abdullah: page
-  // gayab ho gaya tha). Pages exist with premium empty states; Admin > Pages
+  // Activities/Gallery + Blog restored to nav 2026-12-25 (the pages had
+  // disappeared from the menu). Pages exist with premium empty states; Admin > Pages
   // ON/OFF toggle can still hide them.
   { label: "Activities", href: "/activities" },
   { label: "Blog", href: "/blog" },

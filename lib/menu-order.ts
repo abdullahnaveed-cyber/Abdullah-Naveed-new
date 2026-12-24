@@ -1,6 +1,6 @@
-// Menu reorder (2026-12-25): Admin > Pages se header/footer menu ki tartib.
-// Order Firestore settings/menuOrder doc mein hrefs ki list hai; jo href list
-// mein nahi, wo apni default jagah (aakhir mein, original order) par rehta hai.
+// Menu reorder (2026-12-25): header/footer menu order from Admin > Pages.
+// The order is a list of hrefs in the Firestore settings/menuOrder doc; an
+// href not in the list keeps its default place (at the end, original order).
 import { cache } from "react";
 import { adminDb, firebaseConfigured } from "./firebase-admin";
 

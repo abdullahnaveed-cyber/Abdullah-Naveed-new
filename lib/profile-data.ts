@@ -12,7 +12,7 @@ async function list(name: string): Promise<Row[]> {
     const rows: Row[] = snap.docs.map((d) => ({ ...(d.data() as Record<string, unknown>), id: d.id }));
     return rows.filter(d => d.hidden !== true).sort((a, b) => num(a.order) - num(b.order));
   } catch (err) {
-    console.error(`${name} load nahi hua:`, err);
+    console.error(`${name} failed to load:`, err);
     return [];
   }
 }
@@ -22,7 +22,7 @@ async function main(): Promise<Record<string, unknown>> {
     const d = await adminDb().collection("profile").doc("main").get();
     return (d.data() as Record<string, unknown>) ?? {};
   } catch (err) {
-    console.error("profile load nahi hua:", err);
+    console.error("profile failed to load:", err);
     return {};
   }
 }

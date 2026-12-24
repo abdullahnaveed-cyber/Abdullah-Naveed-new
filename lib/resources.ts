@@ -11,7 +11,23 @@ export async function getResource(id:string):Promise<Resource|null>{if(!firebase
 export async function getResourceBySlugOrId(key:string):Promise<Resource|null>{const direct=await getResource(key);if(direct)return direct;if(!/^[a-z0-9-]{1,120}$/.test(key))return null;const all=await listResources(false);return all.find(r=>r.slug===key)??null;}
 export async function getLeadMagnet():Promise<Resource|null>{const all=await listResources(true);return all.find(r=>r.isLeadMagnet&&(r.filePath||r.externalUrl))??null;}
 const secret=()=>process.env.RESOURCE_SECRET||process.env.BOOKS_SESSION_SECRET||"";
-export function resourceToken(id:string){const exp=Date.now()+3600000;const sig=createHmac("sha256",secret()||"dev-only-change-me").update(`${id}.${exp}`).digest("hex");return `${exp}.${sig}`;}
-export function validResourceToken(id:string,token:string){const [exp,sig]=token.split(".");if(!exp||!sig||Number(exp)<Date.now())return false;const want=createHmac("sha256",secret()||"dev-only-change-me").update(`${id}.${exp}`).digest("hex");try{return timingSafeEqual(Buffer.from(sig),Buffer.from(want));}catch{return false;}}
+// Download token (1 hour). Since 2026-12-25 it also carries the recipient
+// (lead name/email) inside the signed payload, so the served PDF copy can be
+// watermarked "Licensed to <name> <email>" without trusting query params.
+// Legacy exp.sig tokens (issued before this change) still validate.
+export type ResourceRecipient={name:string;email:string};
+export function resourceToken(id:string,recipient?:ResourceRecipient){const exp=Date.now()+3600000;const payload=recipient?Buffer.from(JSON.stringify({n:recipient.name.slice(0,80),e:recipient.email.slice(0,120)})).toString("base64url"):"-";const sig=createHmac("sha256",secret()||"dev-only-change-me").update(`${id}.${exp}.${payload}`).digest("hex");return `${exp}.${payload}.${sig}`;}
+export function readResourceToken(id:string,token:string):ResourceRecipient|null|undefined{
+  const parts=token.split(".");
+  if(parts.length===2){const [exp,sig]=parts;if(!exp||!sig||Number(exp)<Date.now())return undefined;const want=createHmac("sha256",secret()||"dev-only-change-me").update(`${id}.${exp}`).digest("hex");try{return timingSafeEqual(Buffer.from(sig),Buffer.from(want))?null:undefined;}catch{return undefined;}}
+  if(parts.length!==3)return undefined;
+  const [exp,payload,sig]=parts;
+  if(!exp||!payload||!sig||Number(exp)<Date.now())return undefined;
+  const want=createHmac("sha256",secret()||"dev-only-change-me").update(`${id}.${exp}.${payload}`).digest("hex");
+  try{if(!timingSafeEqual(Buffer.from(sig),Buffer.from(want)))return undefined;}catch{return undefined;}
+  if(payload==="-")return null;
+  try{const d=JSON.parse(Buffer.from(payload,"base64url").toString("utf8")) as {n?:unknown;e?:unknown};return{name:typeof d.n==="string"?d.n:"",email:typeof d.e==="string"?d.e:""};}catch{return null;}
+}
+export function validResourceToken(id:string,token:string){return readResourceToken(id,token)!==undefined;}
 
 export async function listResourcesAdmin():Promise<{resources:Resource[];error:string|null}>{if(!firebaseConfigured)return{resources:[],error:"Firebase is not configured on the server (missing FIREBASE_* env vars), so resources cannot be loaded."};try{const snap=await adminDb().collection("resources").get();return{resources:snap.docs.map(x=>map(x.id,x.data())).sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title)),error:null};}catch(e){const code=(e as {code?:string})?.code;return{resources:[],error:`Could not load resources from Firestore${code?` (${code})`:""}. Check Firebase env vars / service account permissions, then refresh.`};}}
