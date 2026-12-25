@@ -3,23 +3,12 @@ import { site } from "@/data/site";
 import { getSettings } from "@/lib/settings";
 import { HeroRoles } from "./HeroRoles";
 
-// Keep the original pixel name styling behind the portrait.
-function Name({ first, last, className = "" }: { first: string; last: string; className?: string }) {
-  return (
-    <span className={`block font-pixel font-bold uppercase leading-[0.9] tracking-normal ${className}`}>
-      <span className="block md:inline">{first}</span>{" "}
-      <span className="block md:inline">{last}</span>
-    </span>
-  );
-}
-
 const num = (v: string, fallback: number) => (v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : fallback);
 
 export async function Hero() {
   const cfg = await getSettings();
   const roles = cfg.heroRoles.split("\n").map((r) => r.trim()).filter(Boolean);
-  const size = "text-[11.5vw] md:whitespace-nowrap md:text-[7.6vw]"; // sized so the full pixel name fits without cropping
-
+  
   const [first, ...rest] = (cfg.heroName || site.name).trim().split(/\s+/);
   const last = rest.join(" ") || first;
   // The saved greeting may contain a name placeholder or the old literal name.
@@ -43,57 +32,48 @@ export async function Hero() {
   const photoStyle = { transform: `scale(${zoom})`, transformOrigin: `${x}% ${y}%`, objectPosition: `${x}% ${y}%` } as CSSProperties;
 
   return (
-    <section className="public-hero public-hero-reflow grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[var(--hero-bg)]">
-      {/* Intro, name and description share the same vertical flow. The portrait
-          still overlays the name, while greeting and copy stay readable above it. */}
-      <div className="public-hero-heading relative px-3">
-        <p className="public-hero-greeting relative z-40 font-pixel font-bold leading-none tracking-normal text-ink">
-          {greeting}
-        </p>
-        <h1 aria-label={`${first} ${last} — Brand Strategy and AI Marketing Consultant, Karachi`} className={`relative z-20 text-[#a87e14]/60 ${size}`}>
-          <Name first={first} last={last} />
-          {/* Preserve the original two-layer tint without duplicating accessible text. */}
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <Name first={first} last={last} />
-          </span>
-        </h1>
-        <p className="public-hero-intro public-hero-description relative z-40 text-left text-base leading-relaxed text-ink/85 md:text-lg">
-          {cfg.valueStatement}
-        </p>
-        <div className="public-hero-ctas relative z-40 mt-5 flex flex-wrap gap-3 px-1 md:px-2">
-          <a href="/contact#book" data-cta="hero-request-call" className="inline-flex min-h-12 items-center rounded-full bg-brand px-7 py-3.5 text-base font-semibold text-ink shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white hover:shadow-lg">Book a free call</a>
-          <a href="/training" data-cta="hero-explore-courses" className="inline-flex min-h-12 items-center rounded-full border border-ink/25 bg-[#faf9f7] px-7 py-3.5 text-base font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white hover:shadow-lg">Explore courses</a>
+    <section className="public-hero grain relative isolate overflow-hidden bg-[var(--hero-bg)]">
+      {/* Gold gradient along the bottom, behind everything. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[46%] bg-[radial-gradient(75%_90%_at_8%_100%,var(--glow-orange)_0%,color-mix(in_srgb,var(--glow-orange)_55%,transparent)_42%,transparent_80%),radial-gradient(60%_70%_at_92%_100%,var(--glow-pink)_0%,color-mix(in_srgb,var(--glow-pink)_50%,transparent)_45%,transparent_82%)] opacity-90 blur-xl [mask-image:linear-gradient(to_top,#000_55%,transparent)]" />
+
+      <div className="relative z-10 pt-28 md:pt-36">
+        <div className="public-hero-heading mx-auto w-full max-w-7xl px-5 sm:px-8">
+          <p className="public-hero-greeting font-pixel font-bold leading-none tracking-normal text-ink">{greeting}</p>
         </div>
-      </div>
 
-      {/* Layer 1: portrait */}
-      <div className="public-hero-portrait absolute inset-x-0 bottom-0 top-14 z-10 mx-auto w-[min(100%,760px)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]">
-        {cfg.heroImage ? (
-          <img src={cfg.heroImage} fetchPriority="high" alt={cfg.heroImageAlt || `Portrait of ${cfg.heroName || site.name}`} style={photoStyle} className="absolute inset-0 h-full w-full object-contain grayscale contrast-110 mix-blend-multiply" />
-        ) : (
-          <svg viewBox="0 0 400 520" role="img" aria-label="Portrait placeholder" className="absolute bottom-0 h-[85%] w-full text-ink/15">
-            <circle cx="200" cy="170" r="95" fill="currentColor" />
-            <path d="M30 520c0-120 80-190 170-190s170 70 170 190z" fill="currentColor" />
-          </svg>
-        )}
-      </div>
+        {/* Name: full, centred, spanning the full page width on one line.
+            The portrait sits below this band, so no letter crosses the face. */}
+        <h1 aria-label={`${first} ${last} — Brand Strategy and AI Marketing Consultant, Karachi`} className="hero-match-name mt-2 whitespace-nowrap px-2 text-center font-pixel font-bold uppercase leading-[0.95] tracking-normal text-[#a87e14]">
+          {first} {last}
+        </h1>
 
-      {/* Gradient: shaped like the reference. Strongest in the bottom-left corner, a second tone lower right,
-          fading out about half way up. Colours come from the site theme (brand colour and its lighter tone). */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[58%] bg-[radial-gradient(75%_85%_at_6%_100%,var(--glow-orange)_0%,color-mix(in_srgb,var(--glow-orange)_55%,transparent)_38%,transparent_78%),radial-gradient(60%_60%_at_90%_100%,var(--glow-pink)_0%,color-mix(in_srgb,var(--glow-pink)_50%,transparent)_40%,transparent_80%),radial-gradient(40%_45%_at_42%_100%,color-mix(in_srgb,var(--glow-orange)_70%,var(--glow-pink))_0%,transparent_75%)] opacity-90 blur-xl [mask-image:linear-gradient(to_top,#000_55%,transparent)]"
-      />
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:items-stretch lg:gap-x-8">
+          <div className="order-2 min-w-0 lg:order-1 lg:self-center lg:pb-16">
+            <p className="public-hero-intro public-hero-description mt-6 max-w-xl text-left text-base leading-relaxed text-ink/85 md:text-lg lg:mt-0">{cfg.valueStatement}</p>
+            <div className="public-hero-ctas mt-6 flex flex-wrap gap-3">
+              <a href="/contact#book" data-cta="hero-request-call" className="inline-flex min-h-12 items-center whitespace-nowrap rounded-full bg-brand px-7 py-3.5 text-base font-semibold text-ink shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white hover:shadow-lg">Book a free call</a>
+              <a href="/training" data-cta="hero-explore-courses" className="inline-flex min-h-12 items-center whitespace-nowrap rounded-full border border-ink/25 bg-[#faf9f7] px-7 py-3.5 text-base font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white hover:shadow-lg">Explore courses</a>
+            </div>
+          </div>
 
-      {/* Glass: frosted layer over the lowest part, so the name and photo melt into the glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] h-[34%] bg-[#cc991d]/5 [mask-image:linear-gradient(to_top,#000_30%,transparent)]"
-      />
+          {/* Portrait below the name band, centred, edges feathered into
+              the background so no white/light photo box is visible. */}
+          <div className="public-hero-portrait relative order-1 mx-auto mt-2 h-[24rem] w-full max-w-md self-end sm:h-[28rem] lg:order-2 lg:mt-0 lg:h-[34rem] lg:w-[30rem] lg:max-w-none">
+            {cfg.heroImage ? (
+              <img src={cfg.heroImage} fetchPriority="high" alt={cfg.heroImageAlt || `Portrait of ${cfg.heroName || site.name}`} style={photoStyle} className="hero-match-photo absolute inset-0 h-full w-full object-contain object-bottom grayscale contrast-110 mix-blend-multiply" />
+            ) : (
+              <svg viewBox="0 0 400 520" role="img" aria-label="Portrait placeholder" className="absolute bottom-0 h-[85%] w-full text-ink/15">
+                <circle cx="200" cy="170" r="95" fill="currentColor" />
+                <path d="M30 520c0-120 80-190 170-190s170 70 170 190z" fill="currentColor" />
+              </svg>
+            )}
+          </div>
 
-      {/* Roles stay bottom-right; flow spacing prevents collisions with longer copy. */}
-      <div className="public-hero-roles public-hero-role-flow relative z-40 ml-auto mt-auto [&_*]:!font-semibold">
-        <HeroRoles roles={roles} />
+          {/* Roles: right-bottom, pushed to the right gutter edge. */}
+          <div className="public-hero-roles relative z-10 order-3 mt-8 justify-self-end pb-12 lg:mt-0 lg:self-end lg:pb-14 [&_*]:!font-semibold">
+            <HeroRoles roles={roles} />
+          </div>
+        </div>
       </div>
     </section>
   );
