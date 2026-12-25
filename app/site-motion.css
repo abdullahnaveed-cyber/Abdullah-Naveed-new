@@ -22,7 +22,7 @@
 [data-icon-badge] :is(svg[data-studio-icon],span[data-studio-icon]), .site-card-icon :is(svg[data-studio-icon],span[data-studio-icon]) { color:inherit !important; flex:none; }
 
 /* New motion system. Only the public main surface is decorated by the controller. */
-[data-site-motion="on"] { --site-motion-duration:520ms; --site-motion-distance:16px; --site-motion-start-opacity:.82; --site-motion-start-scale:.975; --site-motion-ease:cubic-bezier(.16,1,.3,1); --site-motion-hover-scale:1.012; }
+[data-site-motion="on"] { --site-motion-duration:720ms; --site-motion-distance:28px; --site-motion-start-opacity:.3; --site-motion-start-scale:.975; --site-motion-ease:cubic-bezier(.16,1,.3,1); --site-motion-hover-scale:1.012; }
 [data-site-motion="on"][data-motion-preset="subtle"] { --site-motion-distance:10px; --site-motion-start-opacity:.72; --site-motion-start-scale:.995; --site-motion-hover-scale:1.004; }
 [data-site-motion="on"][data-motion-preset="expressive"] { --site-motion-distance:24px; --site-motion-start-opacity:.7; --site-motion-start-scale:.945; --site-motion-hover-scale:1.02; }
 [data-site-motion="on"][data-motion-speed="fast"] { --site-motion-duration:450ms; }
@@ -105,29 +105,8 @@
 #main img{background-color:rgb(var(--brand-rgb)/.07)}
 #main img[loading="lazy"]{content-visibility:auto}
 
-/* 2026-12-25 screenshot feedback: clean hero/header, visible hover + motion,
+/* 2026-12-25 screenshot feedback (corrected): original hero/header kept, visible hover + motion,
    tight footer/spacing, no cropped headings on any public page. */
-/* Header: one calm surface, compact links, single gold CTA. */
-[data-ui-public-header] nav{padding-top:.55rem}
-[data-ui-public-header] [data-ui-nav-row]{border-radius:1.15rem;border:1px solid rgb(53 52 52/.09);background:rgb(250 249 247/.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -22px rgb(53 52 52/.45)}
-[data-ui-public-header] [data-ui-nav-row][data-scrolled="true"]{background:rgb(250 249 247/.97)}
-[data-ui-public-header] [data-ui-nav-row]>ul{gap:.15rem}
-[data-ui-public-header] [data-ui-nav-row]>ul a{font-size:.9rem;padding-inline:.65rem;min-height:2.6rem}
-[data-ui-public-header] #mobile-menu{background:rgb(250 249 247/.98);border:1px solid rgb(53 52 52/.09);box-shadow:0 18px 40px -24px rgb(53 52 52/.5)}
-/* Hero: undo legacy reflow sizing that cropped the pixel name. */
-.public-hero .public-hero-heading{padding-top:7rem}
-@media(min-width:768px){.public-hero .public-hero-heading{padding-top:9rem}}
-.public-hero .public-hero-greeting{margin:0;font-size:clamp(1.15rem,2vw,1.5rem)}
-.public-hero .public-hero-description{margin:.0;max-width:36rem}
-.public-hero .public-hero-intro{max-width:36rem}
-.public-hero .public-hero-role-flow{margin:0;padding:0}
-.public-hero .public-hero-roles{max-width:none}
-.public-hero .public-hero-roles ol{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem}
-.public-hero .public-hero-roles li{text-align:left}
-@keyframes hero-rise{from{opacity:.25;transform:translateY(22px)}to{opacity:1;transform:none}}
-.public-hero .public-hero-greeting,.public-hero h1,.public-hero .public-hero-description,.public-hero .public-hero-ctas{animation:hero-rise .75s cubic-bezier(.16,1,.3,1) both}
-.public-hero h1{animation-delay:.08s}.public-hero .public-hero-description{animation-delay:.16s}.public-hero .public-hero-ctas{animation-delay:.24s}
-.public-hero .public-hero-portrait{animation:hero-rise .85s cubic-bezier(.16,1,.3,1) .14s both}
 /* Strong, visible hover for outline/secondary buttons everywhere. */
 @media(hover:hover) and (pointer:fine){
  #main :is(a,button)[data-cta]{transition:transform .25s cubic-bezier(.16,1,.3,1),background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
@@ -155,7 +134,17 @@
 #main :where(section,article,li,div){min-width:0}
 html,body{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){
- .public-hero :where(.public-hero-greeting,h1,.public-hero-description,.public-hero-ctas,.public-hero-portrait),
  .finder-animated .finder-panel,.finder-animated .finder-panel button{animation:none!important}
  #main :is(a,button)[data-cta]:hover,.guide-cta-card:hover{transform:none}
 }
+
+/* Unified FAQ accordion — identical on Home/Resources/Books/Apply/Consulting/Training. */
+.faq-accordion{display:grid;gap:.6rem;max-width:56rem}
+.faq-accordion details{background:var(--card,#fff);border:1px solid var(--line,#e5e0d5);border-radius:1rem;padding:0 1.1rem;transition:border-color .25s ease,box-shadow .25s ease}
+.faq-accordion details[open]{border-color:var(--brand,#cc991d);box-shadow:0 16px 36px -28px rgb(53 52 52/.5)}
+.faq-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px;padding:.65rem 0;cursor:pointer;list-style:none;font-weight:600;font-size:.96rem;line-height:1.35}
+.faq-accordion summary::-webkit-details-marker{display:none}
+.faq-accordion-chevron{display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;background:var(--brand,#cc991d);color:#1f1c14;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.faq-accordion details[open] .faq-accordion-chevron{transform:rotate(180deg)}
+.faq-accordion details p{margin:0;padding:0 0 1rem;font-size:.94rem;line-height:1.65;color:inherit;opacity:.82}
+@media(prefers-reduced-motion:reduce){.faq-accordion-chevron{transition:none}}

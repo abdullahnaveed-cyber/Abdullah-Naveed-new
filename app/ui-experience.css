@@ -2,13 +2,12 @@
    Brand, typography, content and spacing preferences remain controlled by settings. */
 [data-ui-public-header] nav { padding-top: .5rem; padding-bottom: .5rem; }
 [data-ui-public-header] [data-ui-nav-row] {
-  min-width: 0; border-radius: 999px; border: 1px solid rgb(255 255 255 / .75);
-  background: rgb(255 255 255 / .23); backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  box-shadow: 0 8px 32px -18px rgb(15 17 21 / .35), inset 0 1px 0 rgb(255 255 255 / .8);
+  min-width: 0; border-radius: 999px; border: 1px solid rgb(53 52 52 / .1);
+  background: #faf9f7;
+  box-shadow: 0 8px 32px -18px rgb(15 17 21 / .35);
   transition: background-color .32s ease, box-shadow .32s ease;
 }
-[data-ui-public-header] [data-ui-nav-row][data-scrolled="true"] { background: rgb(255 255 255 / .36); }
+[data-ui-public-header] [data-ui-nav-row][data-scrolled="true"] { background: #faf9f7; }
 [data-ui-public-header] [data-ui-nav-actions] { gap: .5rem; }
 [data-ui-public-header] [data-ui-nav-row] > ul a { font-size: 1rem; padding-inline: .85rem; }
 [data-ui-public-header] [data-ui-menu-toggle] { min-width: 44px; min-height: 44px; }
@@ -20,21 +19,14 @@
 [data-ui-public-header] .public-book-call:hover { box-shadow: 0 7px 18px -6px #72530b; transform: translateY(-1px); }
 [data-ui-public-header] .public-book-call:active { transform: translateY(0); }
 [data-ui-public-header] #mobile-menu {
-  overscroll-behavior: contain; scrollbar-width: thin; background: rgb(250 249 247 / .76);
-  backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%);
-  border: 1px solid rgb(255 255 255 / .8); box-shadow: 0 12px 32px -16px rgb(15 17 21 / .35);
+  overscroll-behavior: contain; scrollbar-width: thin; background: #faf9f7;
+  border: 1px solid rgb(53 52 52 / .1); box-shadow: 0 12px 32px -16px rgb(15 17 21 / .35);
   max-height: 0; padding: 0 .65rem; margin-top: 0; opacity: 0; visibility: hidden; pointer-events: none;
   transform: translateY(-8px); transition: opacity .22s ease, transform .36s cubic-bezier(.22,1,.36,1), max-height .36s cubic-bezier(.22,1,.36,1), margin .36s ease, padding .36s ease, visibility .36s;
 }
 [data-ui-public-header] #mobile-menu[data-open="true"] { max-height: calc(100dvh - 6rem); padding: .65rem; margin-top: .55rem; opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 [data-ui-public-header] #mobile-menu a { min-height: 44px; overflow-wrap: anywhere; }
 [data-ui-public-header] #mobile-menu li > a:not(.public-book-call) { font-size: 1.0625rem; }
-/* Keep navigation readable in browsers without backdrop-filter support. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-ui-public-header] [data-ui-nav-row],
-  [data-ui-public-header] [data-ui-nav-row][data-scrolled="true"],
-  [data-ui-public-header] #mobile-menu { background: rgb(250 249 247 / .97); }
-}
 @media (min-width: 1280px) and (max-width: 1439px) {
   [data-ui-public-header] [data-ui-nav-row] { column-gap: .5rem; }
   [data-ui-public-header] [data-ui-nav-row] > ul { gap: .5rem; }
@@ -298,3 +290,127 @@
 #main .text-brand { color: var(--brand-dark); }
 .footer-marquee-window:focus-within .footer-marquee { animation-play-state: paused; }
 #main summary { min-height: 44px; }
+
+/* Responsive sweep 2026-12-25: whole site, mobile 360-430 / tablet / desktop.
+   Safety layer only — original hero design and solid header unchanged. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+img,video,iframe,canvas,svg{max-width:100%}
+#main :where(.grid,ul,ol,section,article,div)>*{min-width:0}
+#main :where(pre,code){overflow-x:auto;max-width:100%}
+#main :where(table){max-width:100%}
+[data-ui-admin] :where(table){max-width:100%}
+@media(max-width:767px){
+  #main :where(table),[data-ui-admin] :where(table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #main :where(input,select,textarea),[data-ui-admin] :where(input,select,textarea){max-width:100%;font-size:16px}
+  #main :where(a,button,summary),[data-ui-admin] :where(button,summary){min-height:44px}
+  #main :where(h1){font-size:clamp(2rem,9vw,2.75rem);line-height:1.05}
+  .public-hero h1{font-size:11.5vw}
+  #main :where(h2){font-size:clamp(1.55rem,6.5vw,2.1rem);line-height:1.12}
+  .finder-panel button{width:100%;text-align:left}
+  .site-footer :where(ul){min-width:0}
+  [data-ui-public-header] .public-book-call{padding:.55rem .8rem;font-size:.8rem;white-space:nowrap}
+}
+@media(max-width:430px){
+  #main :where(section){padding-inline:0}
+  [data-ui-public-header] nav{padding-inline:.5rem}
+  [data-ui-public-header] [data-ui-nav-row]{padding-inline:.6rem;gap:.35rem}
+}
+@media(min-width:768px) and (max-width:1023px){
+  #main :where(h1){line-height:1.05}
+  .public-hero h1{font-size:7.6vw}
+}
+
+/* Hero alignment fix 2026-12-25: original design unchanged (pixel gold name,
+   portrait overlay, gradient, copy, CTAs, roles). Alignment/layout only. */
+/* Desktop/tablet: one shared left edge, aligned with the header container
+   (max-w-7xl, px-8), instead of greeting/description/CTA each offset. */
+@media (min-width: 768px) {
+  .public-hero.public-hero-reflow .public-hero-heading {
+    width: min(100%, 80rem); margin-inline: auto;
+    padding-inline: 2rem; padding-top: clamp(8.5rem, 16svh, 12rem);
+  }
+  .public-hero.public-hero-reflow .public-hero-greeting { margin: 0 0 .5rem; }
+  .public-hero.public-hero-reflow .public-hero-heading > h1 {
+    margin: 0; font-size: clamp(3rem, 6.8vw, 6.5rem); line-height: .95;
+  }
+  .public-hero.public-hero-reflow .public-hero-description {
+    margin: 1rem 0 0; max-width: min(22rem, 34vw);
+  }
+  .public-hero.public-hero-reflow .public-hero-ctas { margin-top: 1.25rem; padding-inline: 0; }
+  /* Portrait starts below the header/greeting line and stays centred behind
+     the name; width scales with viewport so it never crowds the copy column. */
+  .public-hero.public-hero-reflow .public-hero-portrait {
+    top: clamp(9rem, 18svh, 13rem); bottom: 0;
+    width: min(46rem, 56vw);
+  }
+  .public-hero.public-hero-reflow .public-hero-role-flow {
+    margin-right: max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+    padding-top: 1.5rem; padding-bottom: 2.5rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .public-hero.public-hero-reflow .public-hero-portrait { width: min(34rem, 54vw); }
+  .public-hero.public-hero-reflow .public-hero-description { max-width: min(19rem, 36vw); }
+}
+/* Mobile: clean stack — greeting, name+portrait (same baseline), description,
+   CTAs, roles. Name sized to fit the gutter (was 17vw and cropped). */
+@media (max-width: 767px) {
+  .public-hero.public-hero-reflow { padding-top: clamp(5.5rem, 16vw, 6.5rem); }
+  .public-hero-reflow .public-hero-greeting { grid-area: 1 / 1; margin-bottom: .35rem; }
+  .public-hero-reflow .public-hero-heading > h1 {
+    grid-area: 2 / 1; align-self: end; z-index: 0;
+    margin: 0 var(--hero-mobile-gutter); padding-bottom: .5rem;
+    font-size: 12vw; line-height: .95; overflow-wrap: normal;
+  }
+  .public-hero-reflow .public-hero-portrait {
+    grid-area: 2 / 1; align-self: end; z-index: 10;
+    width: min(100%, 26rem); height: clamp(15rem, 82vw, 22rem);
+    margin: 0 auto;
+  }
+  .public-hero-reflow .public-hero-description {
+    grid-area: 3 / 1; margin: 1rem var(--hero-mobile-gutter) 0;
+    max-width: calc(100% - 2 * var(--hero-mobile-gutter));
+  }
+  .public-hero-reflow .public-hero-ctas {
+    grid-area: 4 / 1; display: flex; flex-wrap: wrap; gap: .65rem;
+    margin: 1rem var(--hero-mobile-gutter) 0; padding: 0;
+  }
+  .public-hero-reflow .public-hero-ctas > a {
+    flex: 1 1 9.5rem; justify-content: center; text-align: center;
+  }
+  .public-hero-reflow .public-hero-role-flow {
+    grid-area: 5 / 1; margin-top: 1.25rem; padding-bottom: 2.5rem;
+  }
+}
+
+/* Screenshot fix 2026-12-25 (full-page homepage): alignment/layout only,
+   original hero design kept, no glass, no redesign. */
+/* Hero: pixel name sits IN FRONT of the portrait so every letter stays
+   readable; portrait slightly narrower on desktop so it frames the name
+   instead of covering its middle. Copy column readable width. */
+.public-hero-reflow .public-hero-heading > h1 { z-index: 20; }
+@media (min-width: 768px) {
+  .public-hero.public-hero-reflow .public-hero-portrait { width: min(40rem, 48vw); }
+  .public-hero.public-hero-reflow .public-hero-description { max-width: min(26rem, 38vw); }
+  .public-hero.public-hero-reflow .public-hero-role-flow { max-width: min(30rem, 44vw); }
+}
+@media (max-width: 767px) {
+  .public-hero-reflow .public-hero-heading > h1 { z-index: 20; }
+  .public-hero-reflow .public-hero-portrait { width: min(100%, 23rem); }
+}
+/* FAQ: full-width accordion under a balanced heading row (was a narrow
+   right column with a large empty left side). Compact height kept. */
+.faq-full .faq-accordion { max-width: none; width: 100%; }
+/* Footer marquee: equal items, tight dot spacing, seamless -25% loop,
+   clipped inside the footer (no edge overflow/jump). */
+.footer-marquee-region { overflow: hidden; max-width: 100%; }
+.footer-marquee-window { overflow: hidden; max-width: 100%; }
+.footer-marquee-item { min-width: 0; justify-content: flex-start; }
+.site-footer .footer-nav-link { min-height: 34px; }
+@media (max-width: 767px) { .site-footer .footer-nav-link { min-height: 44px; } }
+.site-footer .footer-quick-links li { line-height: 1.35; }
+/* Homepage section rhythm: cards in a row share height/alignment. */
+#main .site-card-grid { align-items: stretch; }
+#main .site-card-grid > li { display: flex; }
+#main .site-card-grid > li > * { flex: 1 1 auto; min-width: 0; }

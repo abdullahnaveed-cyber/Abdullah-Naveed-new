@@ -11,6 +11,7 @@ import { ProofStrip } from "@/components/sections/ProofStrip";
 import { Problems } from "@/components/sections/Problems";
 import { Method } from "@/components/sections/Method";
 import { WorkCourses } from "@/components/sections/WorkCourses";
+import { SmartIcon } from "@/components/icons/SmartIcon";
 import { ServiceFinder } from "@/components/sections/ServiceFinder";
 import Link from "next/link";
 import Testimonials from "@/components/sections/Testimonials";
@@ -98,7 +99,8 @@ export default async function Home() {
                 <h2 id="home-services" className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">How I can help your business</h2>
                 <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {(services.some((x) => x.featuredOnHome) ? services.filter((x) => x.featuredOnHome) : services).slice(0, 4).map((x) => (
-                    <article key={x.title} data-public-card className="flex h-full flex-col rounded-3xl border border-line bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                    <article key={x.title} data-public-card className="group flex h-full flex-col rounded-3xl border border-line bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                      <span data-icon-badge="true" className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-brand/15 text-brand-dark transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-brand group-hover:text-[#171717] motion-reduce:transition-none"><SmartIcon title={x.title} secondary={x.text} context="service" fields={x} legacyUrl={x.icon} size={26} /></span>
                       <h3 className="text-lg font-bold tracking-tight">{x.title}</h3>
                       {x.text && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{x.text}</p>}
                       <Link href={x.detailPath || "/work-with-me"} className="mt-auto inline-flex min-h-11 items-center pt-4 text-sm font-bold text-brand-dark underline underline-offset-4">View service</Link>

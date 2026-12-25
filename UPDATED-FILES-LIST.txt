@@ -62,6 +62,7 @@ app/resources/[id]/page.tsx
 app/resources/page.tsx
 app/resources/resources.module.css
 app/services/[slug]/page.tsx
+app/services/service.module.css
 app/site-motion.css
 app/sitemap.ts
 app/student-portfolio/page.tsx
@@ -119,6 +120,7 @@ components/sections/FaqAccordion.tsx
 components/sections/FaqList.tsx
 components/sections/GuideCta.tsx
 components/sections/Hero.tsx
+components/sections/HeroRoles.tsx
 components/sections/InsightsPreview.tsx
 components/sections/Method.tsx
 components/sections/PathCardIcon.tsx
