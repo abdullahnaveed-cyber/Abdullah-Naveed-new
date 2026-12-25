@@ -26,7 +26,7 @@ export async function PathSelector() {
             <Link
               href={p.href}
               data-cta={p.cta}
-              className="group flex h-full min-h-[220px] flex-col gap-10 rounded-panel bg-card p-6 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 hover:shadow-[0_18px_40px_-20px_rgba(15,17,21,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8"
+              className="group flex h-full min-h-[190px] flex-col gap-6 rounded-panel bg-card p-6 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 hover:shadow-[0_18px_40px_-20px_rgba(15,17,21,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8"
             >
               <PathCardIcon title={p.title} hint={p.hint} cta={p.cta}/>
               <span>

@@ -34,8 +34,8 @@ export function Problems({
   const active = tab.id;
   return (
     <section aria-labelledby="problems-heading" className="bg-white py-12 md:py-16">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-[1fr_1.4fr] md:px-8">
-        <div>
+      <div className="mx-auto grid max-w-7xl items-start gap-10 px-5 md:grid-cols-[1fr_1.4fr] md:px-8">
+        <div className="md:sticky md:top-28">
           <h2 id="problems-heading" className="text-3xl font-semibold tracking-tight md:text-4xl">
             {labels.heading}
           </h2>
@@ -63,7 +63,7 @@ export function Problems({
         <ul id="problems-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className="grid gap-4 sm:grid-cols-2">
           {items[active].map((p, i) => {
             return (
-              <li key={i} className="group rounded-card bg-page p-5 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0">
+              <li key={i} className="group flex h-full flex-col rounded-card bg-page p-6 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0">
                 <span data-icon-badge="true" className="relative isolate grid h-10 w-10 place-items-center rounded-full bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                   <SmartIcon title={p.title} secondary={p.text} context="problem" fields={p} size={20}/>
                 </span>

@@ -50,19 +50,19 @@ export async function Hero() {
         <p className="public-hero-greeting relative z-40 font-pixel font-bold leading-none tracking-normal text-ink">
           {greeting}
         </p>
-        <h1 aria-label={`${first} ${last} — Brand Strategy and AI Marketing Consultant, Karachi`} className={`relative z-0 text-[#a87e14]/45 ${size}`}>
+        <h1 aria-label={`${first} ${last} — Brand Strategy and AI Marketing Consultant, Karachi`} className={`relative z-20 text-[#a87e14]/60 ${size}`}>
           <Name first={first} last={last} />
           {/* Preserve the original two-layer tint without duplicating accessible text. */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-0">
             <Name first={first} last={last} />
           </span>
         </h1>
-        <p className="public-hero-intro public-hero-description relative z-40 text-left text-sm leading-snug text-ink/80">
+        <p className="public-hero-intro public-hero-description relative z-40 text-left text-base leading-relaxed text-ink/85 md:text-lg">
           {cfg.valueStatement}
         </p>
         <div className="public-hero-ctas relative z-40 mt-5 flex flex-wrap gap-3 px-1 md:px-2">
-          <a href="/contact#book" data-cta="hero-request-call" className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white hover:shadow-lg">Book a free call</a>
-          <a href="/training" data-cta="hero-explore-courses" className="inline-flex min-h-11 items-center rounded-full border border-ink/25 bg-[#faf9f7] px-5 py-2.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white hover:shadow-lg">Explore courses</a>
+          <a href="/contact#book" data-cta="hero-request-call" className="inline-flex min-h-12 items-center rounded-full bg-brand px-7 py-3.5 text-base font-semibold text-ink shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white hover:shadow-lg">Book a free call</a>
+          <a href="/training" data-cta="hero-explore-courses" className="inline-flex min-h-12 items-center rounded-full border border-ink/25 bg-[#faf9f7] px-7 py-3.5 text-base font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white hover:shadow-lg">Explore courses</a>
         </div>
       </div>
 

@@ -26,7 +26,7 @@ export async function Method() {
         {steps.map((s, i) => (
           <li
             key={i}
-            className="group flex flex-col rounded-panel bg-card p-3 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0"
+            className="group flex h-full flex-col rounded-panel bg-card p-3 transition duration-300 hover:-translate-y-1 hover:bg-brand/25 motion-reduce:hover:translate-y-0"
           >
             <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-card bg-[linear-gradient(135deg,var(--glow-orange),var(--glow-pink))]">
               {s.image ? (
@@ -43,7 +43,7 @@ export async function Method() {
                 </span>
               )}
             </div>
-            <div className="min-w-0 p-4">
+            <div className="min-w-0 flex-1 p-4">
               <h3 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><SmartIcon title={s.title} secondary={s.text} context="method" className="text-brand" size={22}/>{s.title}</h3>
               <p className="mt-1 text-sm text-muted">{s.text}</p>
             </div>

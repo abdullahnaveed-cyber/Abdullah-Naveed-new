@@ -33,7 +33,7 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
     const namedRules=namedMotionSections.filter(rule=>rule.path===pathname);
     const effectFor=(el:HTMLElement,kind:'hero'|'reveal')=>motionEffect(settings,section(el,kind),namedRules.find(rule=>el.closest(rule.selector))?.key);
     const observed=new Set<HTMLElement>();
-    const seen=new WeakSet<HTMLElement>();
+    const seen=new Set<HTMLElement>(); // currently-in-viewport set; cleared on exit so entry replays both directions
     const touched=new Set<HTMLElement>();
     let io:IntersectionObserver|undefined,mo:MutationObserver|undefined,frame=0;
     function finished(event:AnimationEvent){
@@ -72,14 +72,9 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
         while(parent&&parent!==root){if(cards.has(parent)){nested=true;break;}parent=parent.parentElement;}
         if(nested)continue;
         if(hover&&effectFor(el,'reveal')!=='off'&&cards.has(el)&&!el.matches('figure')&&!el.hasAttribute('data-site-card')&&!el.querySelector('form,dialog[open],video,iframe')){el.setAttribute('data-site-card','true');touched.add(el);}
-        if(!reveal||!io||effectFor(el,'reveal')==='off'||seen.has(el)||observed.has(el))continue;
+        if(!reveal||!io||effectFor(el,'reveal')==='off'||observed.has(el))continue;
         const rect=el.getBoundingClientRect();
         if(!rect.width||!rect.height)continue;
-        // Never replay items already scrolled past; visible and near-viewport cards can enter once.
-        if(rect.bottom<=0){seen.add(el);continue;}
-        // Already in viewport on load/refresh: animate immediately instead of
-        // waiting on the observer (refresh/restored-scroll race left items stuck).
-        if(rect.top<window.innerHeight*0.92){mark(el,'reveal',0);continue;}
         observed.add(el);io.observe(el);
       }
     }
@@ -95,7 +90,9 @@ export function SiteMotion({settings}:{settings:SiteMotionSettings}){
       if('IntersectionObserver' in window){io=new IntersectionObserver(entries=>{
         let count=0;
         const ordered=[...entries].sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left);
-        for(const entry of ordered){if(!entry.isIntersecting)continue;const el=entry.target as HTMLElement;io?.unobserve(el);observed.delete(el);if(eligible(el))mark(el,'reveal',stagger?Math.min(count++,4)*settings.staggerMs:0);}
+        for(const entry of ordered){const el=entry.target as HTMLElement;
+          if(entry.isIntersecting){if(eligible(el))mark(el,'reveal',stagger?Math.min(count++,4)*settings.staggerMs:0);}
+          else{seen.delete(el);el.removeAttribute('data-site-enter');el.removeAttribute('data-motion-variant');el.removeAttribute('data-motion-effect');el.style.removeProperty('--site-motion-delay');}}
       },{threshold:0,rootMargin:'0px 0px 12px 0px'});}
       scan();
       if('MutationObserver' in window){mo=new MutationObserver(()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;for(const el of observed)if(!el.isConnected){io?.unobserve(el);observed.delete(el);}for(const el of touched)if(!el.isConnected)touched.delete(el);scan();});});mo.observe(root!,{childList:true,subtree:true});}
