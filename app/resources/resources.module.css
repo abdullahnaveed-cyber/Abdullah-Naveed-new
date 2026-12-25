@@ -58,6 +58,10 @@
 .panel h2{font-size:1.35rem;margin-bottom:.8rem}
 .note{color:var(--muted);line-height:1.65}
 .faqSection{padding-bottom:4.5rem}
+/* FAQ identical to Books/Apply: intro left, shared FaqAccordion right. */
+.faqSplit{display:grid;gap:2rem;padding-bottom:4.5rem}
+@media(min-width:1024px){.faqSplit{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:3rem}}
+.faqIntro p{color:var(--muted);line-height:1.7;margin:.6rem 0 1.2rem}
 .faqHeading{font-size:clamp(1.6rem,3vw,2.2rem);margin:.4rem 0 1.4rem}
 .faqList{display:grid;gap:.65rem;max-width:56rem}
 .faqList details{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.25rem 1.1rem}

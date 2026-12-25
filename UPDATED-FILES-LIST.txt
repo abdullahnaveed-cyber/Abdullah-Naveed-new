@@ -120,7 +120,6 @@ components/sections/FaqAccordion.tsx
 components/sections/FaqList.tsx
 components/sections/GuideCta.tsx
 components/sections/Hero.tsx
-components/sections/HeroRoles.tsx
 components/sections/InsightsPreview.tsx
 components/sections/Method.tsx
 components/sections/PathCardIcon.tsx

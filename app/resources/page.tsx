@@ -96,13 +96,14 @@ export default async function ResourcesPage({ searchParams }: { searchParams?: P
           </article>)}</div></div>)}</>}
     </section>
 
-    <section className={`${styles.container} ${styles.faqSection}`} aria-labelledby="resources-faq">
-      <p className={styles.eyebrow}>Good to know</p>
-      <h2 id="resources-faq" className={styles.faqHeading}>Questions about free resources</h2>
-<FaqAccordion items={FAQS} />
-      <div className={styles.actions} style={{ marginTop: "1.4rem" }}>
+    <section className={`${styles.container} ${styles.faqSplit}`} aria-labelledby="resources-faq">
+      <div className={styles.faqIntro}>
+        <p className={styles.eyebrow}>Good to know</p>
+        <h2 id="resources-faq" className={styles.faqHeading}>Questions about free resources</h2>
+        <p>Preview first, then download. If anything is unclear, ask and I will point you to the right resource.</p>
         <Link className={styles.primary} href="/contact?topic=resources#message">Ask a question <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
+      <FaqAccordion items={FAQS} />
     </section>
   </div>;
 }

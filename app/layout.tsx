@@ -79,7 +79,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <IconStudioProvider settings={iconStudio}>
         <SiteCopyProvider values={Object.fromEntries(COPY_KEYS.map(key => [key, cfg[key]])) as Record<CopyKey, string>}>
-        <StudioChrome rules={chrome} part="header"><Nav links={sortByMenuOrder(navLinks.filter(l => !hiddenPages.has(l.href.slice(1))), menuOrder.nav)} logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} extraLinks={sortByMenuOrder(links, menuOrder.nav)}/></StudioChrome>
+        <StudioChrome rules={chrome} part="header"><Nav links={sortByMenuOrder(navLinks.filter(l => l.href !== "/apply" && !hiddenPages.has(l.href.slice(1))), menuOrder.nav)} logo={cfg.logoImage || undefined} logoHeight={Math.min(80, Math.max(20, Number(cfg.logoHeight) || 36))} extraLinks={sortByMenuOrder(links, menuOrder.nav)}/></StudioChrome>
         <main id="main" tabIndex={-1}>{children}</main>
         <SiteMotion settings={siteMotion} />
         <HideOnAdmin><StudioChrome rules={chrome} part="footer"><Footer /></StudioChrome></HideOnAdmin>
