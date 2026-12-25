@@ -414,3 +414,39 @@ img,video,iframe,canvas,svg{max-width:100%}
 #main .site-card-grid { align-items: stretch; }
 #main .site-card-grid > li { display: flex; }
 #main .site-card-grid > li > * { flex: 1 1 auto; min-width: 0; }
+
+/* Hero matched composition 2026-12-25 (screenshot): copy left, portrait
+   right, name clear of the face, no photo box, roles under the copy.
+   Original elements kept: pixel gold name, portrait, gradient, copy,
+   CTAs, roles. No glass. */
+.public-hero .public-hero-heading { padding-top: 0; }
+.public-hero .public-hero-greeting { margin: 0; font-size: clamp(1.4rem, 3vw, 2.4rem); }
+.public-hero .hero-match-name { font-size: clamp(2.9rem, 13.5vw, 4.6rem); }
+@media (min-width: 768px) { .public-hero .hero-match-name { font-size: clamp(4rem, 8.5vw, 6rem); } }
+@media (min-width: 1024px) { .public-hero .hero-match-name { font-size: clamp(4.2rem, 6vw, 6.2rem); } }
+.public-hero .public-hero-description { margin-left: 0; max-width: 36rem; }
+.public-hero .public-hero-roles { max-width: 36rem; overflow-wrap: normal; }
+/* Feather every photo edge into the background so no white/light
+   rectangle is visible around the portrait. */
+.public-hero .hero-match-photo {
+  -webkit-mask-image: radial-gradient(ellipse 74% 80% at 50% 44%, #000 56%, transparent 97%);
+  mask-image: radial-gradient(ellipse 74% 80% at 50% 44%, #000 56%, transparent 97%);
+}
+/* Header: CTA and nav items always one line, balanced row height. */
+[data-ui-public-header] .public-book-call { white-space: nowrap; flex: none; }
+[data-ui-public-header] [data-ui-nav-row] > ul a { white-space: nowrap; }
+@media (min-width: 1280px) {
+  [data-ui-public-header] [data-ui-nav-row] { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .75rem; }
+  [data-ui-public-header] [data-ui-nav-row] > ul { gap: .15rem; }
+  [data-ui-public-header] [data-ui-nav-row] > ul a { padding-inline: .62rem; font-size: .95rem; }
+}
+@media (min-width: 1536px) {
+  [data-ui-public-header] [data-ui-nav-row] > ul a { padding-inline: .85rem; font-size: 1rem; }
+}
+
+/* Hero clarification 2026-12-25: name full, centred, full page width;
+   portrait below the name band (face clear); roles right-bottom at the
+   right gutter edge. */
+.public-hero .hero-match-name { font-size: 9vw; }
+@media (min-width: 768px) { .public-hero .hero-match-name { font-size: 7.9vw; } }
+.public-hero .public-hero-roles { max-width: min(34rem, 100%); margin-right: 0; }
