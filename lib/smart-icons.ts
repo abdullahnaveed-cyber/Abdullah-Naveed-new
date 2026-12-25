@@ -12,6 +12,8 @@ export type SmartIconFields = { iconMode?: string; iconName?: string; iconUrl?: 
 export type IconContext = "service" | "course" | "problem" | "education" | "certification" | "achievement" | "expertise" | "skills" | "activity" | "method" | "path" | "contact";
 const defaults: Record<IconContext, IconName> = {service:"briefcase",course:"book",problem:"target",education:"education",certification:"award",achievement:"trophy",expertise:"target",skills:"layers",activity:"calendar",method:"checklist",path:"briefcase",contact:"mail"};
 const rules: readonly [IconName, RegExp][] = [
+  ["mouse", /\b(ads?|advertising|ppc|paid media|meta ads|google ads)\b/],
+  ["mail", /\b(email marketing|newsletter|whatsapp marketing)\b/],
   ["workflow", /\b(automat\w*|workflow\w*|agentic|ai agents?)\b/],
   ["search", /\b(seo|sem|aeo|geo|sxo|search engine|search optimization)\b/],
   ["receipt", /\b(tax\w*|duties|import duty)\b/], ["calculator", /\b(costing|profitability|accounting|finance|commerce degree)\b/],
